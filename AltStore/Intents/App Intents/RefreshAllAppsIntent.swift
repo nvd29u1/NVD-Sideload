@@ -140,12 +140,17 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
     
     func perform() async throws -> some IntentResult & ProvidesDialog
     {
+        // NVD 1.2 build 9: bao "mo app de gia han NVD" khi intent khong
+        // tu gia han duoc NVD (xem refreshAllApps) hoac khi khong xin
+        // tiep tuc o foreground duoc sau timeout.
+        var needsAppOpen = false
+        
         do
         {
             // Request foreground execution at ~27 seconds to gracefully handle timeout.
             let deadline: ContinuousClock.Instant = .now + .seconds(27)
             
-            try await withThrowingTaskGroup(of: Void.self) { taskGroup in
+            let selfOnly = try await withThrowingTaskGroup(of: Bool.self) { taskGroup in
                 taskGroup.addTask {
                     try await self.refreshAllApps()
                 }
@@ -157,11 +162,11 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
                 
                 do
                 {
-                    for try await _ in taskGroup.prefix(1)
+                    for try await refreshedSelfOnly in taskGroup.prefix(1)
                     {
                         // We only care about the first child task to complete.
                         taskGroup.cancelAll()
-                        break
+                        return refreshedSelfOnly
                     }
                 }
                 catch OperationError.timedOut
@@ -171,8 +176,29 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
                     let operation = await self.operationActor.operation
                     operation?.presentsFinishedNotification = true
                     
-                    try await self.requestToContinueInForeground()
+                    do
+                    {
+                        try await self.requestToContinueInForeground()
+                    }
+                    catch
+                    {
+                        // NVD 1.2 build 9: xin tiep tuc o foreground cung
+                        // bi huy (vd app dang tu cai lai chinh no nen khong
+                        // foreground duoc) — dung nem CancellationError ra
+                        // Shortcuts nua; bao nguoi dung mo app de hoan tat.
+                        needsAppOpen = true
+                        debugLog("[RefreshAllAppsIntent] Could not continue in foreground: \(error)")
+                    }
+                    
+                    return false
                 }
+                
+                return false
+            }
+            
+            if selfOnly || needsAppOpen
+            {
+                return .result(dialog: "Đã gia hạn xong các app khác — mở app để gia hạn NVD Sideload.")
             }
             
             return .result(dialog: "Đã gia hạn xong tất cả app.")
@@ -188,7 +214,10 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
 @available(iOS 17.0, tvOS 17.0, *)
 private extension RefreshAllAppsIntent
 {
-    func refreshAllApps() async throws
+    // NVD 1.2 build 9: tra ve true khi danh sach gia han chi con minh
+    // NVD Sideload (da loc no ra — xem duoi), de perform() bao nguoi
+    // dung mo app gia han NVD thay vi gia han no qua intent.
+    func refreshAllApps() async throws -> Bool
     {
         try await DatabaseManager.shared.start()
         
@@ -206,8 +235,29 @@ private extension RefreshAllAppsIntent
         let context = DatabaseManager.shared.persistentContainer.newBackgroundContext()
         let installedApps = await context.perform { InstalledApp.fetchAppsForRefreshingAll(in: context) }
         
+        // NVD 1.2 build 9: LOC NVD RA KHOI DANH SACH CUA INTENT.
+        // fetchAppsForRefreshingAll xep NVD cuoi cung vi gia han no se
+        // khien app tu suspend de cai lai chinh no — tien trinh dang chay
+        // intent chet giua chung, het deadline 27 giay thi nem
+        // CancellationError (loi anh gap 21:50 9/12). Trong app thi
+        // refresh() loc CancellationError nen khong hien loi. Intent chi
+        // gia han cac app khac; NVD de nguoi dung mo app gia han tay.
+        let appsToRefresh = installedApps.filter { $0.bundleIdentifier != StoreApp.altstoreAppID }
+        let selfOnly = appsToRefresh.isEmpty && installedApps.contains { $0.bundleIdentifier == StoreApp.altstoreAppID }
+        if selfOnly
+        {
+            return true
+        }
+        
         try await withCheckedThrowingContinuation { continuation in
-            let operation = try? AppManager.shared.backgroundRefresh(installedApps, presentsNotifications: self.presentsNotifications) { (result) in
+            // NVD 1.2 build 9: backgroundRefresh() nem loi (vd khong tao
+            // duoc operation) thi phai resume continuation voi loi do —
+            // try? + guard return tro nhu truoc lam continuation treo
+            // vinh vien, het deadline 27 giay cung ve CancellationError.
+            let operation: BackgroundRefreshAppsOperation
+            do
+            {
+                operation = try AppManager.shared.backgroundRefresh(appsToRefresh, presentsNotifications: self.presentsNotifications) { (result) in
                 do
                 {
                     let results = try result.get()
@@ -234,11 +284,12 @@ private extension RefreshAllAppsIntent
                 // background; buoc "Tat VPN" trong tu dong hoa moi la
                 // cho tat chac chan). Chay moi duong (thanh cong/that bai).
                 Task { await RefreshVPNController.shared.endVPNIfEnabledByShortcut(afterShortcutRefresh: true) }
+                }
             }
-            
-            guard let operation else {
-                debugLog("[RefreshAllAppsIntent] backgroundRefresh instance is nil")
-                return 
+            catch
+            {
+                continuation.resume(throwing: error)
+                return
             }
             
             operation.ignoresServerNotFoundError = false
@@ -249,5 +300,7 @@ private extension RefreshAllAppsIntent
                 await self.operationActor.set(operation)
             }
         }
+        
+        return false
     }
 }

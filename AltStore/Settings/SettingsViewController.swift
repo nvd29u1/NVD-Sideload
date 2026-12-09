@@ -182,12 +182,14 @@ final class SettingsViewController: UITableViewController
 
         self.tableView.contentInset.bottom = 40
         
-        // NVD 1.2 build 1 (multi-account): mo danh sach tai khoan.
+        // NVD 1.2 build 9: icon tai khoan goc phai mo dung chi tiet
+        // tai khoan dang dang nhap (xem showCurrentAccountDetail),
+        // KHONG mo man Tai khoan / Them tai khoan.
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "person.2.circle"),
             style: .plain,
             target: self,
-            action: #selector(SettingsViewController.showAccounts)
+            action: #selector(SettingsViewController.showCurrentAccountDetail)
         )
         
         self.update()
@@ -713,6 +715,34 @@ private extension SettingsViewController
         let controller = AccountsViewController(style: .insetGrouped)
         self.navigationController?.pushViewController(controller, animated: true)
     }
+    
+    // NVD 1.2 build 9: icon tai khoan goc phai mo dung chi tiet tai
+    // khoan dang dang nhap — danh sach app do tai khoan do ky
+    // (AccountAppsViewController), KHONG mo man Tai khoan / Them tai
+    // khoan. Chi nut + tren man Tai khoan moi la duong them tai khoan.
+    // Chua dang nhap thi khong co chi tiet de mo — mo danh sach tai
+    // khoan (o do nut + moi them duoc tai khoan).
+    @objc func showCurrentAccountDetail()
+    {
+        guard let team = self.activeTeam else {
+            self.showAccounts()
+            return
+        }
+        
+        let context = DatabaseManager.shared.viewContext
+        let accounts = AccountManager.shared.listAccounts(in: context)
+        let account = accounts.first(where: { $0.teams.contains(where: { $0.identifier == team.identifier }) })
+            ?? accounts.first(where: { $0.appleID == AuthManager.shared.currentAppleID })
+            ?? AccountManager.shared.defaultAccount(in: context)
+        
+        guard let account = account else {
+            self.showAccounts()
+            return
+        }
+        
+        let controller = AccountAppsViewController(accountID: account.identifier)
+        self.navigationController?.pushViewController(controller, animated: true)
+    }
 
     func signIn()
     {
@@ -1144,9 +1174,13 @@ extension SettingsViewController
                     insetCell.style = (self.accountStatus == .completed) ? .bottom : .middle
                 }
             }
-            // NVD 1.2 build 1: cham the tai khoan mo danh sach tai khoan.
+            // NVD 1.2 build 9: cac dong Ten / Email / Loai chi de xem —
+            // BO tap + BO dau > (truoc day cham vao mo nham man Tai khoan /
+            // Them tai khoan). Chi nut + tren man Tai khoan moi them duoc
+            // tai khoan.
             if indexPath.row <= 2 {
-                cell.accessoryType = .disclosureIndicator
+                cell.accessoryType = .none
+                cell.selectionStyle = .none
             }
         }
         
@@ -1245,9 +1279,10 @@ extension SettingsViewController
                 tableView.deselectRow(at: indexPath, animated: true)
                 self.resolvePendingAccountActions()
             } else {
-                // NVD 1.2 build 1: cham the tai khoan mo danh sach tai khoan.
+                // NVD 1.2 build 9: dong Ten / Email / Loai chi de xem —
+                // cham vao khong lam gi (truoc day mo nham man Tai khoan /
+                // Them tai khoan).
                 tableView.deselectRow(at: indexPath, animated: true)
-                self.showAccounts()
             }
         case .anisette:
             self.presentAnisettePicker()
