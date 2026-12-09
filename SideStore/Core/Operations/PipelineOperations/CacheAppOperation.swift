@@ -43,10 +43,10 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
         if !FileManager.default.fileExists(atPath: targetFileURL.path) {
             let parentDir = targetFileURL.deletingLastPathComponent()
             try FileManager.default.createDirectory(at: parentDir, withIntermediateDirectories: true, attributes: nil)
-            SideStore.debugLog("[CacheAppOperation] Caching app bundle for signature \(signature) to \(targetFileURL.path)")
+            NVDSideload.debugLog("[CacheAppOperation] Caching app bundle for signature \(signature) to \(targetFileURL.path)")
             try FileManager.default.copyItem(at: bundleURL, to: targetFileURL, shouldReplace: true)
         } else {
-            SideStore.debugLog("[CacheAppOperation] Payload already cached for signature \(signature), skipping copy.")
+            NVDSideload.debugLog("[CacheAppOperation] Payload already cached for signature \(signature), skipping copy.")
         }
 
         return (signature, targetFileURL)
@@ -65,11 +65,11 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
                     let resourceValues = try payloadDir.resourceValues(forKeys: [.isDirectoryKey, .nameKey])
                     guard let isDirectory = resourceValues.isDirectory, let signature = resourceValues.name else { continue }
                     if isDirectory && !activeSignatures.contains(signature) {
-                        SideStore.debugLog("[CacheAppOperation] DELETING UNUSED CACHED PAYLOAD: \(signature)")
+                        NVDSideload.debugLog("[CacheAppOperation] DELETING UNUSED CACHED PAYLOAD: \(signature)")
                         try FileManager.default.removeItem(at: payloadDir)
                     }
                 } catch {
-                    SideStore.debugLog("[CacheAppOperation] Failed to remove cached payload directory: \(error)")
+                    NVDSideload.debugLog("[CacheAppOperation] Failed to remove cached payload directory: \(error)")
                 }
             }
         }
@@ -88,15 +88,15 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
                     if bundleID == "Payloads" { continue }
                     
                     if isDirectory && !activeBundleIDs.contains(bundleID) && !isActivelyManaging(bundleID) {
-                        SideStore.debugLog("[CacheAppOperation] DELETING CACHED APP: \(bundleID)")
+                        NVDSideload.debugLog("[CacheAppOperation] DELETING CACHED APP: \(bundleID)")
                         try FileManager.default.removeItem(at: appDirectory)
                     }
                 } catch {
-                    SideStore.debugLog("[CacheAppOperation] Failed to remove cached app directory: \(error)")
+                    NVDSideload.debugLog("[CacheAppOperation] Failed to remove cached app directory: \(error)")
                 }
             }
         } catch {
-            SideStore.debugLog("[CacheAppOperation] Failed to remove cached apps: \(error)")
+            NVDSideload.debugLog("[CacheAppOperation] Failed to remove cached apps: \(error)")
         }
     }
 }

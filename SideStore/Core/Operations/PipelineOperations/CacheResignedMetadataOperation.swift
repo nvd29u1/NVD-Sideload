@@ -123,7 +123,7 @@ final class CacheResignedMetadataOperation: BasePipelineOperation<InstallAppOper
         
         if FileManager.default.fileExists(atPath: appDirectoryURL.path) {
             try? FileManager.default.removeItem(at: appDirectoryURL)
-            SideStore.debugLog("[CacheResignedMetadataOperation] Cleared cached app directory: \(appDirectoryURL.path)")
+            NVDSideload.debugLog("[CacheResignedMetadataOperation] Cleared cached app directory: \(appDirectoryURL.path)")
         }
     }
 }

@@ -78,12 +78,12 @@ jobs:
             DEVELOPMENT_TEAM=XYZ0123456 \
             ORG_IDENTIFIER=com.NVD
           ls SideStore.xcarchive/Products/Applications/
-          test -d SideStore.xcarchive/Products/Applications/SideStore.app
+          test -d SideStore.xcarchive/Products/Applications/NVDSideload.app
 
       - name: Check archive Info.plist
         run: |
           set -euo pipefail
-          APP=SideStore.xcarchive/Products/Applications/SideStore.app
+          APP=SideStore.xcarchive/Products/Applications/NVDSideload.app
           echo "Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
           echo "Build: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
           echo "Bundle: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
@@ -93,12 +93,14 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "8"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "16.0"
 
       - name: Fake-sign nested SideBackup (giữ App Group)
         run: |
           set -euo pipefail
-          APP=SideStore.xcarchive/Products/Applications/SideStore.app
+          APP=SideStore.xcarchive/Products/Applications/NVDSideload.app
           if [ ! -f "$APP/SideBackup.ipa" ]; then
             echo "No nested SideBackup.ipa, skipping"
             exit 0
@@ -118,7 +120,7 @@ jobs:
           set -euo pipefail
           rm -rf Payload NVDSideload-1.0-unsigned.ipa
           mkdir -p Payload
-          cp -R SideStore.xcarchive/Products/Applications/SideStore.app/ Payload/SideStore.app/
+          cp -R SideStore.xcarchive/Products/Applications/NVDSideload.app/ Payload/NVDSideload.app/
           ditto -c -k --sequesterRsrc --keepParent Payload NVDSideload-1.0-unsigned.ipa
           ls -l NVDSideload-1.0-unsigned.ipa
           shasum -a 256 NVDSideload-1.0-unsigned.ipa
@@ -144,15 +146,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p verify && ditto -x -k NVDSideload-v1.ipa verify
-          test -d verify/Payload/SideStore.app
-          test -d verify/Payload/SideStore.app/_CodeSignature
-          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/SideStore.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/SideStore.app/Info.plist)" = "8"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/SideStore.app/Info.plist)" = "com.NVD.sideload"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/SideStore.app/Info.plist)" = "NVD Sideload"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/SideStore.app/Info.plist)" = "16.0"
-          codesign -dvvv verify/Payload/SideStore.app 2>&1 | tail -5
-          codesign -d --entitlements :- verify/Payload/SideStore.app 2>/dev/null | grep -A2 application-groups
+          test -d verify/Payload/NVDSideload.app
+          test -d verify/Payload/NVDSideload.app/_CodeSignature
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "8"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "16.0"
+          codesign -dvvv verify/Payload/NVDSideload.app 2>&1 | tail -5
+          codesign -d --entitlements :- verify/Payload/NVDSideload.app 2>/dev/null | grep -A2 application-groups
           test -z "$(unzip -l NVDSideload-v1.ipa | grep '\.part' || true)"
 
       - name: Upload artifacts

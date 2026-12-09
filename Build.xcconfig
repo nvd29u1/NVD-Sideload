@@ -15,7 +15,7 @@ CODE_SIGN_ENTITLEMENTS = ./AltStore/AltStoreFree.entitlements
 // Codesigning settings defined optionally, see `CodeSigning.xcconfig.example`
 #include? "CodeSigning.xcconfig"
 
-PRODUCT_NAME = NVD Sideload
+PRODUCT_NAME = NVDSideload
 
 BASE_BUNDLE_ID                                  = $(ORG_IDENTIFIER).sideload
 MAIN_BUNDLE_IDENTIFIER[config=Debug]            = $(BASE_BUNDLE_ID).$(DEVELOPMENT_TEAM)
