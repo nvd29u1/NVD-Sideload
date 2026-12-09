@@ -1291,6 +1291,8 @@
 "This iPhone is not paired with NVD Sideload yet. Pair right on this iPhone — no computer, no pairing file." = "Máy này chưa ghép đôi với NVD Sideload. Ghép đôi ngay trên máy — không cần máy tính, không cần tệp ghép nối.";
 /* NVD Sideload 1.2 build 3 (muc 4): man ghep doi xong khi UDID trong. */
 "Pairing file saved." = "Đã lưu tệp ghép nối.";
+/* NVD Sideload 1.2 build 10 (muc 5): dong phu hang "Ghep doi tren may nay" khi da ghep doi. */
+"Paired — NVD" = "Đã ghép đôi — NVD";
 "iOS 27+: pair in Settings without a computer." = "iOS 27 trở lên: ghép đôi trong Cài đặt, không cần máy tính.";
 "Pair this iPhone with NVD Sideload right on the device — no computer, no pairing file. iOS 27 or later only." = "Ghép đôi máy này với NVD Sideload ngay trên máy — không cần máy tính, không cần tệp ghép nối. Chỉ iOS 27 trở lên.";
 "Steps:" = "Các bước:";

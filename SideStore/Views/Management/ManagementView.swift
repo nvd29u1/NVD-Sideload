@@ -23,7 +23,6 @@ struct ManagementView: View
 {
     @State private var useLocalVPN: Bool = UserDefaults.standard.useLocalVPN
     @State private var vpnOnlyDuringRefresh: Bool = UserDefaults.standard.nvdVPNOnlyDuringRefresh
-    @State private var isCellularRefreshEnabled: Bool = UserDefaults.standard.isCellularRefreshEnabled
     @State private var isVPNConnected = false
     // NVD Sideload 1.0 build 11: trang thai "da cai LocalDevVPN" phai
     // la @State, cap nhat lai moi lan checkVPNStatus() chay (onAppear,
@@ -31,8 +30,10 @@ struct ManagementView: View
     // var chi doc luc body render nen nut "Tai..." cu hien mai du may
     // da tai roi, den khi co @State khac doi moi render lai.
     @State private var isVPNInstalledState: Bool = UIApplication.shared.canOpenURL(URL(string: "localdevvpn://")!)
-    // NVD Sideload 1.0 build 5: man huong dan tu dong hoa Phim tat 23:00.
-    @State private var showingShortcutGuide = false
+    // NVD Sideload 1.2 build 10 (muc 6): bo man huong dan tu dong hoa
+    // Phim tat 23:00 — muc "Huong dan tu dong hoa 23:00" khong con
+    // hien o tab Quan ly nua (automation 23h la Phim tat cua anh tu
+    // hen o ngoai, app khong giu ban huong dan nay nua).
     // NVD Sideload 1.0 build 5 (bo sung): nut "Kiem tra ket noi" tach
     // rieng — build 4 an man Cau hinh ket noi, anh dan dua lai nut
     // nay ra cho de thay. Dat o nhom Ket noi VPN (tab Quan ly).
@@ -52,6 +53,11 @@ struct ManagementView: View
     // — tu ghep doi qua Cai dat, khong can may tinh. iOS 26 tro xuong
     // van chi co "Nhap tep ghep noi" nhu cu.
     @State private var showingSelfPair = false
+    // NVD Sideload 1.2 build 10 (muc 5): dong phu cua hang "Ghep doi
+    // tren may nay" — phai hien trang thai da ghep doi thay vi chi
+    // hien huong dan chung. Cap nhat trong refreshPairingStatus()
+    // (onAppear + quay lai foreground + ngay sau khi ghep doi xong).
+    @State private var selfPairStatusText: String = NSLocalizedString("iOS 27+: pair in Settings without a computer.", comment: "")
     // NVD Sideload 1.0 build 9: gop Cai dat vao tab Quan ly — hang
     // "Tai khoan & Cai dat" mo man Cai dat cu (day len stack tab Quan ly).
     @State private var accountSummaryText: String = NSLocalizedString("Not signed in with an Apple ID", comment: "")
@@ -128,10 +134,10 @@ struct ManagementView: View
                 dashboardGroup(title: NSLocalizedString("Certificates", comment: ""), icon: "key.fill") {
                     SwiftUI.Button(action: { showingCertificates = true }) {
                         HStack(spacing: 12) {
-                            Image(systemName: "key.fill")
-                                .foregroundColor(Color.nvdDoomAccent)
-                                .font(.title3)
-                                .frame(width: 28)
+                            // NVD 1.2 build 10 (muc 4): bo icon khoa o
+                            // day — tieu de nhom ben tren da co icon
+                            // "key.fill", de them 1 cai nua thi hien 2
+                            // cai khoa chong nhau.
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(NSLocalizedString("Manage Certificates", comment: ""))
                                     .font(.headline)
@@ -252,7 +258,10 @@ struct ManagementView: View
                         HStack(spacing: 8) {
                             if isCheckingConnection
                             {
-                                ProgressView()
+                                // NVD 1.2 build 10 (muc 7): song Siri
+                                // thay vong xoay ben trong nut.
+                                NVDButtonSiriWave()
+                                    .frame(width: 64, height: 20)
                             }
                             else
                             {
@@ -316,7 +325,7 @@ struct ManagementView: View
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(NSLocalizedString("Pair on This iPhone", comment: ""))
                                         .font(.headline)
-                                    Text(NSLocalizedString("iOS 27+: pair in Settings without a computer.", comment: ""))
+                                    Text(selfPairStatusText)
                                         .font(.footnote)
                                         .foregroundColor(.secondary)
                                 }
@@ -329,52 +338,15 @@ struct ManagementView: View
                     }
                 }
 
-                // (4) Nhom Gia han tu dong — cong tac lon.
-                dashboardGroup(title: NSLocalizedString("Automatic Refresh", comment: ""), icon: "arrow.triangle.2.circlepath") {
-                    // NVD fix: bo hang "Gia han hang ngay" + stepper "Ky lai
-                    // khi con duoi N ngay" (bo gia han nen / lich 23:00 va tu
-                    // ky lai im lang theo nguong khi mo app).
-                    bigToggle(
-                        icon: "antenna.radiowaves.left.and.right",
-                        title: NSLocalizedString("Allow refresh over cellular data", comment: ""),
-                        subtitle: NSLocalizedString("Refresh uses Wi-Fi first; if Wi-Fi is off it refreshes over cellular data. Refresh only reinstalls provisioning profiles, so it uses very little cellular data. This switch also enables the cellular data dance, which needs two Shortcuts named TurnOffData and TurnOnData and does not work together with WireGuard EMP.", comment: ""),
-                        isOn: Binding(
-                            get: { isCellularRefreshEnabled },
-                            set: { newValue in
-                                isCellularRefreshEnabled = newValue
-                                CellularRefreshManager.shared.setEnabled(newValue)
-                            }
-                        )
-                    )
-                    Divider()
-                    // NVD Sideload 1.0 build 5: nut mo man huong dan
-                    // tu dong hoa Phim tat 23:00 (bat VPN -> gia han
-                    // -> tat VPN). iOS khong cho app bat VPN tu nen
-                    // nen phai nho Phim tat.
-                    SwiftUI.Button(action: { showingShortcutGuide = true }) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "clock.badge.questionmark")
-                                .foregroundColor(Color.nvdDoomAccent)
-                                .font(.title3)
-                                .frame(width: 28)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(NSLocalizedString("Automation Guide 23:00", comment: ""))
-                                    .font(.headline)
-                                Text(NSLocalizedString("Set up a Shortcuts automation to turn on the VPN at 23:00.", comment: ""))
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-                .sheet(isPresented: $showingShortcutGuide) {
-                    NVDShortcutGuideView()
-                }
-
+                // NVD 1.2 build 10 (muc 6): bo han nhom "Gia han tu
+                // dong" — cong tac "Cho phep gia han qua 4G", dong
+                // tieu de "Gia han tu dong" va muc "Huong dan tu dong
+                // hoa 23:00". Gia han qua 4G mac dinh BAT (khong can
+                // cong tac): gia tri mac dinh moi trong registerDefaults
+                // + maintenance pass 12 cho may da cai. Logic gia han
+                // Wi-Fi truoc, Wi-Fi tat thi 4G giu nguyen
+                // (CellularRefreshManager khong doi). Automation 23h
+                // la Phim tat cua anh tu hen o ngoai.
                 // NVD fix: bo ghi chu (5) ve tunnel VPN (nhac app cu).
             }
             .padding(16)
@@ -592,16 +564,34 @@ struct ManagementView: View
             : NSLocalizedString("Thiếu chứng chỉ ký", comment: "")
     }
 
-    // NVD Sideload 1.0 build 9: dia chi VPN loopback hien thi — dia chi
-    // override neu co, khong thi mac dinh 10.7.0.1.
+    // NVD Sideload 1.2 build 10 (muc 2): dia chi VPN loopback hien
+    // thi — peer utun do minimuxer suy ra tu giao dien utun
+    // (ConnectionConfig.tunnelPeerIp, vd 10.7.0.1), KHONG phai dia
+    // chi override. Truoc day doc overrideTunnelPeerIp — ma fallback
+    // peer build 5 co the ghi de thanh dia chi Wi-Fi LAN cua may
+    // (vd 192.168.100.186) khi 10.7.0.1 khong toi duoc, nen hang nay
+    // hien nham dia chi LAN thay cho loopback. Chi nhan peer thuoc
+    // dai loopback 10.7.* cua LocalDevVPN; khong co peer hop le thi
+    // mac dinh 10.7.0.1. Override Wi-Fi van la duong ket noi du phong
+    // hop le ben duoi (minimuxer dung no lam endpoint khi can), chi
+    // la khong phai dia chi loopback de hien o day.
     private func refreshLoopbackAddress()
     {
-        let override = UserDefaults.standard.tunnelOverridePeerIp?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        loopbackAddressText = override.isEmpty ? AppConstants.Connection.defaultRemoteServerIP : override
+        let peer = ConnectionConfig.shared.tunnelPeerIp?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        loopbackAddressText = (!peer.isEmpty && peer.hasPrefix("10.7.")) ? peer : AppConstants.Connection.defaultRemoteServerIP
     }
 
     // NVD Sideload 1.0 build 7: trang thai tep ghep noi — doc UDID
     // tai cho (khong cham tunnel) de biet file da nhap co dung khong.
+    // NVD 1.2 build 10 (muc 5): them trang thai cho hang "Ghep doi
+    // tren may nay" (iOS 27+). Tep RP do tu ghep doi tao ra KHONG co
+    // khoa UDID (chi co "identifier" dang UUID — build 3 co tinh
+    // khong doc) nen khong the doi co UDID moi bao "da ghep doi":
+    // chi can tep ghep noi con tren may (hasPairingFile — doc lai tu
+    // Documents moi lan mo tab/quay lai foreground, nen trang thai
+    // khong mat sau khi mo lai app) thi hien "Da ghep doi — NVD".
+    // Co UDID trong tep (nhap tay kieu Lockdown) thi van hien UDID
+    // nhu cu o hang nhap tep.
     private func refreshPairingStatus()
     {
         if let found = NVDDeviceUDIDResolver.localDeviceUDID()
@@ -619,85 +609,13 @@ struct ManagementView: View
         {
             pairingStatusText = NSLocalizedString("No pairing file yet — tap to choose a .plist file from your computer.", comment: "")
         }
-    }
-}
-
-// MARK: - NVD Sideload 1.0 build 5: man huong dan tu dong hoa Phim tat 23:00.
-//
-// iOS khong cho app bat VPN tu nen nen gio 23:00 phai nho app Phim tat:
-// tu dong hoa chay 3 tac vu cua NVD Sideload theo thu tu — "Bat VPN"
-// (mo LocalDevVPN len foreground qua URL scheme) -> "Gia han ngay"
-// (gia han app) -> "Tat VPN" (tat LocalDevVPN de tiet kiem pin).
-// File .shortcut cai 1 cham KHONG lam duoc (file .shortcut phai do Apple
-// ky) — anh tao tu dong hoa theo cac buoc duoi day, chi mat 1 lan.
-struct NVDShortcutGuideView: View
-{
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View
-    {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(NSLocalizedString("iOS does not let the app turn on the VPN from the background, so at 23:00 the Shortcuts app has to turn the VPN on first — then the app can refresh.", comment: ""))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-
-                    Text(NSLocalizedString("Steps (do once):", comment: ""))
-                        .font(.headline)
-                    VStack(alignment: .leading, spacing: 10) {
-                        stepRow(number: 1, text: NSLocalizedString("Open the Shortcuts app, go to the Automation tab, tap +.", comment: ""))
-                        stepRow(number: 2, text: NSLocalizedString("Choose “Time of Day”, set 23:00, Daily, then Next.", comment: ""))
-                        stepRow(number: 3, text: NSLocalizedString("Add an action: search “NVD Sideload”, choose “Bật VPN”.", comment: ""))
-                        stepRow(number: 4, text: NSLocalizedString("Add an action: choose “Gia hạn ngay”.", comment: ""))
-                        stepRow(number: 5, text: NSLocalizedString("Add an action: choose “Tắt VPN”.", comment: ""))
-                        stepRow(number: 6, text: NSLocalizedString("Turn off “Ask Before Running”, then Done.", comment: ""))
-                    }
-
-                    Text(NSLocalizedString("Notes:", comment: ""))
-                        .font(.headline)
-                    VStack(alignment: .leading, spacing: 10) {
-                        noteRow(text: NSLocalizedString("You need iOS 18 or later to see the “Bật VPN” and “Tắt VPN” actions (“Gia hạn ngay” is available from iOS 17). On iOS 16–17, replace steps 3 and 5 with the built-in “Open URLs” action: localdevvpn://enable?scheme=nvdsideload to turn on, localdevvpn://disable?scheme=nvdsideload to turn off.", comment: ""))
-                        noteRow(text: NSLocalizedString("There is no one-tap shortcut file: a .shortcut file must be signed by Apple, so it cannot be made on this machine — follow the steps above, it only takes once.", comment: ""))
-                        noteRow(text: NSLocalizedString("The app turns the VPN off after the refresh finishes; on a day with no network it postpones to the next day.", comment: ""))
-                        noteRow(text: NSLocalizedString("If the refresh takes long (many apps), Shortcuts will open NVD Sideload to keep running — that is a Shortcuts limit, not a bug.", comment: ""))
-                    }
-                }
-                .padding(16)
-            }
-            .background(Color.nvdDoomBackground)
-            .navigationTitle(NSLocalizedString("Automation 23:00", comment: ""))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    SwiftUI.Button(NSLocalizedString("Done", comment: "")) { dismiss() }
-                }
-            }
+        if PairingFileManager.shared.hasPairingFile()
+        {
+            selfPairStatusText = NSLocalizedString("Paired — NVD", comment: "")
         }
-    }
-
-    private func stepRow(number: Int, text: String) -> some View
-    {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
-                .font(.headline)
-                .foregroundColor(Color.nvdDoomOnAccent)
-                .frame(width: 26, height: 26)
-                .background(Color.nvdDoomAccent)
-                .clipShape(Circle())
-            Text(text)
-                .font(.subheadline)
-        }
-    }
-
-    private func noteRow(text: String) -> some View
-    {
-        HStack(alignment: .top, spacing: 8) {
-            Text("•")
-                .foregroundColor(Color.nvdDoomAccent)
-            Text(text)
-                .font(.footnote)
-                .foregroundColor(.secondary)
+        else
+        {
+            selfPairStatusText = NSLocalizedString("iOS 27+: pair in Settings without a computer.", comment: "")
         }
     }
 }

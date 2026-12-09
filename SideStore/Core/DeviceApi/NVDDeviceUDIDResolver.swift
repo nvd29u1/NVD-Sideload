@@ -14,7 +14,9 @@
 //   3. Anisette device ID — CHỈ là mã định danh Anisette (UUID tự sinh),
 //      KHÔNG phải UDID thật: chỉ hiển thị để đối chiếu, KHÔNG bao giờ
 //      dùng đăng ký thiết bị trên portal, KHÔNG lưu vào Keychain.
-//   4. Peer discovery qua tunnel (fetchUDID() hiện có, override-rescue).
+//   4. Peer discovery qua tunnel (safeFetchUDID: ensureMinimuxerReady
+//      + fetchUDID, override-rescue). Build 10: truoc day dung
+//      fetchUDID tran o day — xem ghi chu trong resolve().
 //
 // Nguyên lý học từ SWSideload (lekhanh9, không có license — chỉ học
 // nguyên lý, KHÔNG copy code): thử 3 đường đọc UDID tại chỗ rồi mới
@@ -72,7 +74,24 @@ enum NVDDeviceUDIDResolver {
         if let udid = pairingFileUDID() {
             return NVDDeviceUDID(udid: udid, source: .pairingFile)
         }
-        if allowTunnel, let udid = try? await fetchUDID(forceLive: true), !udid.isEmpty {
+        // NVD 1.2 build 10 (muc 1): dung safeFetchUDID thay cho
+        // fetchUDID tran — buoc tunnel truoc day goi thang
+        // minimuxer.core.fetchUDID() ma khong dam bao minimuxer san
+        // sang: sau khi tu ghep doi tren iOS 27, tep RP khong co khoa
+        // UDID (chi co "identifier" dang UUID — build 3 co tinh khong
+        // doc) nen 2 duong tai cho deu trong, endpoint tunnel thi chua
+        // duoc dat lai (nap lai tep moi loi khi VPN tat, hoac endpoint
+        // cu theo co giao thuc cu) nen fetchUDID nem loi ngay va
+        // resolver roi thang xuong Anisette — dung trieu chung anh bao
+        // o build 9 ("Da ghep doi — NVD, Da luu tep ghep noi" nhung
+        // "Kiem tra ket noi" bao "Khong lay duoc UDID that. Ma
+        // Anisette: D6D645C3-…"). safeFetchUDID chay
+        // ensureMinimuxerReady() truoc: ap fallback peer LocalDevVPN
+        // /32 (10.7.0.1 roi peer Wi-Fi), bind lai cau hinh, thu lai
+        // readiness 1 lan roi moi fetch — dung duong ma luong dang ky
+        // thiet bi (safeFetchUDID) van dung. Loi o day van roi xuong
+        // Anisette nhu cu (chi hien thi, khong dung dang ky).
+        if allowTunnel, let udid = try? await safeFetchUDID(forceLive: true), !udid.isEmpty {
             return NVDDeviceUDID(udid: udid, source: .tunnel)
         }
         if let udid = await anisetteDeviceID() {
@@ -242,12 +261,14 @@ enum NVDDeviceUDIDResolver {
 }
 
 /// Lấy UDID để đối chiếu/đăng ký thiết bị: thử UDID tại chỗ trước,
-/// chỉ khi không có mới dùng tunnel (fetchUDID). UDID thật lấy được
-/// thì lưu vào Keychain như fetchUDID vẫn làm để lần sau dùng nhanh.
+/// chỉ khi không có mới dùng tunnel (safeFetchUDID — dam bao minimuxer
+/// san sang truoc khi fetch, giong resolve(); xem ghi chu o tren).
+/// UDID thật lấy được thì lưu vào Keychain như fetchUDID vẫn làm để
+/// lần sau dùng nhanh.
 func resolveDeviceUDIDForRegistration() async throws -> String {
     if let local = NVDDeviceUDIDResolver.localDeviceUDID() {
         Keychain.shared.deviceUDID = local.udid
         return local.udid
     }
-    return try await fetchUDID()
+    return try await safeFetchUDID()
 }

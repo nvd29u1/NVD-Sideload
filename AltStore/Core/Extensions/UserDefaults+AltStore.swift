@@ -619,11 +619,12 @@ public extension UserDefaults
             #keyPath(UserDefaults.pairingFileEditSuppressedSHAs): [String: Bool](),
             #keyPath(UserDefaults.isRotateLogsOnStartupEnabled): true,
             #keyPath(UserDefaults.recreateDatabaseOnNextStart): false,
-            // NVD 1.2 build 3: gia han qua 4G TAT mac dinh cho may cai moi —
-            // chi ton it du lieu nhung de tranh phi 4G khi chua can; nguoi
-            // dung bat lai o tab Quan ly ("Cho phép gia hạn qua 4G") khi
-            // khong co Wi-Fi. May da cai duoc pass 11 day lai gia tri nay.
-            #keyPath(UserDefaults.isCellularRefreshEnabled): false,
+            // NVD 1.2 build 10: gia han qua 4G BAT mac dinh cho may cai
+            // moi (anh chot 22:55 9/12 — bo cong tac 4G o tab Quan ly,
+            // khong can bat tay nua). May da cai duoc pass 12
+            // (MaintenanceManager) bat lai gia tri nay. Wi-Fi van
+            // truoc, 4G du phong — CellularRefreshManager khong doi.
+            #keyPath(UserDefaults.isCellularRefreshEnabled): true,
             #keyPath(UserDefaults.turnOffDataShortcutName): "TurnOffData",
             #keyPath(UserDefaults.turnOnDataShortcutName): "TurnOnData",
             #keyPath(UserDefaults.isPairingReset): true,

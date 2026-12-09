@@ -143,7 +143,7 @@ final class NVDCertificatesModel: ObservableObject
             // Ten may giong het CertificateProvisioningFlow.requestCertificate.
             let deviceName = UIDevice.current.name
             let accountName = team.account?.firstName ?? team.name
-            let machineName = "SideStore - \(accountName)'s \(deviceName)"
+            let machineName = "NVD Sideload - \(accountName)'s \(deviceName)"
             let newCert = try await DeveloperPortalProxy.shared.createCertificate(machineName: machineName, team: team)
 
             // NVD 1.2 build 1: tai khoan mac dinh dung slot global, tai
@@ -424,7 +424,9 @@ struct NVDCertificatesView: View
                     showRevokeConfirmation = true
                 }) {
                     HStack(spacing: 8) {
-                        if isRevoking { ProgressView() }
+                        // NVD 1.2 build 10 (muc 7): song Siri thay
+                        // vong xoay ben trong nut.
+                        if isRevoking { NVDButtonSiriWave().frame(width: 64, height: 20) }
                         Text(NSLocalizedString("Revoke", comment: ""))
                             .font(.headline)
                     }

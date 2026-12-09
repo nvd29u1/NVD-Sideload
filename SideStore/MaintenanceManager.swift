@@ -14,7 +14,7 @@ public final class MaintenanceManager {
     public static let shared = MaintenanceManager()
 
     // Increment this counter whenever you want to trigger another maintenance pass in future updates
-    public static let currentMaintenanceCounter = 11
+    public static let currentMaintenanceCounter = 12
 
     public static let maintenanceCounterFileName = ".maintenance_counter"
 
@@ -99,6 +99,13 @@ public final class MaintenanceManager {
                 UserDefaults.standard.isCellularRefreshEnabled = false
                 UserDefaults.standard.useLocalVPN = true
                 UserDefaults.standard.enableEMPforWireguard = false
+            case 12:
+                // NVD 1.2 build 10: bo cong tac 4G o tab Quan ly, gia
+                // han qua 4G mac dinh BAT (anh chot 22:55 9/12). Pass
+                // 11 truoc day da tat gia tri nay tren may da cai nen
+                // phai bat lai o day — chi doi 1 gia tri nay, khong
+                // xoa tai khoan, chung chi hay app da cai.
+                UserDefaults.standard.isCellularRefreshEnabled = true
             default:
                 break
             }

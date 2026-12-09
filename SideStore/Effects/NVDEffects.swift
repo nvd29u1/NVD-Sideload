@@ -193,6 +193,23 @@ public func nvd_siri_wave_view() -> UIView? {
     guard NVDSiriWaveView.canRender else { return nil }
     return NVDSiriWaveView(frame: .zero)
 }
+
+// MARK: - Sóng Siri trong nút (SwiftUI, NVD 1.2 build 10)
+//
+// NVD 1.2 build 10 (muc 7): vong xoay loading (ProgressView) BEN
+// TRONG nut duoc thay bang song Siri — song THAY THE spinner, khong
+// gop them lop trang tri; chu nut van doi sang dang "Dang …" nen nut
+// van nhan biet duoc dang tai. Chi khi may khong chay duoc shader
+// Metal moi roi ve ProgressView (fallback giong PillButton ben UIKit).
+struct NVDButtonSiriWave: View {
+    var body: some View {
+        if NVDSiriWaveView.canRender {
+            SiriMetalView(mode: .wave)
+        } else {
+            ProgressView()
+        }
+    }
+}
 #endif
 
 // MARK: - Beam fallback cho iOS 16 (SwiftUI, gradient xoay)
