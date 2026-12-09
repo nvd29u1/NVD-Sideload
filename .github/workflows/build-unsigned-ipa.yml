@@ -1,0 +1,165 @@
+# Build NVD Sideload 1.0 (unsigned) trên macOS rồi ký ad-hoc bằng zsign.
+#
+# Đường build đúng (theo Makefile gốc): xcodebuild archive với
+# CODE_SIGNING_REQUIRED=NO + CODE_SIGNING_ALLOWED=NO +
+# AD_HOC_CODE_SIGNING_ALLOWED=YES — KHÔNG dùng team của upstream
+# (S32Z3HMYVQ trong Build.xcconfig bị ghi đè bằng team giả XYZ0123456
+# ở dòng lệnh, chỉ để build unsigned) và KHÔNG dùng team nào khác.
+# ORG_IDENTIFIER=com.NVD để bundle ID Release ra com.NVD.sideload.
+#
+# Sau build: fake-sign app SideBackup lồng trong (ldid, chỉ để giữ
+# entitlements App Group — zsign không chạm tới file .ipa lồng trong),
+# đóng IPA chưa ký, ký ad-hoc bằng zsign build từ source, đăng 1 artifact.
+#
+# Chạy tay: Actions -> Build unsigned IPA (macOS) -> Run workflow.
+# Không tự chạy khi push (chỉ workflow_dispatch).
+
+name: Build unsigned IPA (macOS)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout source (kèm submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Select newest non-beta Xcode
+        run: |
+          set -euo pipefail
+          best_path=""
+          best_ver=""
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] || continue
+            info="$app/Contents/Info.plist"
+            [ -f "$info" ] || continue
+            case "$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')" in
+              *beta*|*_rc*) continue ;;
+            esac
+            ver="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$info" 2>/dev/null || true)"
+            [ -n "$ver" ] || continue
+            if [ -z "$best_ver" ] || [ "$(printf '%s\n%s\n' "$best_ver" "$ver" | sort -V | tail -1)" = "$ver" ]; then
+              best_ver="$ver"
+              best_path="$app"
+            fi
+          done
+          if [ -z "$best_path" ]; then
+            echo "::error::No non-beta Xcode found"
+            exit 1
+          fi
+          echo "Selected Xcode $best_ver at $best_path"
+          sudo xcode-select -s "$best_path"
+          xcodebuild -version
+
+      - name: Ensure iOS platform is installed
+        run: xcodebuild -downloadPlatform iOS || true
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build unsigned archive
+        run: |
+          set -euo pipefail
+          xcodebuild archive -archivePath ./SideStore \
+            -project AltStore.xcodeproj \
+            -scheme SideStore \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGNING_REQUIRED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM=XYZ0123456 \
+            ORG_IDENTIFIER=com.NVD
+          ls SideStore.xcarchive/Products/Applications/
+          test -d SideStore.xcarchive/Products/Applications/SideStore.app
+
+      - name: Check archive Info.plist
+        run: |
+          set -euo pipefail
+          APP=SideStore.xcarchive/Products/Applications/SideStore.app
+          echo "Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
+          echo "Build: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+          echo "Bundle: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+          echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
+          echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "6"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "16.0"
+
+      - name: Fake-sign nested SideBackup (giữ App Group)
+        run: |
+          set -euo pipefail
+          APP=SideStore.xcarchive/Products/Applications/SideStore.app
+          if [ ! -f "$APP/SideBackup.ipa" ]; then
+            echo "No nested SideBackup.ipa, skipping"
+            exit 0
+          fi
+          sed 's/group\.$(APP_GROUP_IDENTIFIER)/group.com.NVD.sideload/' \
+            SideBackup/SideBackup.entitlements > /tmp/sidebackup-entitlements.plist
+          cat /tmp/sidebackup-entitlements.plist
+          mkdir -p /tmp/sb && ditto -x -k "$APP/SideBackup.ipa" /tmp/sb
+          ls /tmp/sb/Payload/
+          ldid -S/tmp/sidebackup-entitlements.plist /tmp/sb/Payload/SideBackup.app/SideBackup
+          rm -f "$APP/SideBackup.ipa"
+          (cd /tmp/sb && ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/$APP/SideBackup.ipa")
+          ls -l "$APP/SideBackup.ipa"
+
+      - name: Build unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf Payload NVDSideload-1.0-unsigned.ipa
+          mkdir -p Payload
+          cp -R SideStore.xcarchive/Products/Applications/SideStore.app/ Payload/SideStore.app/
+          ditto -c -k --sequesterRsrc --keepParent Payload NVDSideload-1.0-unsigned.ipa
+          ls -l NVDSideload-1.0-unsigned.ipa
+          shasum -a 256 NVDSideload-1.0-unsigned.ipa
+
+      - name: Build zsign from source
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/zhlynn/zsign.git zsign-src
+          export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          pkg-config --modversion openssl || brew install openssl@3
+          export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          make -C zsign-src/build/macos
+          ls -l zsign-src/bin/zsign
+
+      - name: Sign IPA ad-hoc with zsign
+        run: |
+          set -euo pipefail
+          ./zsign-src/bin/zsign -a -z 9 -e entitlements-nvd.plist -o NVDSideload-v1.ipa NVDSideload-1.0-unsigned.ipa
+          ls -l NVDSideload-v1.ipa
+          shasum -a 256 NVDSideload-v1.ipa
+
+      - name: Verify signed IPA
+        run: |
+          set -euo pipefail
+          mkdir -p verify && ditto -x -k NVDSideload-v1.ipa verify
+          test -d verify/Payload/SideStore.app
+          test -d verify/Payload/SideStore.app/_CodeSignature
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/SideStore.app/Info.plist
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/SideStore.app/Info.plist)" = "6"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/SideStore.app/Info.plist)" = "com.NVD.sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/SideStore.app/Info.plist)" = "NVD Sideload"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/SideStore.app/Info.plist)" = "16.0"
+          codesign -dvvv verify/Payload/SideStore.app 2>&1 | tail -5
+          codesign -d --entitlements :- verify/Payload/SideStore.app 2>/dev/null | grep -A2 application-groups
+          test -z "$(unzip -l NVDSideload-v1.ipa | grep '\.part' || true)"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nvdsideload-1.2
+          path: |
+            NVDSideload-v1.ipa
+            NVDSideload-1.0-unsigned.ipa
+          if-no-files-found: error
