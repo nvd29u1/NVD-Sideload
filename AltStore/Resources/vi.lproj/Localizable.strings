@@ -648,6 +648,7 @@
 "CONNECTION CONFIG" = "CẤU HÌNH KẾT NỐI";
 "Cache Management" = "Quản lý bộ nhớ đệm";
 "Can be added anytime in Settings" = "Có thể thêm bất cứ lúc nào trong Cài đặt";
+"Can be used to sign" = "Dùng được để ký";
 "Cancel All" = "Hủy tất cả";
 "Cannot Send Mail" = "Không gửi được thư";
 "Capabilities & Features (%@)" = "Khả năng & tính năng (%@)";
@@ -657,6 +658,8 @@
 "Certificate Information" = "Thông tin chứng chỉ";
 "Certificate Management" = "Quản lý chứng chỉ";
 "Certificate PEM Data" = "Dữ liệu PEM của chứng chỉ";
+"Certificate created. It is now the active signing certificate." = "Đã tạo chứng chỉ mới, đang dùng làm chứng chỉ ký.";
+"Certificate revoked." = "Đã thu hồi chứng chỉ.";
 "Certificates" = "Chứng chỉ";
 "Certificates (%@)" = "Chứng chỉ (%@)";
 "Certificates (%@/%@)" = "Chứng chỉ (%@/%@)";
@@ -690,9 +693,13 @@
 "Copies of signed app bundles exported to your Documents folder. These can be shared or retrieved via the Files app." = "Các gói app đã ký được xuất vào thư mục Tài liệu. Có thể chia sẻ hoặc lấy lại qua app Tệp.";
 "Copy as New Name" = "Sao chép với tên mới";
 "Core Requirements" = "Yêu cầu cốt lõi";
+"Could not create a certificate: %@" = "Không tạo được chứng chỉ: %@";
 "Could not decode provisioning profile from %@." = "Không giải mã được provisioning profile từ %@.";
+"Could not load certificates: %@" = "Không tải được danh sách chứng chỉ: %@";
 "Could not load image" = "Không tải được hình ảnh";
 "Could not parse %@ as a valid Mach-O binary." = "Không phân tích được %@ thành tệp nhị phân Mach-O hợp lệ.";
+"Could not revoke the certificate: %@" = "Không thu hồi được chứng chỉ: %@";
+"Create Certificate" = "Tạo chứng chỉ";
 "Created By: " = "Người tạo: ";
 "Cryptographic Keys" = "Khóa mật mã";
 "Custom URL Schemes" = "URL scheme tùy chỉnh";
@@ -801,6 +808,7 @@
 "Failed to Remove %@" = "Không gỡ được %@";
 "Failed to find certificate or password" = "Không tìm thấy chứng chỉ hoặc mật khẩu";
 "Failed to initialize callback URL!" = "Không khởi tạo được URL gọi lại!";
+"Failed to revoke certificate." = "Thu hồi chứng chỉ thất bại.";
 "Fault" = "Lỗi";
 "Fetch" = "Lấy về";
 "Fetch Current Device UDID" = "Lấy UDID của thiết bị hiện tại";
@@ -873,7 +881,10 @@
 "MINIMUXER BACKEND" = "PHẦN NỀN MINIMUXER";
 "Mac" = "Mac";
 "Make sure you're connected to a local network." = "Hãy đảm bảo đã kết nối vào mạng cục bộ.";
+"Manage Certificates" = "Quản lý chứng chỉ";
+"Manage the signing certificates of your Apple ID." = "Quản lý chứng chỉ ký của Apple ID.";
 "Matches installed app \"%@\" — will update existing app" = "Khớp với app đã cài “%@” — sẽ cập nhật app hiện có";
+"Maximum number of certificates reached. A pending certificate request may be using the remaining slot — revoke an unused certificate first, then create a new one." = "Apple báo đã chạm giới hạn chứng chỉ. Có thể còn một yêu cầu chứng chỉ đang chờ xử lý — thu hồi một chứng chỉ không dùng nữa rồi tạo lại.";
 "Minimum iOS Version" = "Phiên bản iOS tối thiểu";
 "Missing" = "Thiếu";
 "Missing Cert" = "Thiếu chứng chỉ";
@@ -898,6 +909,7 @@
 "No active interfaces scanned." = "Không quét được giao diện đang hoạt động.";
 "No active local interfaces detected." = "Không phát hiện giao diện cục bộ đang hoạt động.";
 "No cached internal apps." = "Không có app nội bộ đã lưu đệm.";
+"No certificates found on Developer Portal." = "Không có chứng chỉ nào trên cổng nhà phát triển.";
 "No certificates found on this team." = "Không tìm thấy chứng chỉ nào trên nhóm này.";
 "No devices are currently advertising this service." = "Hiện không có thiết bị nào quảng bá dịch vụ này.";
 "No exported resigned apps." = "Chưa có app ký lại nào được xuất.";
@@ -906,6 +918,7 @@
 "No matching keys found" = "Không tìm thấy khóa tương ứng";
 "No pairing file installed." = "Chưa cài tệp ghép nối.";
 "No pairing targets found via Bonjour." = "Không tìm thấy đích ghép nối qua Bonjour.";
+"No private key on this device" = "Không có khoá riêng trên máy này";
 "No registered %@ devices found on this team." = "Không tìm thấy thiết bị %@ nào đã đăng ký trên nhóm này.";
 "No registered devices found on this team." = "Không tìm thấy thiết bị đã đăng ký trên nhóm này.";
 "No rules matching '%@'" = "Không có quy tắc nào khớp với '%@'";
@@ -974,6 +987,7 @@
 "Registered App IDs (%@)" = "ID app đã đăng ký (%@)";
 "Registered Devices" = "Thiết bị đã đăng ký";
 "Registered Devices (%@)" = "Thiết bị đã đăng ký (%@)";
+"Reload" = "Tải lại";
 "Remote Endpoint" = "Điểm cuối từ xa";
 "Remove %@ Failed" = "Không gỡ được %@";
 "Remove App Group" = "Gỡ nhóm app";
@@ -999,6 +1013,7 @@
 "Review and adjust app metadata before installing" = "Xem lại và điều chỉnh siêu dữ liệu app trước khi cài";
 "Revoke Certificate on Portal" = "Thu hồi chứng chỉ trên cổng";
 "Revoke Certificate?" = "Thu hồi chứng chỉ?";
+"Revoking '%@' will invalidate it on Apple's portal. Apps signed with it can no longer be refreshed." = "Thu hồi '%@' sẽ làm chứng chỉ mất hiệu lực trên cổng của Apple. Các app đã ký bằng chứng chỉ này sẽ không gia hạn được nữa.";
 "Revoking a certificate permanently invalidates it on Apple's servers. Any provisioning profiles tied exclusively to this certificate may need to be re-generated." = "Thu hồi chứng chỉ sẽ làm chứng chỉ mất hiệu lực vĩnh viễn trên máy chủ Apple. Mọi provisioning profile chỉ gắn với chứng chỉ này có thể cần tạo lại.";
 "SHA-1 Fingerprint" = "Dấu vân tay SHA-1";
 "SHA-1: %@" = "SHA-1: %@";

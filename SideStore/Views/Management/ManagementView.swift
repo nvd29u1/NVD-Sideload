@@ -55,6 +55,12 @@ struct ManagementView: View
     // NVD Sideload 1.0 build 9: gop Cai dat vao tab Quan ly — hang
     // "Tai khoan & Cai dat" mo man Cai dat cu (day len stack tab Quan ly).
     @State private var accountSummaryText: String = NSLocalizedString("Not signed in with an Apple ID", comment: "")
+    // NVD Sideload 1.2 build 7: muc "Chung chi" — quan ly chung chi ky
+    // cua Apple ID dang dang nhap (liet ke, thu hoi, tao moi). Mo man
+    // NVDCertificatesView. Tom tat chi doc cert dang hoat dong trong
+    // Keychain tai cho (khong goi portal) de tab khong cham khi mo.
+    @State private var showingCertificates = false
+    @State private var certificatesSummaryText: String = NSLocalizedString("Manage the signing certificates of your Apple ID.", comment: "")
     // NVD Sideload 1.0 build 9: hang dia chi VPN loopback (chi hien thi).
     @State private var loopbackAddressText: String = AppConstants.Connection.defaultRemoteServerIP
 
@@ -105,6 +111,31 @@ struct ManagementView: View
                                 Text(NSLocalizedString("Account & Settings", comment: ""))
                                     .font(.headline)
                                 Text(accountSummaryText)
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // (1b) NVD Sideload 1.2 build 7: muc "Chung chi" — ngay
+                // sau the Tai khoan. Chi mo man quan ly chung chi, khong
+                // goi portal khi mo tab (danh sach tai trong man).
+                dashboardGroup(title: NSLocalizedString("Certificates", comment: ""), icon: "key.fill") {
+                    SwiftUI.Button(action: { showingCertificates = true }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "key.fill")
+                                .foregroundColor(Color.nvdDoomAccent)
+                                .font(.title3)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(NSLocalizedString("Manage Certificates", comment: ""))
+                                    .font(.headline)
+                                Text(certificatesSummaryText)
                                     .font(.footnote)
                                     .foregroundColor(.secondary)
                             }
@@ -355,6 +386,7 @@ struct ManagementView: View
             refreshPairingStatus()
             refreshAccountSummary()
             refreshLoopbackAddress()
+            refreshCertificatesSummary()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             checkVPNStatus()
@@ -362,6 +394,7 @@ struct ManagementView: View
             refreshPairingStatus()
             refreshAccountSummary()
             refreshLoopbackAddress()
+            refreshCertificatesSummary()
         }
         // NVD Sideload 1.0 build 5 (bo sung): ket qua "Kiem tra ket noi".
         .alert(NSLocalizedString("Check Connection", comment: ""), isPresented: $showingConnectionCheckResult) {
@@ -409,6 +442,12 @@ struct ManagementView: View
         // noi" hien dung UDID tu tep ghep noi moi luu.
         .sheet(isPresented: $showingSelfPair) {
             NVDSelfPairView(onPaired: { refreshPairingStatus() })
+        }
+        // NVD Sideload 1.2 build 7: man quan ly chung chi. Dong sheet
+        // thi tai lai tom tat (cert moi tao co the da lam mat dong
+        // "Thieu chung chi ky").
+        .sheet(isPresented: $showingCertificates, onDismiss: { refreshCertificatesSummary() }) {
+            NVDCertificatesView()
         }
         .onAppear {
             // NVD 1.2 build 3 (muc 3): mo app luc chua ghep doi tren
@@ -533,6 +572,24 @@ struct ManagementView: View
                 accountSummaryText = NSLocalizedString("Not signed in with an Apple ID", comment: "")
             }
         }
+    }
+
+    // NVD Sideload 1.2 build 7: tom tat chung chi cho hang "Chung chi" —
+    // chi doc cert dang hoat dong trong Keychain tai cho (khong goi
+    // portal), de tab Quan ly khong cham khi mo. Trang thai day du
+    // (danh sach cert tren portal) nam trong man NVDCertificatesView.
+    private func refreshCertificatesSummary()
+    {
+        guard AuthManager.shared.isAuthenticated else
+        {
+            certificatesSummaryText = NSLocalizedString("Not signed in with an Apple ID", comment: "")
+            return
+        }
+        let hasActive = CertificateManager.shared.activeCertificate != nil
+            || (try? CertificateManager.shared.loadActiveCertificate()) != nil
+        certificatesSummaryText = hasActive
+            ? NSLocalizedString("Active Signing Certificate", comment: "")
+            : NSLocalizedString("Thiếu chứng chỉ ký", comment: "")
     }
 
     // NVD Sideload 1.0 build 9: dia chi VPN loopback hien thi — dia chi
