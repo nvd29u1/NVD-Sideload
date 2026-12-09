@@ -1,6 +1,6 @@
 //
 //  AnisetteServerList.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by ny on 6/18/24.
 //  Copyright © 2024 SideStore. All rights reserved.
@@ -558,7 +558,7 @@ struct AnisetteServersView: View {
                     } header: {
                         Text("Customization")
                     } footer: {
-                        Text("Control if SideStore automatically rotates/retries servers upon failure.")
+                        Text("Control if NVD Sideload automatically rotates/retries servers upon failure.")
                     }
 
                     // Bottom spacing section

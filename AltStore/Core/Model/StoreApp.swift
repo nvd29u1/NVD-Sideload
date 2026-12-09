@@ -146,7 +146,6 @@ public class StoreApp: BaseEntity, Decodable
     // Required for Marketplace apps.
     @NSManaged public private(set) var marketplaceID: String?
 
-    // TODO retire these pledge related fields later coz nvdsideload doesn't require in-app pledging for patreon content
     @NSManaged public var isPledged: Bool
     @NSManaged public private(set) var isPledgeRequired: Bool
     @NSManaged public private(set) var isHiddenWithoutPledge: Bool

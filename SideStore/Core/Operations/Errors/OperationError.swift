@@ -1,6 +1,6 @@
 //
 //  OperationError.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 3/9/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -64,7 +64,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .noInstalledApps:
             return "There are no active sideloaded apps to refresh."
         case .noSources:
-            return "There are no SideStore sources."
+            return "There are no NVD Sideload sources."
         case .notAuthenticated:
             return "You are not signed in."
         case .timedOut:
@@ -103,7 +103,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .missingAppBundle(let reason):
             return "The app bundle could not be found: \(reason)"
         case .missingAppGroup(let name):
-            return "SideStore's shared app group “\(name)” could not be accessed."
+            return "NVD Sideload's shared app group “\(name)” could not be accessed."
         case .missingInfoPlist(let reason):
             return "The app's Info.plist could not be found: \(reason)"
         case .missingProvisioningProfile(let reason):
@@ -119,15 +119,15 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .notReachable(let reason):
             return reason.isEmpty ? "Device is not reachable at the specified IP or Endpoint." : reason
         case .openAppFailed(let name):
-            return "SideStore was denied permission to launch \(name)."
+            return "NVD Sideload was denied permission to launch \(name)."
         case .pairingNotComplete(let reason):
-            return "Pairing Required: \(reason)\n\nWithout a valid pairing file, SideStore operations cannot connect to your device. Please pair your device or import a valid pairing file."
+            return "Pairing Required: \(reason)\n\nWithout a valid pairing file, NVD Sideload operations cannot connect to your device. Please pair your device or import a valid pairing file."
         case .pledgeInactive(let appName):
             return "Your pledge is no longer active. Please renew it to continue using \(appName) normally."
         case .SideJITIssue(let error):
             return "An error occurred while using SideJIT: \(error)"
         case .unknownUDID(let reason):
-            return "SideStore could not determine this device's UDID: \(reason)\n\nPlease replace your pairing using iloader or idevice_pair."
+            return "NVD Sideload could not determine this device's UDID: \(reason)\n\nPlease replace your pairing using iloader or idevice_pair."
         case .anisetteServerUnavailable(let attempted, let lastStatusCode):
             let statusText = lastStatusCode.map { " (mã HTTP cuối: \($0))" } ?? ""
             if attempted <= 1 {

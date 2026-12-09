@@ -24,6 +24,4 @@ public struct ALTSourceUserInfoKey: RawRepresentable, Hashable, ExpressibleByStr
 }
 
 extension ALTSourceUserInfoKey {
-    public static let patreonAccessToken: ALTSourceUserInfoKey = "patreonAccessToken"
-    public static let skipPatreonDownloads: ALTSourceUserInfoKey = "skipPatreonDownloads"
 }

@@ -1,6 +1,6 @@
 //
 //  PairingFileManager.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 17/06/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -145,7 +145,7 @@ final class PairingFileManager: NSObject {
     
     @discardableResult
     nonisolated func parse(content: String, preferred: PairingProtocol? = nil) throws -> any PairingFile {
-        // NVD Sideload 1.0 build 10: file ghep noi kieu SideStore moi gop
+        // NVD Sideload 1.0 build 10: file ghep noi kieu moi gop
         // ca 2 bo chung chi (Remote Pairing + Lockdown) trong mot file.
         // Parser khong co preferred se throw ambiguous thay vi tu chon
         // (PairingFile.swift:129) — app phai tu xu ly: thu Lockdown

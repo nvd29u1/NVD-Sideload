@@ -1,6 +1,6 @@
 //
 //  PreflightChecksOperation.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 30/07/26.
 //  Copyright © 2026 AltStore. All rights reserved.
@@ -44,9 +44,9 @@ final class PreflightChecksOperation: BasePipelineOperation<StandaloneOperationC
                 self.setProgress(percent)
             }
             
-            let isSideStore = (operation.app as? ALTApplication)?.isAltStoreApp == true ||
+            let isNVDSideload = (operation.app as? ALTApplication)?.isAltStoreApp == true ||
                                operation.bundleIdentifier.isAltStoreAppID
-            guard isSideStore else { continue }
+            guard isNVDSideload else { continue }
             guard let installedApp = operation.app as? InstalledApp else { continue }
 
             let activeResignedID = installedApp.resignedBundleIdentifier
@@ -77,7 +77,7 @@ final class PreflightChecksOperation: BasePipelineOperation<StandaloneOperationC
 
             guard let targetID = incomingTargetID, targetID != activeEffectiveID && targetID != activeResignedID else { continue }
 
-            debugLog("[PreflightChecksOperation] SideStore bundle ID mismatch detected: target='\(targetID)', active='\(activeEffectiveID)'")
+            debugLog("[PreflightChecksOperation] NVD Sideload bundle ID mismatch detected: target='\(targetID)', active='\(activeEffectiveID)'")
 
             switch operation {
                 case .resign, .install, .reinstall:
@@ -91,7 +91,7 @@ final class PreflightChecksOperation: BasePipelineOperation<StandaloneOperationC
                     )
 
                     if !shouldContinue {
-                        debugLog("[PreflightChecksOperation] SideStore bundle ID mismatch prompt cancelled by user. Throwing OperationError.cancelled.")
+                        debugLog("[PreflightChecksOperation] NVD Sideload bundle ID mismatch prompt cancelled by user. Throwing OperationError.cancelled.")
                         throw OperationError.cancelled
                     }
 

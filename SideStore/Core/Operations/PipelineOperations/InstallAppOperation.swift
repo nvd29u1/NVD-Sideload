@@ -96,9 +96,9 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
                             storeBuildVersion: String?,
                             authTeam: ALTTeam) async throws -> InstalledApp
     {
-        let (installedApp, isDifferentSideStore, bundleID, isSelfReinstall, isSideBackup) = try await backgroundContext.perform {
+        let (installedApp, isDifferentNVDSideload, bundleID, isSelfReinstall, isSideBackup) = try await backgroundContext.perform {
             let utis = resignedAppBundle.infoPlist[Bundle.Info.exportedUTIs] as? [[String: Any]]
-            let isSideBackup = utis?.first?["UTTypeDescription"] as? String == "SideStore Backup App"
+            let isSideBackup = utis?.first?["UTTypeDescription"] as? String == "NVD Sideload Backup App"
             
             if isSideBackup {
                 let installedApp = try self.context.installedApp.flatMap { app in
@@ -122,13 +122,13 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
                 authTeam: authTeam
             )
             
-            let isDifferentSideStore = Self.isDifferentSideStoreContainer(installedApp, resignedAppBundle)
-            if isDifferentSideStore {
+            let isDifferentNVDSideload = Self.isDifferentNVDSideloadContainer(installedApp, resignedAppBundle)
+            if isDifferentNVDSideload {
                 self.debugLog("""
-                [WARN] Skipped inserting/updating into InstalledApp table for SideStore:
+                [WARN] Skipped inserting/updating into InstalledApp table for NVD Sideload:
                     - Resigned Bundle ID: '\(resignedAppBundle.bundleIdentifier)'
                     - Active Container Bundle ID: '\(installedApp.resignedBundleIdentifier)'
-                    Reason: A different bundle ID installs SideStore as a new app container which initializes its own database upon launch.
+                    Reason: A different bundle ID installs NVD Sideload as a new app container which initializes its own database upon launch.
                             Hence we do not perist current change to prevent corruption of current nvdsideload's database entry.
                     
                 """)
@@ -149,7 +149,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
             }
             
             // This preserves our data in a serilized format that will be restored at boot onyl if installtion actually completed indicated by embedded provision uuid being different.
-            let isSelfReinstall = !isDifferentSideStore &&
+            let isSelfReinstall = !isDifferentNVDSideload &&
                                    installedApp.storeApp?.bundleIdentifier.range(of: Bundle.Info.appbundleIdentifier) != nil
             if isSelfReinstall {
                 if let _ = provisioningProfiles[self.context.targetBundleIdentifier],
@@ -174,7 +174,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
                 }
             }
             
-            return (installedApp, isDifferentSideStore, self.context.targetBundleIdentifier, isSelfReinstall, false)
+            return (installedApp, isDifferentNVDSideload, self.context.targetBundleIdentifier, isSelfReinstall, false)
         }
         
         self.setProgress(30)
@@ -194,7 +194,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
         self.setProgress(90)
         
         // Phase 3: Post-install CoreData write — update refreshedDate
-        if !isDifferentSideStore && !isSelfReinstall && !isSideBackup {
+        if !isDifferentNVDSideload && !isSelfReinstall && !isSideBackup {
             await backgroundContext.perform {
                 installedApp.refreshedDate = Date()
             }
@@ -204,7 +204,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
         return installedApp
     }
     
-    private static func isDifferentSideStoreContainer(_ installedApp: InstalledApp, _ resignedAppBundle: ALTApplication) -> Bool {
+    private static func isDifferentNVDSideloadContainer(_ installedApp: InstalledApp, _ resignedAppBundle: ALTApplication) -> Bool {
         return ((installedApp.bundleIdentifier == StoreApp.altstoreAppID) || resignedAppBundle.isAltStoreApp) &&
                 (resignedAppBundle.bundleIdentifier != installedApp.resignedBundleIdentifier)
     }
@@ -236,7 +236,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
                                 storeBuildVersion: storeBuildVersion,
                                 context: backgroundContext
                             )
-        if !Self.isDifferentSideStoreContainer(installedApp, resignedAppBundle) {
+        if !Self.isDifferentNVDSideloadContainer(installedApp, resignedAppBundle) {
             installedApp.update(
                 resignedAppBundle: resignedAppBundle,
                 certificateSerialNumber: customCertSerial,
@@ -437,7 +437,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
             //
             //         let content = UNMutableNotificationContent()
             //         content.title = "Refreshing..."
-            //         content.body = "SideStore will automatically move to the homescreen to finish refreshing!"
+            //         content.body = "NVD Sideload will automatically move to the homescreen to finish refreshing!"
             //         let notification = UNNotificationRequest(identifier: Bundle.Info.appbundleIdentifier + ".FinishRefreshNotification", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false))
             //         try? await UNUserNotificationCenter.current().add(notification)
             //         

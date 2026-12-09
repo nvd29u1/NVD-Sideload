@@ -1,6 +1,6 @@
 //
 //  UninstallAppOperation.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 3/8/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -26,7 +26,7 @@ final class UninstallAppOperation: BasePipelineOperation<InstallAppOperationCont
         
         let bundleID = await installedApp.managedObjectContext?.perform { installedApp.bundleIdentifier }
         if bundleID?.isAltStoreAppID == true {
-            throw OperationError.invalidParameters("SideStore cannot delete itself.")
+            throw OperationError.invalidParameters("NVD Sideload cannot delete itself.")
         }
         
         let resignedBundleIdentifier = await installedApp.managedObjectContext?.perform {

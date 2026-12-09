@@ -187,11 +187,11 @@ public class InstalledApp: BaseEntity, InstalledAppProtocol
     /// nhat dung chung cho the app (PillButton), dong tom tat header va
     /// nhan "Het han sau": het han theo ngay HOAC chung chi da het han.
     /// Truoc day header chi dem theo ngay nen lech voi the (vd app cai
-    /// qua TrollStore: expirationDate = .distantFuture nhung
+    /// qua bản cài vĩnh viễn: expirationDate = .distantFuture nhung
     /// certificateStatus == .expired).
     var isExpiredForDisplay: Bool {
-        // NVD Sideload 1.0 build 12: bản cài vĩnh viễn (TrollStore /
-        // ký ad-hoc, không có provisioning profile) có expirationDate
+        // NVD Sideload 1.0 build 12: bản cài vĩnh viễn (cài
+        // vĩnh viễn / ký ad-hoc, không có provisioning profile) có expirationDate
         // = .distantFuture — không bao giờ hết hạn, kể cả khi
         // certificateStatus bị ghi .expired do một lần kiểm tra chứng
         // chỉ cũ (vd chứng chỉ 312E đã thu hồi). Ngày không đọc được
@@ -286,11 +286,11 @@ public class InstalledApp: BaseEntity, InstalledAppProtocol
         #if targetEnvironment(simulator)
         self.expirationDate = self.refreshedDate.addingTimeInterval(60 * 60 * 24 * 7)
         #else
-        // NVD (1.1 build 3): a TrollStore install has no provisioning
+        // NVD (1.1 build 3): a permasigned install has no provisioning
         // profile, so there is no expiration date to read. Use
         // .distantFuture: a permasigned install never expires and must
         // never be due for refresh (a 7-day placeholder would wrongly
-        // trigger a self-refresh over the TrollStore install).
+        // trigger a self-refresh over the permasigned install).
         self.expirationDate = resignedAppBundle.provisioningProfile?.expirationDate ?? .distantFuture
         #endif
         

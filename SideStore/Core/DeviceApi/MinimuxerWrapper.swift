@@ -72,7 +72,7 @@ private func resolveDiscoveredRemotePairingPort() async -> UInt16? {
             res.interfaces.contains { $0.name == "lo0" || $0.name.hasPrefix("lo") }
         }
     ) {
-        debugLog("[SideStore] Discovered RemotePairing port via Bonjour: \(resolved.port)")
+        debugLog("[NVDSideload] Discovered RemotePairing port via Bonjour: \(resolved.port)")
         UserDefaults.standard.lastDiscoveredRemotePairingPort = Int(resolved.port)
         return resolved.port
     }
@@ -128,7 +128,7 @@ private func isRetriableRemotePairingError(_ error: Error) -> Bool {
     return true
 }
 
-// NVD 1.1 build 8: LocalDevVPN default peer fallback (upstream SideStore #1466).
+// NVD 1.1 build 8: LocalDevVPN default peer fallback (upstream #1466).
 // LocalDevVPN changed its address model in 08/2026 to /32 (tunnel 10.7.1.1/32,
 // peer 10.7.0.1/32), which breaks minimuxer auto-discovery of the tunnel peer
 // on iOS 16: no peer is ever derived, the device endpoint stays nil and
@@ -160,7 +160,7 @@ func applyLocalDevVPNPeerFallbackIfNeeded() async -> Bool {
 
     // Bước 1 (build 8): chưa có override + không dò được peer -> mặc định 10.7.0.1.
     if currentOverride.isEmpty && ConnectionConfig.shared.tunnelPeerReachable == false {
-        debugLog("[SideStore] No reachable tunnel peer discovered (LocalDevVPN /32, see #1466); falling back to default peer 10.7.0.1")
+        debugLog("[NVDSideload] No reachable tunnel peer discovered (LocalDevVPN /32, see #1466); falling back to default peer 10.7.0.1")
         ConnectionConfig.shared.overrideTunnelPeerIp = "10.7.0.1"
         changed = true
     }
@@ -173,7 +173,7 @@ func applyLocalDevVPNPeerFallbackIfNeeded() async -> Bool {
         if !wifiIp.isEmpty, !wifiIp.hasPrefix("169.254."), wifiIp != "10.7.0.1",
            !NetworkUtils.testTCP(ip: "10.7.0.1", port: port, timeoutMs: timeout),
            NetworkUtils.testTCP(ip: wifiIp, port: port, timeoutMs: timeout) {
-            debugLog("[SideStore] Default peer 10.7.0.1 unreachable, Wi-Fi IP \(wifiIp) answers lockdownd; using it as override peer")
+            debugLog("[NVDSideload] Default peer 10.7.0.1 unreachable, Wi-Fi IP \(wifiIp) answers lockdownd; using it as override peer")
             ConnectionConfig.shared.overrideTunnelPeerIp = wifiIp
             changed = true
         }
@@ -218,7 +218,7 @@ private func withRemotePairingRetry<T>(_ operation: () async throws -> T) async 
         }
 
         if let newPort = await resolveDiscoveredRemotePairingPortThrottled(), newPort != remotePairingPortCache {
-            debugLog("[SideStore] Operation failed with retriable error (\(error)), updating RemotePairing port from \(remotePairingPortCache) -> \(newPort) and retrying...")
+            debugLog("[NVDSideload] Operation failed with retriable error (\(error)), updating RemotePairing port from \(remotePairingPortCache) -> \(newPort) and retrying...")
             remotePairingPortCache = newPort
             minimuxer.set(MinimuxerParams(remotePairingPort: newPort))
             return try await operation()
@@ -236,9 +236,9 @@ public var minimuxerStatusPublisher: AnyPublisher<Result<Bool, Error>, Never> {
 }
 
 func bindConnectionConfig() async {
-    defer { debugLog("[SideStore] bindTunnelConfig() completed") }
+    defer { debugLog("[NVDSideload] bindTunnelConfig() completed") }
 
-    debugLog("[SideStore] bindTunnelConfig() invoked")
+    debugLog("[NVDSideload] bindTunnelConfig() invoked")
     let config = ConnectionConfig.shared
     let configBinding = ConnectionConfigBinding(
         setTunnelIfaceIp: { value in Task { @MainActor in config.tunnelIfaceIp = value } },
@@ -346,11 +346,11 @@ extension MinimuxerError {
 }
 
 func reinitializePairingData(pairingFile: String) async throws {
-    defer { debugLog("[SideStore] reinitializePairingData(pairingFile) completed") }
+    defer { debugLog("[NVDSideload] reinitializePairingData(pairingFile) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] reinitializePairingData(pairingFile) is no-op on simulator")
+    debugLog("[NVDSideload] reinitializePairingData(pairingFile) is no-op on simulator")
     #else
-    debugLog("[SideStore] reinitializePairingData(pairingFile) invoked")
+    debugLog("[NVDSideload] reinitializePairingData(pairingFile) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.reinitializePairingData(pairingFile: pairingFile)
     }
@@ -358,14 +358,14 @@ func reinitializePairingData(pairingFile: String) async throws {
 }
 
 func minimuxerStart(_ pairingFile: String, preferred: PairingProtocol? = nil) async throws {
-    defer { debugLog("[SideStore] minimuxerStart(pairingFile) completed") }
+    defer { debugLog("[NVDSideload] minimuxerStart(pairingFile) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] minimuxerStart(pairingFile) is no-op on simulator")
+    debugLog("[NVDSideload] minimuxerStart(pairingFile) is no-op on simulator")
     await bindConnectionConfig()
     await minimuxer.network.start()
     #else
     await bindConnectionConfig()
-    debugLog("[SideStore] minimuxerStart(pairingFile) invoked")
+    debugLog("[NVDSideload] minimuxerStart(pairingFile) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.start(pairingFile: pairingFile, mountPath: ddiMountPath, preferred: preferred)
     }
@@ -373,21 +373,21 @@ func minimuxerStart(_ pairingFile: String, preferred: PairingProtocol? = nil) as
 }
 
 func minimuxerStop() async throws {
-    defer { debugLog("[SideStore] minimuxerStop() completed") }
+    defer { debugLog("[NVDSideload] minimuxerStop() completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] minimuxerStop() is no-op on simulator")
+    debugLog("[NVDSideload] minimuxerStop() is no-op on simulator")
     #else
-    debugLog("[SideStore] minimuxerStop() invoked")
+    debugLog("[NVDSideload] minimuxerStop() invoked")
     try await minimuxer.core.stop()
     #endif
 }
 
 func installProvisioningProfiles(_ profileData: Data) async throws {
-    defer { debugLog("[SideStore] installProvisioningProfiles(profileData) completed") }
+    defer { debugLog("[NVDSideload] installProvisioningProfiles(profileData) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] installProvisioningProfiles(profileData) is no-op on simulator")
+    debugLog("[NVDSideload] installProvisioningProfiles(profileData) is no-op on simulator")
     #else
-    debugLog("[SideStore] installProvisioningProfiles(profileData) invoked")
+    debugLog("[NVDSideload] installProvisioningProfiles(profileData) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.installProvisioningProfile(profile: profileData)
     }
@@ -395,11 +395,11 @@ func installProvisioningProfiles(_ profileData: Data) async throws {
 }
 
 func removeProvisioningProfile(_ id: String) async throws {
-    defer { debugLog("[SideStore] removeProvisioningProfile(id) completed") }
+    defer { debugLog("[NVDSideload] removeProvisioningProfile(id) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] removeProvisioningProfile(id) is no-op on simulator")
+    debugLog("[NVDSideload] removeProvisioningProfile(id) is no-op on simulator")
     #else
-    debugLog("[SideStore] removeProvisioningProfile(id) invoked")
+    debugLog("[NVDSideload] removeProvisioningProfile(id) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.removeProvisioningProfile(id: id)
     }
@@ -407,11 +407,11 @@ func removeProvisioningProfile(_ id: String) async throws {
 }
 
 func removeApp(_ bundleId: String) async throws {
-    defer { debugLog("[SideStore] removeApp(bundleId) completed") }
+    defer { debugLog("[NVDSideload] removeApp(bundleId) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] removeApp(bundleId) is no-op on simulator")
+    debugLog("[NVDSideload] removeApp(bundleId) is no-op on simulator")
     #else
-    debugLog("[SideStore] removeApp(bundleId) invoked")
+    debugLog("[NVDSideload] removeApp(bundleId) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.removeApp(bundleId: bundleId)
     }
@@ -419,11 +419,11 @@ func removeApp(_ bundleId: String) async throws {
 }
 
 func sendIpaAfc(_ bundleId: String, _ rawBytes: Data) async throws {
-    defer { debugLog("[SideStore] sendIpaAfc(bundleId, rawBytes) completed") }
+    defer { debugLog("[NVDSideload] sendIpaAfc(bundleId, rawBytes) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] sendIpaAfc(bundleId, rawBytes) is no-op on simulator")
+    debugLog("[NVDSideload] sendIpaAfc(bundleId, rawBytes) is no-op on simulator")
     #else
-    debugLog("[SideStore] sendIpaAfc(bundleId, rawBytes) invoked")
+    debugLog("[NVDSideload] sendIpaAfc(bundleId, rawBytes) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.sendIpaAfc(bundleId: bundleId, ipaBytes: rawBytes)
     }
@@ -431,11 +431,11 @@ func sendIpaAfc(_ bundleId: String, _ rawBytes: Data) async throws {
 }
 
 func sendAppBundleAfc(_ bundleId: String, at appURL: URL) async throws {
-    defer { debugLog("[SideStore] sendAppBundleAfc(bundleId, appURL) completed") }
+    defer { debugLog("[NVDSideload] sendAppBundleAfc(bundleId, appURL) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] sendAppBundleAfc(bundleId, appURL) is no-op on simulator")
+    debugLog("[NVDSideload] sendAppBundleAfc(bundleId, appURL) is no-op on simulator")
     #else
-    debugLog("[SideStore] sendAppBundleAfc(bundleId, appURL) invoked")
+    debugLog("[NVDSideload] sendAppBundleAfc(bundleId, appURL) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.sendAppBundleAfc(bundleId: bundleId, appURL: appURL)
     }
@@ -443,11 +443,11 @@ func sendAppBundleAfc(_ bundleId: String, at appURL: URL) async throws {
 }
 
 func installIPA(_ bundleId: String) async throws {
-    defer { debugLog("[SideStore] installIPA(bundleId) completed") }
+    defer { debugLog("[NVDSideload] installIPA(bundleId) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] installIPA(bundleId) is no-op on simulator")
+    debugLog("[NVDSideload] installIPA(bundleId) is no-op on simulator")
     #else
-    debugLog("[SideStore] installIPA(bundleId) invoked")
+    debugLog("[NVDSideload] installIPA(bundleId) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.installIpa(bundleId: bundleId)
     }
@@ -455,11 +455,11 @@ func installIPA(_ bundleId: String) async throws {
 }
 
 func installAppBundle(_ bundleId: String, appName: String) async throws {
-    defer { debugLog("[SideStore] installAppBundle(bundleId, appName) completed") }
+    defer { debugLog("[NVDSideload] installAppBundle(bundleId, appName) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] installAppBundle(bundleId, appName) is no-op on simulator")
+    debugLog("[NVDSideload] installAppBundle(bundleId, appName) is no-op on simulator")
     #else
-    debugLog("[SideStore] installAppBundle(bundleId, appName) invoked")
+    debugLog("[NVDSideload] installAppBundle(bundleId, appName) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.installAppBundle(bundleId: bundleId, appName: appName)
     }
@@ -468,9 +468,9 @@ func installAppBundle(_ bundleId: String, appName: String) async throws {
 
 @discardableResult
 func fetchUDID(forceLive: Bool = false) async throws -> String {
-    defer { debugLog("[SideStore] fetchUDID() completed") }
+    defer { debugLog("[NVDSideload] fetchUDID() completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] fetchUDID() is no-op on simulator")
+    debugLog("[NVDSideload] fetchUDID() is no-op on simulator")
     return "00008030-001234567890ABCD"
     
     #else
@@ -479,10 +479,10 @@ func fetchUDID(forceLive: Bool = false) async throws -> String {
     // thi validatedCachedUDID() xoa ngay va tra nil de fetch live lai
     // — khong bao gio dung ma sai de dang ky thiet bi hay ky lai.
     if !forceLive, let cachedUDID = NVDDeviceUDIDResolver.validatedCachedUDID() {
-        debugLog("[SideStore] fetchUDID() returning cached UDID from Keychain: \(cachedUDID)")
+        debugLog("[NVDSideload] fetchUDID() returning cached UDID from Keychain: \(cachedUDID)")
         return cachedUDID
     }
-    debugLog("[SideStore] fetchUDID() invoked (forceLive: \(forceLive))")
+    debugLog("[NVDSideload] fetchUDID() invoked (forceLive: \(forceLive))")
     return try await withRemotePairingRetry {
         let udid = try await minimuxer.core.fetchUDID()
         guard !udid.isEmpty else {
@@ -494,7 +494,7 @@ func fetchUDID(forceLive: Bool = false) async throws -> String {
         if NVDDeviceUDIDResolver.isRealUDIDFormat(udid) {
             Keychain.shared.deviceUDID = udid
         } else {
-            debugLog("[SideStore] fetchUDID() live UDID sai dang, khong luu cache.")
+            debugLog("[NVDSideload] fetchUDID() live UDID sai dang, khong luu cache.")
         }
         return udid
     }
@@ -508,11 +508,11 @@ func safeFetchUDID(forceLive: Bool = false) async throws -> String {
 }
 
 func debugApp(_ appId: String) async throws {
-    defer { debugLog("[SideStore] debugApp(appId) completed") }
+    defer { debugLog("[NVDSideload] debugApp(appId) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] debugApp(appId) is no-op on simulator")
+    debugLog("[NVDSideload] debugApp(appId) is no-op on simulator")
     #else
-    debugLog("[SideStore] debugApp(appId) invoked")
+    debugLog("[NVDSideload] debugApp(appId) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.debugApp(appId: appId)
     }
@@ -525,11 +525,11 @@ func safeDebugApp(_ appId: String) async throws {
 }
 
 func attachDebugger(_ pid: UInt32) async throws {
-    defer { debugLog("[SideStore] attachDebugger(pid) completed") }
+    defer { debugLog("[NVDSideload] attachDebugger(pid) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] attachDebugger(pid) is no-op on simulator")
+    debugLog("[NVDSideload] attachDebugger(pid) is no-op on simulator")
     #else
-    debugLog("[SideStore] attachDebugger(pid) invoked")
+    debugLog("[NVDSideload] attachDebugger(pid) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.attachDebugger(pid: pid)
     }
@@ -542,12 +542,12 @@ func safeAttachDebugger(_ pid: UInt32) async throws {
 }
 
 func dumpProfiles(_ docsPath: String, mode: ProfileDumpMode = .zip) async throws -> String {
-    defer { debugLog("[SideStore] dumpProfiles(docsPath) completed") }
+    defer { debugLog("[NVDSideload] dumpProfiles(docsPath) completed") }
     #if targetEnvironment(simulator)
-    debugLog("[SideStore] dumpProfiles(docsPath) is no-op on simulator")
+    debugLog("[NVDSideload] dumpProfiles(docsPath) is no-op on simulator")
     return ""
     #else
-    debugLog("[SideStore] dumpProfiles(docsPath) invoked")
+    debugLog("[NVDSideload] dumpProfiles(docsPath) invoked")
     return try await withRemotePairingRetry {
         try await minimuxer.core.dumpProfiles(docsPath: docsPath, mode: mode)
     }
@@ -560,8 +560,8 @@ func safeDumpProfiles(_ docsPath: String, mode: ProfileDumpMode = .zip) async th
 }
 
 func minimuxerSetLogging(_ enabled: Bool) {
-    defer { debugLog("[SideStore] minimuxerSetLogging(enabled) completed") }
-    debugLog("[SideStore] minimuxerSetLogging(enabled) invoked")
+    defer { debugLog("[NVDSideload] minimuxerSetLogging(enabled) completed") }
+    debugLog("[NVDSideload] minimuxerSetLogging(enabled) invoked")
     #if !targetEnvironment(simulator)
     minimuxer.core.setLogging(enabled)
     #endif
@@ -576,8 +576,8 @@ public func minimuxerGetDeviceProbeTimeout() -> Int {
 }
 
 public func minimuxerSetDeviceProbeTimeout(_ timeoutMs: Int) {
-    defer { debugLog("[SideStore] minimuxerSetDeviceProbeTimeout(\(timeoutMs)) completed") }
-    debugLog("[SideStore] minimuxerSetDeviceProbeTimeout(\(timeoutMs)) invoked")
+    defer { debugLog("[NVDSideload] minimuxerSetDeviceProbeTimeout(\(timeoutMs)) completed") }
+    debugLog("[NVDSideload] minimuxerSetDeviceProbeTimeout(\(timeoutMs)) invoked")
     deviceProbeTimeoutCache = timeoutMs
     UserDefaults.standard.deviceProbeTimeoutOverride = (timeoutMs == AppConstants.Minimuxer.defaultTCPProbeTimeoutMs) ? 0 : timeoutMs
     #if !targetEnvironment(simulator)
@@ -593,12 +593,12 @@ extension Result {
 }
 
 func minimuxerSwitchPairingProtocol(to proto: PairingProtocol) async throws {
-    defer { debugLog("[SideStore] minimuxerSwitchPairingProtocol(.\(proto)) completed") }
-    debugLog("[SideStore] minimuxerSwitchPairingProtocol(.\(proto)) invoked")
+    defer { debugLog("[NVDSideload] minimuxerSwitchPairingProtocol(.\(proto)) completed") }
+    debugLog("[NVDSideload] minimuxerSwitchPairingProtocol(.\(proto)) invoked")
     PairingFileManager.shared.persistedActiveProtocol = proto
     #if !targetEnvironment(simulator)
     try await withRemotePairingRetry {
-        debugLog("[SideStore] switchPairingProtocol(to: \(proto.rawValue)) entered")
+        debugLog("[NVDSideload] switchPairingProtocol(to: \(proto.rawValue)) entered")
         guard let pf = PairingFileManager.shared.fetchPairingFile(for: proto) else {
             throw MinimuxerError.pairingNotLoaded("Missing pairing file for \(proto.rawValue)")
         }
@@ -673,7 +673,7 @@ public final class WirelessPairWrapper {
     // NVD Sideload 1.0 build 15: start() them hostName/hostModel tuy chon
     // (mac dinh nhu cu) de man ghep doi tren may nay quang ba ten
     // "NVD Sideload" — muc trong Cai dat se hien "Ghep doi voi
-    // NVD Sideload" thay vi "SideStore". Khong doi hanh vi cu khi
+    // NVD Sideload" thay vi ten cu. Khong doi hanh vi cu khi
     // khong truyen tham so.
     public func start(
         hostName: String = AppConstants.Minimuxer.defaultHostName,

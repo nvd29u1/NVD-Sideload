@@ -1,6 +1,6 @@
 //
 //  AnisetteProvider.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 8/9/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -25,7 +25,7 @@ enum AnisetteProvider {
                 // AuthManager.getAuthenticatedSession() -> fetch()
                 // lại, gặp lại -45061 và ném thẳng không bọc (gặp
                 // đúng trên máy test cài mới qua iLoader, adi.pb cũ
-                // đã mất — giống upstream SideStore issue #1501).
+                // đã mất — giống upstream issue #1501).
                 // Fallback ngay sang máy chủ remote đúng 1 lần cho
                 // lần gọi này (không thử lại ODA, không xoá adi.pb)
                 // để mọi nơi gọi fetch() đều được hưởng. Remote

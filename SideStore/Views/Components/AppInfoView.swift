@@ -1,6 +1,6 @@
 //
 //  AppInfoView.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 2/7/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -27,12 +27,12 @@ struct AppInfoView: View {
     @State private var shareSheetItem: ShareableURLItem? = nil
     #endif
 
-    private var isSideStoreSelf: Bool {
+    private var isNVDSideloadSelf: Bool {
         installedApp.resignedBundleIdentifier.isAltStoreAppID
     }
     
     private var appBundleURL: URL {
-        if isSideStoreSelf {
+        if isNVDSideloadSelf {
             return Bundle.Info.activeBundleURL
         } else {
             return installedApp.fileURL
@@ -40,7 +40,7 @@ struct AppInfoView: View {
     }
     
     private var resignedProfileURL: URL? {
-        if isSideStoreSelf {
+        if isNVDSideloadSelf {
             return Bundle.Info.activeBundleURL.appendingPathComponent("embedded.mobileprovision")
         }
         return installedApp.customProvisioningProfileURL
@@ -61,7 +61,7 @@ struct AppInfoView: View {
     }
     
     private var resignedInfoPlistURL: URL? {
-        if isSideStoreSelf {
+        if isNVDSideloadSelf {
             return InfoPlistParser.resolveInfoPlistURL(for: Bundle.Info.activeBundleURL)
         }
         return installedApp.customInfoPlistURL

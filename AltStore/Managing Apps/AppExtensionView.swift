@@ -1,6 +1,6 @@
 //
 //  AppExtensionView.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by June P on 8/17/24.
 //  Copyright © 2024 SideStore. All rights reserved.

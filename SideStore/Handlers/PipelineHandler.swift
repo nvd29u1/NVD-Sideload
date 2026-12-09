@@ -1,6 +1,6 @@
 //
 //  PipelineHandler.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 8/9/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -242,7 +242,7 @@ final class PipelineHandler: PipelineExecutionHandler,
                 let alert = UIAlertController(
                     title: "Finish Refresh",
                     message: """
-                    To finish refreshing, SideStore must be moved to the background. To do this, you can either go to the Home Screen manually or by hitting Continue. Please reopen SideStore after doing this.
+                    To finish refreshing, NVD Sideload must be moved to the background. To do this, you can either go to the Home Screen manually or by hitting Continue. Please reopen NVD Sideload after doing this.
                     """,
                     preferredStyle: .alert
                 )

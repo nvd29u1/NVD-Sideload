@@ -98,10 +98,6 @@ public extension UserDefaults
         set { self.set(newValue, forKey: #function) }
     }
     
-    @objc var isBackgroundRefreshEnabled: Bool {
-        get { self.bool(forKey: #function) }
-        set { self.set(newValue, forKey: #function) }
-    }
     @objc var isBackgroundServiceEnabled: Bool {
         get { self.bool(forKey: #function) }
         set { self.set(newValue, forKey: #function) }
@@ -283,7 +279,7 @@ public extension UserDefaults
         get { self.bool(forKey: #function) }
         set { self.set(newValue, forKey: #function) }
     }
-    @objc var isSideStoreVerboseLoggingEnabled: Bool {
+    @objc var isNVDVerboseLoggingEnabled: Bool {
         get { self.bool(forKey: #function) }
         set { self.set(newValue, forKey: #function) }
     }
@@ -492,13 +488,6 @@ public extension UserDefaults
         set { self.set(newValue, forKey: #function) }
     }
 
-    // NVD fix: co nay khong con dung nua (bo gia han nen / lich 23:00) —
-    // giu property cho tuong thich default cu.
-    @objc var isDailyRefreshEnabled: Bool {
-        get { self.bool(forKey: #function) }
-        set { self.set(newValue, forKey: #function) }
-    }
-
     @objc var useLocalVPN: Bool {
         get { self.bool(forKey: #function) }
         set { self.set(newValue, forKey: #function) }
@@ -511,16 +500,6 @@ public extension UserDefaults
     @objc var nvdVPNOnlyDuringRefresh: Bool {
         get { self.bool(forKey: #function) }
         set { self.set(newValue, forKey: #function) }
-    }
-
-    // NVD fix: nguong nay khong con dung nua (bo NVDExpiryCheck / tu ky lai
-    // khi mo app) — giu property cho tuong thich default cu, mac dinh 2.
-    @objc var nvdResignThresholdDays: Int {
-        get {
-            let value = self.integer(forKey: #function)
-            return (1...7).contains(value) ? value : 2
-        }
-        set { self.set(min(max(newValue, 1), 7), forKey: #function) }
     }
 
     // NVD 1.2 build 1: co so huu VPN — chi RefreshVPNController set/xoa:
@@ -591,7 +570,6 @@ public extension UserDefaults
             #keyPath(UserDefaults.keepAnisetteDataAfterLogout): true,
             #keyPath(UserDefaults.keepAnisetteHeadersAfterLogout): true,
             #keyPath(UserDefaults.keepSideSignHeadersAfterLogout): true,
-            #keyPath(UserDefaults.isBackgroundRefreshEnabled): true,
             #keyPath(UserDefaults.isBackgroundServiceEnabled): true,
             #keyPath(UserDefaults.isBetaUpdatesEnabled): false,
             #keyPath(UserDefaults.permissionCheckingDisabled): true,
@@ -634,7 +612,7 @@ public extension UserDefaults
             #keyPath(UserDefaults.preferResignedIPA): true,
             #keyPath(UserDefaults.isExportResignedAppEnabled): false,
             #keyPath(UserDefaults.isVerboseOperationsLoggingEnabled): false,
-            #keyPath(UserDefaults.isSideStoreVerboseLoggingEnabled): false,
+            #keyPath(UserDefaults.isNVDVerboseLoggingEnabled): false,
             #keyPath(UserDefaults.isAltSignVerboseLoggingEnabled): false,
             #keyPath(UserDefaults.isMinimuxerVerboseLoggingEnabled): false,
             #keyPath(UserDefaults.isMinimuxerBackendHotswapEnabled): false,
@@ -646,7 +624,6 @@ public extension UserDefaults
             // dung bat lai o tab Quan ly ("Cho phép gia hạn qua 4G") khi
             // khong co Wi-Fi. May da cai duoc pass 11 day lai gia tri nay.
             #keyPath(UserDefaults.isCellularRefreshEnabled): false,
-            #keyPath(UserDefaults.isDailyRefreshEnabled): true,
             #keyPath(UserDefaults.turnOffDataShortcutName): "TurnOffData",
             #keyPath(UserDefaults.turnOnDataShortcutName): "TurnOnData",
             #keyPath(UserDefaults.isPairingReset): true,

@@ -1,6 +1,6 @@
 //
 //  SignInOperation.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 7/9/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -108,7 +108,7 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
             // NVD 1.2 build 4: -45061 "Device not provisioned" —
             // máy chưa được cấp chứng chỉ ADI (hay gặp sau khi cài
             // mới qua iLoader, adi.pb cũ đã mất; xem upstream
-            // SideStore issue #1501). KHÁC -45063: khởi động lại
+            // upstream issue #1501). KHÁC -45063: khởi động lại
             // máy KHÔNG sửa được; cách sửa được cộng đồng xác nhận
             // là đặt lại adi.pb rồi đăng nhập lại, hoặc tắt mục
             // On-Device Anisette để dùng máy chủ remote.

@@ -63,7 +63,6 @@
 		A84596F12F7DC4C90000B8CD /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 		A84596F22F7DC4C90000B8CD /* .gitmodules */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitmodules; sourceTree = "<group>"; };
 		A84596F32F7DC4C90000B8CD /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		A84596F42F7DC4C90000B8CD /* trustedapps.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = trustedapps.json; sourceTree = "<group>"; };
 		A84596F52F7DC4C90000B8CD /* SideStore.conf */ = {isa = PBXFileReference; lastKnownFileType = text; path = SideStore.conf; sourceTree = "<group>"; };
 		B3C39606284F4C8400DA9E2F /* CodeSigning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CodeSigning.xcconfig; sourceTree = "<group>"; };
 		B3C39607284F4C8400DA9E2F /* Build.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Build.xcconfig; sourceTree = "<group>"; };
@@ -94,7 +93,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Resources/ReleaseEntitlements.plist,
 			);
 			target = BF989166250AABF3002ACF50 /* AltWidgetExtension */;
 		};
@@ -109,7 +107,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Resources/ReleaseEntitlements.plist,
 			);
 			platformFiltersByRelativePath = {
 				Authentication/Authentication.storyboard = (
@@ -142,17 +139,11 @@
 				News/tvOS/NewsCollectionViewCell.xib = (
 					tvos,
 				);
-				Settings/AboutPatreonHeaderView.xib = (
-					ios,
-				);
 				Settings/Settings.storyboard = (
 					ios,
 				);
 				Settings/SettingsHeaderFooterView.xib = (
 					ios,
-				);
-				Settings/tvOS/AboutPatreonHeaderView.xib = (
-					tvos,
 				);
 				Settings/tvOS/Settings.storyboard = (
 					tvos,
@@ -281,7 +272,6 @@
 				A84596F12F7DC4C90000B8CD /* .gitignore */,
 				A84596F22F7DC4C90000B8CD /* .gitmodules */,
 				A84596F32F7DC4C90000B8CD /* README.md */,
-				A84596F42F7DC4C90000B8CD /* trustedapps.json */,
 				A84596F52F7DC4C90000B8CD /* SideStore.conf */,
 				A8E8DEA73059BC9800F69B47 /* Frameworks */,
 			);

@@ -103,7 +103,7 @@ final class LaunchViewController: UIViewController {
 
     @MainActor
     func displayError(_ msg: String) {
-        debugLog("[SideStore] \(msg)")
+        debugLog("[NVDSideload] \(msg)")
         let alert = UIAlertController(title: "Lỗi khởi chạy NVD Sideload", message: msg, preferredStyle: .alert)
         self.present(alert, animated: true)
     }
@@ -199,7 +199,7 @@ final class LaunchViewController: UIViewController {
         }
 
         let nsError = error as NSError
-        let title = nsError.userInfo[NSLocalizedFailureErrorKey] as? String ?? NSLocalizedString("Unable to Launch SideStore", comment: "")
+        let title = nsError.userInfo[NSLocalizedFailureErrorKey] as? String ?? NSLocalizedString("Unable to Launch NVD Sideload", comment: "")
         let desc = ([nsError.debugDescription] + nsError.underlyingErrors.map { ($0 as NSError).debugDescription }).joined(separator: "\n\n")
         return (title: title, message: desc, extraActions: [])
     }

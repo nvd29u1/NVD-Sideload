@@ -33,16 +33,16 @@ final class ResignAltStoreViewController: UIViewController
         
         let isFreeTeam = self.isFreeTeam
         let reason = self.mismatchReason ?? (isFreeTeam ? .freeAccountLimitRevoked : .revoked)
-        debugLog("[ResignAltStoreViewController] Displaying Resign SideStore Now screen (mismatchReason: \(reason)).")
+        debugLog("[ResignAltStoreViewController] Displaying Resign NVD Sideload Now screen (mismatchReason: \(reason)).")
         let reasonText: String
         
         switch reason {
             case .expired:
-                reasonText = NSLocalizedString("The signing certificate used to install SideStore has expired.", comment: "")
+                reasonText = NSLocalizedString("The signing certificate used to install NVD Sideload has expired.", comment: "")
             case .revoked:
-                reasonText = NSLocalizedString("The signing certificate used to install SideStore was revoked on the Apple Developer portal.", comment: "")
+                reasonText = NSLocalizedString("The signing certificate used to install NVD Sideload was revoked on the Apple Developer portal.", comment: "")
             case .freeAccountLimitRevoked:
-                reasonText = NSLocalizedString("Free developer accounts are limited to 1 active signing certificate. Since the private key for the active certificate was not found on this device, SideStore will create a new certificate. This will automatically revoke the active certificate, which may disable installations on other devices or made by Xcode.", comment: "")
+                reasonText = NSLocalizedString("Free developer accounts are limited to 1 active signing certificate. Since the private key for the active certificate was not found on this device, NVD Sideload will create a new certificate. This will automatically revoke the active certificate, which may disable installations on other devices or made by Xcode.", comment: "")
             case .differentAccount:
                 reasonText = NSLocalizedString("The logged-in Apple ID account has changed.", comment: "")
             case .differentTeam:
@@ -50,11 +50,11 @@ final class ResignAltStoreViewController: UIViewController
             case .privateKeyLost:
                 reasonText = NSLocalizedString("The private key for the active signing certificate is missing from this device's keychain.", comment: "")
             case .externalSigner:
-                reasonText = NSLocalizedString("SideStore was installed by a different signing tool (like Xcode or AltStore).", comment: "")
+                reasonText = NSLocalizedString("NVD Sideload was installed by a different signing tool (like Xcode or AltStore).", comment: "")
             case .missingProfile:
-                reasonText = NSLocalizedString("The provisioning profile for SideStore is missing or invalid.", comment: "")
+                reasonText = NSLocalizedString("The provisioning profile for NVD Sideload is missing or invalid.", comment: "")
             case .missingCertificate:
-                reasonText = NSLocalizedString("The signing certificate could not be extracted from SideStore's binary.", comment: "")
+                reasonText = NSLocalizedString("The signing certificate could not be extracted from NVD Sideload's binary.", comment: "")
         }
         
         let isRevocationExpected = (reason == .privateKeyLost || reason == .freeAccountLimitRevoked)
@@ -69,8 +69,8 @@ final class ResignAltStoreViewController: UIViewController
         self.reinstallButton.nvdUseOnAccentTitle = true
         
         let header = NSLocalizedString("Signing certificate mismatch detected.", comment: "")
-        let paragraph1 = NSLocalizedString("To ensure you can continue using SideStore, \nthe app must be reinstalled now using the new certificate. Otherwise, you will be unable to refresh or open SideStore once the old certificate expires.", comment: "")
-        let paragraph2 = NSLocalizedString("This reinstallation registers the new signature with the OS and will terminate SideStore. You can reopen SideStore immediately once reinstallation is completed.", comment: "")
+        let paragraph1 = NSLocalizedString("To ensure you can continue using NVD Sideload, \nthe app must be reinstalled now using the new certificate. Otherwise, you will be unable to refresh or open NVD Sideload once the old certificate expires.", comment: "")
+        let paragraph2 = NSLocalizedString("This reinstallation registers the new signature with the OS and will terminate NVD Sideload. You can reopen NVD Sideload immediately once reinstallation is completed.", comment: "")
         
         let fullText = "\(header)\n\n\(paragraph1)\n\n\(paragraph2)"
         let attributedString = NSMutableAttributedString(string: fullText)
@@ -151,7 +151,7 @@ private extension ResignAltStoreViewController
                         sender.isIndicatingActivity = false
                         
                         if error is CancellationError || (error.domain == NSCocoaErrorDomain && error.code == NSUserCancelledError) {
-                            debugLog("[ResignAltStoreViewController] Operation cancelled. Auto-dismissing Resign SideStore Now screen.")
+                            debugLog("[ResignAltStoreViewController] Operation cancelled. Auto-dismissing Resign NVD Sideload Now screen.")
                             self.context?.error = OperationError.cancelled
                             self.completionHandler?(.failure(OperationError.cancelled))
                             self.dismiss(animated: true, completion: nil)
@@ -161,7 +161,7 @@ private extension ResignAltStoreViewController
                         // NVD 1.2 build 1: hien loi dang nhap/Anisette da
                         // chuan hoa tieng Viet thay vi loi tho.
                         let displayError = SignInFailure.normalized(error) as NSError
-                        let alertController = UIAlertController(title: NSLocalizedString("Failed to Resign SideStore", comment: ""), message: displayError.localizedFailureReason ?? displayError.localizedDescription, preferredStyle: .alert)
+                        let alertController = UIAlertController(title: NSLocalizedString("Failed to Resign NVD Sideload", comment: ""), message: displayError.localizedFailureReason ?? displayError.localizedDescription, preferredStyle: .alert)
                         alertController.addAction(UIAlertAction(title: NSLocalizedString("Try Again", comment: ""), style: .default, handler: { (action) in
                             refresh()
                         }))

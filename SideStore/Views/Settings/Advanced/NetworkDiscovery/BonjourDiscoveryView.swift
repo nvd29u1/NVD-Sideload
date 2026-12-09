@@ -1,6 +1,6 @@
 //
 //  BonjourDiscoveryView.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 4/7/26.
 //  Copyright © 2026 SideStore. All rights reserved.

@@ -167,12 +167,12 @@ final class PipelineRunner: Sendable
         }
         
         
-        /* Preflight SideStore specific validations */
+        /* Preflight NVD Sideload specific validations */
         let unhandledOperations = operations.filter { operation in
-            let isSideStore = (operation.app as? ALTApplication)?.isAltStoreApp == true ||
+            let isNVDSideload = (operation.app as? ALTApplication)?.isAltStoreApp == true ||
                                operation.bundleIdentifier.isAltStoreAppID
             
-            if isSideStore {
+            if isNVDSideload {
                 return handler.preflightChecksHandler.isResignActive == true
             }
             return true

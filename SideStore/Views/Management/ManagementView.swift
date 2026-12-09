@@ -1,9 +1,9 @@
 //
 //  ManagementView.swift
-//  SideStore (NVD)
+//  NVD Sideload
 //
 //  NVD Sideload 1.0 build 2: tab "Quan ly" dang control-center —
-//  KHONG con List/Section kieu SideStore. Cau truc moi (build 10:
+//  KHONG con List/Section kieu ban goc. Cau truc moi (build 10:
 //  dong Tai khoan len dau, anh chot 20:54 7/12):
 //  (1) Dong "Tai khoan" (mo man Cai dat cu); (2) The trang thai tong
 //  (hero card): VPN + lan gia han gan nhat + ket qua + lan gia han

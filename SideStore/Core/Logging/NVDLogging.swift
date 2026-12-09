@@ -1,13 +1,13 @@
 //
-//  SideStoreLogging.swift
-//  SideStore
+//  NVDLogging.swift
+//  NVD Sideload
 //
 //  Created by Magesh K on 8/7/26.
 //  Copyright © 2026 SideStore. All rights reserved.
 //
 import Foundation
 
-public enum SideStoreLogging {
+public enum NVDLogging {
     private static let lock = NSLock()
     private nonisolated(unsafe) static var rawLoggingEnabled: Bool = false
 
@@ -46,7 +46,7 @@ public func debugLog(_ text: @autoclosure () -> String) {
 }
 
 public func verboseLog(_ text: @autoclosure () -> String) {
-    if SideStoreLogging.isLoggingEnabled {
+    if NVDLogging.isLoggingEnabled {
         let message = formatLogMessage(text())
         if !message.isEmpty && message.allSatisfy({ $0 == "\n" || $0 == "\r" }) {
             print(message, terminator: "")

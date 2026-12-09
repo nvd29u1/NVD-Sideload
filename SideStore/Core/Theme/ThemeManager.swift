@@ -1,6 +1,6 @@
 //
 //  ThemeManager.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 9/8/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -19,7 +19,7 @@ public struct ThemePreset: Identifiable, Equatable {
     }
     
     public static let presets: [ThemePreset] = [
-        ThemePreset(id: "classic", name: "SideStore Teal", hex: "#19D3B5"),
+        ThemePreset(id: "classic", name: "NVD Teal", hex: "#19D3B5"),
         ThemePreset(id: "neonViolet", name: "Neon Violet", hex: "#8B5CF6"),
         ThemePreset(id: "sunsetCrimson", name: "Sunset Crimson", hex: "#EF4444"),
         ThemePreset(id: "sapphireBlue", name: "Sapphire Blue", hex: "#3B82F6"),
@@ -31,7 +31,7 @@ public struct ThemePreset: Identifiable, Equatable {
 
 public final class ThemeManager: ObservableObject {
     public static let shared = ThemeManager()
-    public static let themeDidChangeNotification = Notification.Name("SideStoreThemeDidChangeNotification")
+    public static let themeDidChangeNotification = Notification.Name("NVDThemeDidChangeNotification")
 
     private static let userDefaultsKey = "userCustomThemeHex"
 

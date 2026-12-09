@@ -1,6 +1,6 @@
 //
 //  BuildInfo.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 23/03/25.
 //  Copyright © 2025 SideStore. All rights reserved.

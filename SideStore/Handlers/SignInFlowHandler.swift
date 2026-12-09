@@ -1,6 +1,6 @@
 //
 //  SignInFlowHandler.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 8/9/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -451,7 +451,7 @@ class SignInFlowHandler: AnyObject, SignInHandler, AnisetteServerHandler {
     
     /// Serial của chứng chỉ mà chính app này được ký bằng, đọc từ
     /// embedded.mobileprovision của bundle đang chạy (bản cài qua iLoader
-    /// có nhúng profile này; bản TrollStore không nhúng thì trả về rỗng).
+    /// có nhúng profile này; bản cài vĩnh viễn không nhúng thì trả về rỗng).
     /// Thu hồi chứng chỉ này thì app không mở lại được nên hộp thu hồi
     /// không cho chọn nó. Lỗi đọc profile thì trả về rỗng — hộp vẫn cho
     /// chọn tay như thường, chỉ mất lớp bảo vệ này.
@@ -486,7 +486,7 @@ class SignInFlowHandler: AnyObject, SignInHandler, AnisetteServerHandler {
                 if teamType == .free {
                     let warningAlert = UIAlertController(
                         title: NSLocalizedString("Warning", comment: ""),
-                        message: NSLocalizedString("SideStore cannot manage the existing certificate without owning its private key. The apps signed with the existing certificate will expire soon unless they are resigned and renewed explicitly by SideStore.", comment: ""),
+                        message: NSLocalizedString("NVD Sideload cannot manage the existing certificate without owning its private key. The apps signed with the existing certificate will expire soon unless they are resigned and renewed explicitly by NVD Sideload.", comment: ""),
                         preferredStyle: .alert
                     )
                     warningAlert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in

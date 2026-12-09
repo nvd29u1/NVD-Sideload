@@ -5,7 +5,7 @@
 // tunnel (đường này vẫn kẹt khi route trong LocalDevVPN thiếu, xem
 // NOTES build 5–7 (ban cu):
 //   1. MobileGestalt MGCopyAnswer("UniqueDeviceID") qua dlopen/dlsym —
-//      chỉ chạy khi app có entitlement mở rộng (bản TrollStore); bản
+//      chỉ chạy khi app có entitlement mở rộng (bản cài vĩnh viễn); bản
 //      ad-hoc ký thường trả null — code chịu được null, không crash,
 //      không báo lỗi dọa.
 //   2. File ghép nối đã nhập (.mobiledevicepairing / PairingFile_*.plist
@@ -130,7 +130,7 @@ enum NVDDeviceUDIDResolver {
         return nil
     }
 
-    // MARK: - 1. MobileGestalt (TrollStore)
+    // MARK: - 1. MobileGestalt
 
     /// Đọc UniqueDeviceID qua libMobileGestalt. Trả nil khi app không
     /// có entitlement mở rộng (bản ad-hoc) — không crash, không lỗi.

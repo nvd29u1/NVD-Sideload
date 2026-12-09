@@ -189,19 +189,16 @@ public class DatabaseManager: @unchecked Sendable
             guard let localAppBundle = ALTApplication(fileURL: Bundle.Info.activeBundleURL) else { return }
             
             #if !targetEnvironment(simulator)
-            // NVD (1.1 build 3): a TrollStore install carries no embedded
+            // NVD (1.1 build 3): a permasigned install carries no embedded
             // provisioning profile, so a missing profile must not be fatal
-            // here. There is no reliable sandbox-safe way to detect
-            // TrollStore (canOpenURL / LSApplicationProxy gives false
-            // negatives; filesystem checks need a sandbox escape), so
-            // treat "no profile" as a permasigned install: continue, and
-            // the code below already handles a nil profile (dates stay
+            // here. Treat "no profile" as a permasigned install: continue,
+            // and the code below already handles a nil profile (dates stay
             // unset, expiration falls back to .distantFuture).
             // Limitation: a genuinely broken install is no longer caught
             // at this point; it will fail later at refresh with a
             // specific error instead.
             if localAppBundle.provisioningProfile == nil {
-                debugLog("[DatabaseManager] No embedded provisioning profile (TrollStore-style install?). Continuing without expiry dates.")
+                debugLog("[DatabaseManager] No embedded provisioning profile (permasigned install). Continuing without expiry dates.")
             }
             #endif
             
@@ -371,7 +368,7 @@ public class DatabaseManager: @unchecked Sendable
                     let (signature, _) = try CacheAppOperation.cachePayload(for: temporaryFileURL)
                     installedApp.appBundleFingerprint = signature
                 } catch {
-                    debugLog("Failed to cache SideStore app bundle: \(error)")
+                    debugLog("Failed to cache NVD Sideload app bundle: \(error)")
                 }
             }
             
@@ -425,7 +422,7 @@ public class DatabaseManager: @unchecked Sendable
         var status: CertificateStatus = .valid(isCrossSigned: false)
         // NVD 1.0 build 12: chỉ kết luận "hết hạn" từ chứng chỉ của
         // binary khi bản cài có provisioning profile thật. Bản cài
-        // qua TrollStore / ký ad-hoc không có profile thì không có
+        // vĩnh viễn / ký ad-hoc không có profile thì không có
         // hạn dùng theo chứng chỉ — chứng chỉ (nếu có) hết hạn cũng
         // không làm app hết hạn; hạn thật lấy từ profile (bên dưới).
         let binaryProfile = localAppBundle.provisioningProfile

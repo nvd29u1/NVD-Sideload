@@ -1,6 +1,6 @@
 //
 //  ProfilesListView.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 2/9/26.
 //  Copyright © 2026 SideStore. All rights reserved.

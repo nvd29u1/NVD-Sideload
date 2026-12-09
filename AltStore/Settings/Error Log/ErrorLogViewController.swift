@@ -345,7 +345,7 @@ extension ErrorLogViewController
                 }
                 catch
                 {
-                    debugLog("[SideStore] Failed to delete LoggedError \(loggedError.objectID): \(error)")
+                    debugLog("[NVDSideload] Failed to delete LoggedError \(loggedError.objectID): \(error)")
                     DispatchQueue.main.async {
                         completion(false)
                     }

@@ -1,6 +1,6 @@
 //
-//  ProcessInfo+SideStore.swift
-//  SideStore
+//  ProcessInfo+AltStore.swift
+//  NVD Sideload
 //
 //  Created by ny on 10/23/24.
 //  Copyright © 2024 SideStore. All rights reserved.

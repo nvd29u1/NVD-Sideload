@@ -1,6 +1,6 @@
 //
 //  UIImage+NVDAppIcon.swift
-//  SideStore (NVD)
+//  NVD Sideload
 //
 //  NVD Sideload 1.0 build 4: UIImage(named: "AppIcon") tra ve nil —
 //  app icon set trong Assets.car khong tra qua image lookup (chi he

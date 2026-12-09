@@ -1,6 +1,6 @@
 //
 //  NVDAnisetteSettings.swift
-//  SideStore (NVD)
+//  NVD Sideload
 //
 //  NVD Sideload 1.0 build 4: muc Anisette DON GIAN trong tab Cai dat
 //  (1 hang, khong phai muc ky thuat sau da bo).
@@ -67,7 +67,7 @@ enum NVDAnisetteSettings
     /// - 5 server dau: kiem chung bang curl ngay 7/12 09:55 tu may
     ///   nay — GET / tra 200 + du lieu Anisette that (header
     ///   X-Apple-I-MD, trang "Anisette Status" voi lillq).
-    /// - ani.sidestore.io CUOI: server goc cua SideStore, da co trong
+    /// - ani.sidestore.io CUOI: server goc cua sidestore.io, da co trong
     ///   preset tu truoc (va la mac dinh cua iLoader); luc kiem tra
     ///   tra HTTP 500 (host song, backend Anisette loi tam thoi) nen
     ///   chi thu sau cung — failover tu bo qua server chet.

@@ -1,6 +1,6 @@
 //
 //  NVDCertificatesView.swift
-//  SideStore (NVD)
+//  NVD Sideload
 //
 //  NVD Sideload 1.2 build 7: mục "Chứng chỉ" trong tab Quản lý — liệt
 //  kê chứng chỉ iOS Development của Apple ID đang đăng nhập, cho thu

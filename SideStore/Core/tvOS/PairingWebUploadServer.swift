@@ -1,6 +1,6 @@
 //
 //  PairingWebUploadServer.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 26/08/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -189,7 +189,7 @@ public final class PairingWebUploadServer: @unchecked Sendable {
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>SideStore Apple TV Pairing</title>
+            <title>NVD Sideload Apple TV Pairing</title>
             <style>
                 body {
                     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -257,7 +257,7 @@ public final class PairingWebUploadServer: @unchecked Sendable {
         </head>
         <body>
             <div class="card">
-                <h1>SideStore Pairing</h1>
+                <h1>NVD Sideload Pairing</h1>
                 <p>Upload your pairing file to pair your Apple TV.</p>
                 <form action="/upload" method="post" enctype="multipart/form-data">
                     <div class="upload-box">
@@ -305,7 +305,7 @@ public final class PairingWebUploadServer: @unchecked Sendable {
         <body>
             <div class="card">
                 <h1>✓ Pairing Successful</h1>
-                <p>Your pairing file has been saved to Apple TV.<br>SideStore will now continue automatically.</p>
+                <p>Your pairing file has been saved to Apple TV.<br>NVD Sideload will now continue automatically.</p>
             </div>
         </body>
         </html>

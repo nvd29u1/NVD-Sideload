@@ -1,7 +1,7 @@
 
 //
 //  RefreshVPNController.swift
-//  SideStore
+//  NVD Sideload
 //
 //  NVD 1.2 build 1: "chi bat VPN khi gia han" (co che port tu
 //  BigBahar/silo-store, pham vi 1 — gia han thu cong/foreground).

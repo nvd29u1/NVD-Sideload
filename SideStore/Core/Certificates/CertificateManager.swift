@@ -1,6 +1,6 @@
 //
 //  CertificateManager.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 1/8/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -438,7 +438,7 @@ public final class CertificateManager: @unchecked Sendable {
 
         verboseLog("[CertificateManager] getSigningCertificate started for app: \(app.name), isSelf: \(isSelf), bundleID: \(bundleID)")
 
-        // STEP 1: Mach-O Binary Check (Only for SideStore itself)
+        // STEP 1: Mach-O Binary Check (Only for NVD Sideload itself)
         if isSelf {
             return self.getSigningCertificate(at: Bundle.Info.activeBundleURL)
         }

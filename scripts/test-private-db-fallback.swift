@@ -3,7 +3,7 @@
 // Kiem chung nhanh fallback database rieng bang swiftc tren macOS, BIEN DICH FILE THAT:
 //   PersistentContainer.swift + FileManager+SharedDirectories.swift
 //   + Bundle+AltStore.swift + FileManager+URLs.swift
-//   + RelationshipPreservingMergePolicy.swift + SideStoreLogging.swift
+//   + RelationshipPreservingMergePolicy.swift + NVDLogging.swift
 //
 // Binary test khong co entitlement App Group -> containerURL(forSecurityApplicationGroupIdentifier:)
 // tra nil, DUNG NHU app bi ky bang cert doanh nghiep chia se hoac chay trong LiveContainer

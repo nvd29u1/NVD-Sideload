@@ -1,6 +1,6 @@
 //
 //  DeveloperOptionsView.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 8/2/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -25,7 +25,7 @@ private extension Color {
 struct DeveloperOptionsView: View {
     @State private var responseCachingDisabled: Bool = UserDefaults.standard.responseCachingDisabled
     @State private var isVerboseOperationsLoggingEnabled: Bool = UserDefaults.standard.isVerboseOperationsLoggingEnabled
-    @State private var isSideStoreVerboseLoggingEnabled: Bool = UserDefaults.standard.isSideStoreVerboseLoggingEnabled
+    @State private var isNVDVerboseLoggingEnabled: Bool = UserDefaults.standard.isNVDVerboseLoggingEnabled
     @State private var isAltWidgetVerboseLoggingEnabled: Bool = WidgetDataManager.shared.isVerboseLoggingEnabled
     @State private var isSideSignVerboseLoggingEnabled: Bool = UserDefaults.standard.isAltSignVerboseLoggingEnabled
     @State private var isMinimuxerVerboseLoggingEnabled: Bool = UserDefaults.standard.isMinimuxerVerboseLoggingEnabled
@@ -83,11 +83,11 @@ struct DeveloperOptionsView: View {
                         divider
                         
                         toggleRow(title: "NVD Sideload Verbose Logging", isOn: Binding(
-                            get: { isSideStoreVerboseLoggingEnabled },
+                            get: { isNVDVerboseLoggingEnabled },
                             set: { newValue in
-                                isSideStoreVerboseLoggingEnabled = newValue
-                                UserDefaults.standard.isSideStoreVerboseLoggingEnabled = newValue
-                                SideStoreLogging.setLogging(newValue)
+                                isNVDVerboseLoggingEnabled = newValue
+                                UserDefaults.standard.isNVDVerboseLoggingEnabled = newValue
+                                NVDLogging.setLogging(newValue)
                             }
                         ))
                         

@@ -6,7 +6,7 @@
 //  Copyright © 2020 Riley Testut. All rights reserved.
 //
 //  NVD Sideload 1.0 build 2: header dang dashboard card thay cho
-//  dong tieu de tran kieu SideStore — the nen Doom co bo cong,
+//  dong tieu de tran kieu ban goc — the nen Doom co bo cong,
 //  tieu de lon + dong tom tat phu (so app / so het han / han som
 //  nhat, do MyAppsViewController dien), nut "Gia han tat ca" dang
 //  pill accent noi bat ben phai. Header Inactive dung chung class

@@ -1,6 +1,6 @@
 //
 //  CodeSignValidator.swift
-//  SideStore
+//  NVD Sideload
 //
 //  Created by Magesh K on 6/28/26.
 //  Copyright © 2026 SideStore. All rights reserved.
@@ -28,7 +28,7 @@ public enum CodeSignValidationReason: Error {
     /// The private key for the active certificate is missing from the device's keychain.
     case privateKeyLost
     
-    /// SideStore was installed by an external tool (e.g., Xcode or AltStore) using a different certificate.
+    /// NVD Sideload was installed by an external tool (e.g., Xcode or AltStore) using a different certificate.
     case externalSigner
     
     /// The current installation's provisioning profile is missing or invalid.

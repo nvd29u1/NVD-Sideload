@@ -17,7 +17,6 @@ import Nuke
 
 extension AppDelegate
 {
-    nonisolated static let openPatreonSettingsDeepLinkNotification = Notification.Name(Bundle.Info.appbundleIdentifier + ".OpenPatreonSettingsDeepLinkNotification")
     nonisolated static let importAppDeepLinkNotification = Notification.Name(Bundle.Info.appbundleIdentifier + ".ImportAppDeepLinkNotification")
     
     nonisolated static let appBackupDidFinish = Notification.Name(Bundle.Info.appbundleIdentifier + ".AppBackupDidFinish")
@@ -125,19 +124,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // Register default settings before doing anything else.
         UserDefaults.registerDefaults()
-        // NVD fix: bo gia han nen / lich 23:00 — khong dang ky tac vu
-        // nen nua; huy lich BG cu (neu co) va xoa cac thong bao canh
-        // bao het han 24h/6h/0h da len lich truoc day.
-        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: "com.NVD.sideload.dailyrefresh")
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [
-            "nvdsideload-expiration-warning.24h",
-            "nvdsideload-expiration-warning.6h",
-            "nvdsideload-expiration-warning.0h",
-        ])
         BackgroundServiceManager.ensureBackgroundServicesStarted()
         syncMinimuxerBackendFromUserDefaults()
 
-        SideStoreLogging.setLogging(UserDefaults.standard.isSideStoreVerboseLoggingEnabled)
+        NVDLogging.setLogging(UserDefaults.standard.isNVDVerboseLoggingEnabled)
         AltSign.setLogging(UserDefaults.standard.isAltSignVerboseLoggingEnabled)
         minimuxerSetLogging(UserDefaults.standard.isMinimuxerVerboseLoggingEnabled)
         SideSignConfigManager.shared.applyConfigToDeveloperPortal()
@@ -155,7 +145,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         // Recreate Database if requested
-        // NOTE: Userdefaults are local to the SideStore.app sandbox and are not shared
+        // NOTE: Userdefaults are local to the app sandbox and are not shared
         if UserDefaults.standard.recreateDatabaseOnNextStart{
             // reset the state
             UserDefaults.standard.recreateDatabaseOnNextStart = false
@@ -242,7 +232,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             }
             catch
             {
-                debugLog("[SideStore] Failed to purge logged errors before \(midnightOneMonthAgo). \(error)")
+                debugLog("[NVDSideload] Failed to purge logged errors before \(midnightOneMonthAgo). \(error)")
             }
         }
              
@@ -570,7 +560,7 @@ private extension AppDelegate {
         debugLog("[AppDelegate] reconcileSelfReinstallation: Current BundlePath: '\(currBundlePath)', Last BundlePath: '\(lastBundlePath ?? "nil")'")
         
         if let lastBundlePath, currBundlePath != lastBundlePath {
-            debugLog("[AppDelegate] reconcileSelfReinstallation: App reinstallation confirmed (BundlePath changed)! Applying staged updates to SideStore app in database.")
+            debugLog("[AppDelegate] reconcileSelfReinstallation: App reinstallation confirmed (BundlePath changed)! Applying staged updates to NVD Sideload app in database.")
             let context = DatabaseManager.shared.persistentContainer.newBackgroundContext()
             context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
             

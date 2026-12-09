@@ -22,27 +22,11 @@ extension SettingsViewController
     {
         case signIn
         case account
-        case appRefresh
         case techyThings
         case advancedSettings
         case anisette    // NVD Sideload 1.0 build 4: hang Anisette don gian (Tu dong/Tuy chon)
         case diagnostics    // diagnostics section, will be enabled on release builds only on swipe down with 3 fingers 3 times
         // case macDirtyCow
-    }
-    
-    private enum AppRefreshRow: Int, CaseIterable
-    {
-        // NVD Sideload 1.0 build 4: bo cong tac Siri gia han + cong tac
-        // gioi han app (anh bao khong dung den). Chi con 2 hang that su
-        // thuoc luong gia han: Gia han nen + Tat cho het han.
-        // Mac dinh khi khong co hang: isAppLimitDisabled = false,
-        // intent Siri khong duoc donate nua (xem MyAppsViewController).
-        case backgroundRefresh
-        case noIdleTimeout
-
-        static var allCases: [AppRefreshRow] {
-            [.backgroundRefresh, .noIdleTimeout]
-        }
     }
     
     private enum TechyThingsRow: Int, CaseIterable
@@ -114,9 +98,6 @@ final class SettingsViewController: UITableViewController
     @IBOutlet private var accountEmailLabel: UILabel!
     @IBOutlet private var accountTypeLabel: UILabel!
     
-    @IBOutlet private var backgroundRefreshSwitch: UISwitch!
-    @IBOutlet private var noIdleTimeoutSwitch: UISwitch!
-    @IBOutlet private var disableAppLimitSwitch: UISwitch!
     @IBOutlet private var verboseOperationsLoggingSwitch: UISwitch!
     @IBOutlet private var altSignVerboseLoggingSwitch: UISwitch!
     @IBOutlet private var minimuxerVerboseLoggingSwitch: UISwitch!
@@ -384,10 +365,6 @@ private extension SettingsViewController
             self.tableView.reloadData()
         }
         
-        // AppRefreshRow
-        self.backgroundRefreshSwitch.isOn = UserDefaults.standard.isBackgroundRefreshEnabled
-        self.noIdleTimeoutSwitch.isOn = UserDefaults.standard.isIdleTimeoutDisableEnabled
-
         // DiagnosticsRow
         // DiagnosticsRow (managed via DeveloperOptionsView)
         self.disableResponseCachingSwitch?.isOn = UserDefaults.standard.responseCachingDisabled
@@ -435,7 +412,7 @@ private extension SettingsViewController
     
     // NVD Sideload 1.0 build 3: icon SF Symbol rieng cho tung hang Cai dat —
     // moi hang thanh 1 the Doom co icon (xanh emerald), khac han hang text
-    // tron cua SideStore. Tra ve nil cho hang khong co icon (hang xac minh
+    // tron cua ban goc. Tra ve nil cho hang khong co icon (hang xac minh
     // tai khoan co view rieng). Gan theo VI TRI HIEN THI / enum hang, khong
     // theo rawValue storyboard, de doi thu tu khong lech icon.
     private func nvdSettingsRowIcon(for indexPath: IndexPath) -> String?
@@ -450,12 +427,6 @@ private extension SettingsViewController
             case 1: return "envelope"
             case 2: return "tag"
             default: return nil
-            }
-        case .appRefresh:
-            switch AppRefreshRow.allCases[indexPath.row]
-            {
-            case .backgroundRefresh: return "arrow.triangle.2.circlepath"
-            case .noIdleTimeout: return "bolt"
             }
         case .anisette: return "server.rack"
         case .techyThings:
@@ -494,7 +465,7 @@ private extension SettingsViewController
     
     // NVD Sideload 1.0 build 3: the ho so len dau tab Cai dat — the Doom
     // (logo lon xanh + ten/Apple ID/team/trang thai chung chi), Beam chay
-    // quanh vien the. SideStore khong co the nay: bang Cai dat cua no chi
+    // quanh vien the. Ban goc khong co the nay: bang Cai dat cua no chi
     // co hang + tieu de nhom.
     private func makeProfileHeroView() -> UIView
     {
@@ -640,7 +611,7 @@ private extension SettingsViewController
         settingsHeaderFooterView.button.isHidden = true
         
         // NVD Sideload 1.0 build 3: tieu de nhom mau accent Doom, dam hon —
-        // tach khoi dang chu xam cua SideStore.
+        // tach khoi dang chu xam cua ban goc.
         if isHeader
         {
             settingsHeaderFooterView.primaryLabel.font = UIFont.systemFont(ofSize: 13, weight: .bold)
@@ -674,12 +645,6 @@ private extension SettingsViewController
             settingsHeaderFooterView.button.addTarget(self, action: #selector(SettingsViewController.signOut(_:)), for: .primaryActionTriggered)
             settingsHeaderFooterView.button.isHidden = false
             
-        case .appRefresh:
-            // NVD fix: nhom "Dang gia han ung dung" da an o isSectionHidden
-            // (bo Gia han nen / Tat cho het han / lich 23:00) — giu case
-            // cho switch du, khong hien gi.
-            break
-
         case .anisette:
             settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ANISETTE", comment: "")
 
@@ -726,8 +691,6 @@ private extension SettingsViewController
     
     private func isSectionHidden(_ section: Section) -> Bool
     {
-        // NVD fix: an them nhom Gia han ung dung (appRefresh) — bo Gia han nen /
-        // Tat cho het han / lich 23:00 (xem muc 1).
         // NVD Sideload 1.0 build 4: an het nhom Ky thuat (Techy Things),
         // Cai dat nang cao (Advanced Settings) va Chan doan (Diagnostics)
         // — anh bao khong dung den. Cac man van con trong binary nhung
@@ -735,7 +698,7 @@ private extension SettingsViewController
         // dang nhap doc thi giu mac dinh hop ly trong code (xem NOTES.md §8).
         switch section
         {
-        case .appRefresh, .techyThings, .advancedSettings, .diagnostics: return true
+        case .techyThings, .advancedSettings, .diagnostics: return true
         default: return false
         }
     }
@@ -889,20 +852,6 @@ private extension SettingsViewController
         }
     }
 
-    @IBAction func toggleDisableAppLimit(_ sender: UISwitch) {
-        if UserDefaults.standard.isCowExploitSupported || !ProcessInfo().sparseRestorePatched {
-            // accept state change only when valid
-            UserDefaults.standard.isAppLimitDisabled = sender.isOn
-            
-            // TODO: Here we force reload the activeAppsLimit after detecting change in isAppLimitDisabled
-            //       Why do we need to do this, once identified if this is intentional and working as expected, remove this todo
-            if UserDefaults.standard.activeAppsLimit != nil
-            {
-                UserDefaults.standard.activeAppsLimit = InstalledApp.freeAccountActiveAppsLimit
-            }
-        }
-    }
-    
     @IBAction func toggleVerboseOperationsLogging(_ sender: UISwitch) {
         // update it in database
         UserDefaults.standard.isVerboseOperationsLoggingEnabled = sender.isOn
@@ -957,16 +906,6 @@ private extension SettingsViewController
     }
 
     
-    @IBAction func toggleIsBackgroundRefreshEnabled(_ sender: UISwitch)
-    {
-        UserDefaults.standard.isBackgroundRefreshEnabled = sender.isOn
-    }
-    
-    @IBAction func toggleNoIdleTimeoutEnabled(_ sender: UISwitch)
-    {
-        UserDefaults.standard.isIdleTimeoutDisableEnabled = sender.isOn
-    }
-    
     @IBAction func toggleDisableResponseCaching(_ sender: UISwitch)
     {
         UserDefaults.standard.responseCachingDisabled = sender.isOn
@@ -975,7 +914,7 @@ private extension SettingsViewController
     func clearCache()
     {
         let makeCacheTitle: (String) -> String = { sizeString in
-            String(format: NSLocalizedString("Are you sure you want to clear SideStore's cache?\n\nCache Size: %@", comment: ""), sizeString)
+            String(format: NSLocalizedString("Are you sure you want to clear NVD Sideload's cache?\n\nCache Size: %@", comment: ""), sizeString)
         }
         let alertController = UIAlertController(title: makeCacheTitle(NSLocalizedString("Calculating…", comment: "")),
                                                 message: NSLocalizedString("This will remove all temporary files as well as backups for uninstalled apps.", comment: ""),
@@ -1122,7 +1061,6 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return 0
         case .signIn: return (self.activeTeam == nil) ? 1 : 0
         case .account: return (self.activeTeam == nil) ? 0 : (self.accountStatus == .completed ? 3 : 4)
-        case .appRefresh: return AppRefreshRow.allCases.count
         case .anisette: return 1
         case .advancedSettings: return AdvancedSettingsRow.allCases.count
         default: return super.tableView(tableView, numberOfRowsInSection: section.rawValue)
@@ -1171,7 +1109,7 @@ extension SettingsViewController
             }
             
             // NVD Sideload 1.0 build 3: icon rieng cho tung hang — moi hang la
-            // 1 the Doom co icon, khac han hang text tron cua SideStore.
+            // 1 the Doom co icon, khac han hang text tron cua ban goc.
             // Gan lai o moi lan dequeue de cell tai su dung khong sot icon cu.
             // NVD Sideload 1.0 build 4: cell Custom (nhan tu ve, textLabel
             // nil) KHONG dung cell.imageView — no de len nhan. Dung
@@ -1222,23 +1160,6 @@ extension SettingsViewController
             cell.accessoryType = .disclosureIndicator
         }
 
-        if AppRefreshRow.AllCases().count == 1
-        {
-            if let cell = cell as? InsetGroupTableViewCell,
-               indexPath.section == Section.appRefresh.rawValue,
-               indexPath.row == AppRefreshRow.backgroundRefresh.rawValue
-            {
-                cell.style = .single
-            }
-        }
-        
-        if let cell = cell as? InsetGroupTableViewCell,
-               indexPath.section == Section.appRefresh.rawValue,
-               indexPath.row == AppRefreshRow.allCases.count-1      // last row
-        {
-            cell.setValue(3, forKey: "style")
-        }
-        
         
         return cell
     }
@@ -1251,7 +1172,7 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return nil
         case .signIn where self.activeTeam != nil: return nil
         case .account where self.activeTeam == nil: return nil
-        case .signIn, .account, .appRefresh, .anisette, .techyThings, .advancedSettings, .diagnostics /* ,.macDirtyCow */:
+        case .signIn, .account, .anisette, .techyThings, .advancedSettings, .diagnostics /* ,.macDirtyCow */:
             let headerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(headerView, for: section, isHeader: true)
             return headerView
@@ -1265,8 +1186,8 @@ extension SettingsViewController
         {
         case _ where isSectionHidden(section): return nil
         case .signIn where self.activeTeam != nil: return nil
-        // case .signIn, .appRefresh, .techyThings, .macDirtyCow:
-        case .signIn, .appRefresh, .techyThings:
+        // case .signIn, .techyThings, .macDirtyCow:
+        case .signIn, .techyThings:
             let footerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(footerView, for: section, isHeader: false)
             return footerView
@@ -1283,7 +1204,7 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return 1.0
         case .signIn where self.activeTeam != nil: return 1.0
         case .account where self.activeTeam == nil: return 1.0
-        case .signIn, .account, .appRefresh, .anisette, .techyThings, .advancedSettings, .diagnostics:
+        case .signIn, .account, .anisette, .techyThings, .advancedSettings, .diagnostics:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: true)
             return height
         }
@@ -1297,14 +1218,14 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return 1.0
         case .signIn where self.activeTeam != nil: return 1.0
         case .account where self.activeTeam == nil: return 1.0            
-        // case .signIn, .appRefresh, .techyThings, .macDirtyCow:
-        case .signIn, .appRefresh, .techyThings:
+        // case .signIn, .techyThings, .macDirtyCow:
+        case .signIn, .techyThings:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: false)
             return height
             
         // NVD Sideload 1.0 build 3: khoang trong 16pt sau moi nhom (view nil
         // nen chi la khoang cach) — cac the nhom tach roi nhau, khac han
-        // bang grouped dinh sat cua SideStore.
+        // bang grouped dinh sat cua ban goc.
         case .account, .anisette, .advancedSettings, .diagnostics: return 16.0
         }
     }
@@ -1328,11 +1249,6 @@ extension SettingsViewController
                 tableView.deselectRow(at: indexPath, animated: true)
                 self.showAccounts()
             }
-        case .appRefresh:
-            // Chi 2 hang cong tac — cham hang khong lam gi (doi trang thai
-            // qua cong tac). Khong con hang Siri / gioi han app (build 4).
-            break
-
         case .anisette:
             self.presentAnisettePicker()
 

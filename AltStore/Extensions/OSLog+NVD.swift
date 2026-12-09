@@ -1,6 +1,6 @@
 //
-//  OSLog+SideStore.swift
-//  SideStore
+//  OSLog+NVD.swift
+//  NVD Sideload
 //
 //  Created by Joseph Mattiello on 11/16/22.
 //  Copyright © 2022 SideStore. All rights reserved.
@@ -44,7 +44,7 @@ public extension OSLog {
 
 // TODO: Add file,line,function to messages? -- @JoeMatt
 
-/// Error logger convenience method for SideStore logging
+/// Error logger convenience method for NVD Sideload logging
 /// - Parameters:
 ///   - message: String or format string
 ///   - args: optional args for format string
@@ -53,7 +53,7 @@ public func ELOG(_ message: StaticString, file: StaticString = #file, function: 
     OSLog.error(message, args)
 }
 
-/// Info logger convenience method for SideStore logging
+/// Info logger convenience method for NVD Sideload logging
 /// - Parameters:
 ///   - message: String or format string
 ///   - args: optional args for format string
@@ -62,7 +62,7 @@ public func ILOG(_ message: StaticString, file: StaticString = #file, function: 
     OSLog.info(message, args)
 }
 
-/// Debug logger convenience method for SideStore logging
+/// Debug logger convenience method for NVD Sideload logging
 /// - Parameters:
 ///   - message: String or format string
 ///   - args: optional args for format string
