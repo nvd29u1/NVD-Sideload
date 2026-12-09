@@ -304,7 +304,8 @@ final class AppManager: ObservableObject, @unchecked Sendable
     func refresh(_ installedApps: [InstalledApp],
                  presentingViewController: UIViewController?,
                  dbContext: NSManagedObjectContext? = nil,
-                 group: RefreshGroup? = nil) -> RefreshGroup
+                 group: RefreshGroup? = nil,
+                 sequentialGroups: Bool = false) -> RefreshGroup
     {
         debugLog("[AppManager] refresh() called for apps: \(installedApps.map { $0.bundleIdentifier })")
         let pipelineHandler = self.makePipelineHandler(presentingViewController: presentingViewController)
@@ -333,6 +334,55 @@ final class AppManager: ObservableObject, @unchecked Sendable
                     if partitions.count <= 1 {
                         actualGroup.accountID = installedApps.first?.resolvedSigningAccountID
                         try await self.pipelineRunner.perform(installedApps.map { .refresh($0) }, handler: pipelineHandler, group: actualGroup)
+                    } else if sequentialGroups {
+                        // NVD 1.2 build 9 (huong B — khop SideStore goc):
+                        // duong nen/intent chay tuan tu 1 nhom — cac nhom
+                        // song song tranh nhau 1 tunnel + 1 Anisette tren
+                        // may, dot het ngan sach 27 giay cua intent.
+                        // Nhom chua NVD Sideload chay cuoi cung (giong
+                        // fetchAppsForRefreshingAll xep NVD cuoi), de app
+                        // khac xong truoc khi tu cai lai chinh no.
+                        // (Khoi tao child group lap lai nhanh song song
+                        // co chu dich — giu nhanh trong-app khong doi.)
+                        actualGroup.progress.totalUnitCount = Int64(installedApps.count * 100)
+                        actualGroup.isCellularRefreshGroup = installedApps.count >= 2 && CellularRefreshManager.shared.isCellularMode
+                        let orderedPartitions = partitions.sorted { lhs, rhs in
+                            let lhsHasSelf = lhs.value.contains { $0.bundleIdentifier == StoreApp.altstoreAppID }
+                            let rhsHasSelf = rhs.value.contains { $0.bundleIdentifier == StoreApp.altstoreAppID }
+                            return rhsHasSelf && !lhsHasSelf
+                        }
+                        for (accountID, apps) in orderedPartitions {
+                            let child = RefreshGroup(dbContext: actualGroup.dbContext)
+                            child.accountID = accountID.isEmpty ? nil : accountID
+                            child.isCellularRefreshGroup = actualGroup.isCellularRefreshGroup
+                            child.beginInstallationHandler = actualGroup.beginInstallationHandler
+                            actualGroup.progress.addChild(child.progress, withPendingUnitCount: Int64(apps.count * 100))
+                            child.completionHandler = { results in
+                                for (bundleID, result) in results {
+                                    actualGroup.set(result, forAppWithBundleIdentifier: bundleID)
+                                }
+                            }
+                            do {
+                                try await self.pipelineRunner.perform(apps.map { .refresh($0) }, handler: pipelineHandler, group: child)
+                            } catch {
+                                // perform() da ghi loi tung app vao
+                                // child.results (qua defer); gop ve nhom
+                                // cha, khong nem ra ngoai de nhom khac
+                                // van chay tiep.
+                                for (bundleID, result) in child.results {
+                                    actualGroup.set(result, forAppWithBundleIdentifier: bundleID)
+                                }
+                            }
+                        }
+                        // Co nhom loi thi ghi loi dau tien vao nhom cha
+                        // (ket qua tung app da gop day du o tren).
+                        if let firstFailure = actualGroup.results.values.compactMap({ result -> Error? in
+                            if case .failure(let error) = result { return error }
+                            return nil
+                        }).first {
+                            actualGroup.error = firstFailure
+                        }
+                        await MainActor.run { actualGroup.completionHandler?(actualGroup.results) }
                     } else {
                         actualGroup.progress.totalUnitCount = Int64(installedApps.count * 100)
                         actualGroup.isCellularRefreshGroup = installedApps.count >= 2 && CellularRefreshManager.shared.isCellularMode

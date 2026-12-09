@@ -122,8 +122,12 @@ final class PipelineRunner: Sendable
             return taskID
         }
         
-        // NVD fix: bo tat idle timer trong luc gia han/cai (bo muc "Tat
-        // cho het han") — thiet bi co the khoa man hinh trong luc lam.
+        // Disable the idleTimeout
+        await MainActor.run {
+            if !UIApplication.shared.isIdleTimerDisabled {
+                UIApplication.shared.isIdleTimerDisabled = UserDefaults.standard.isIdleTimeoutDisableEnabled
+            }
+        }
         
         defer {
             for operation in operations {                   // Clean up progress for all operations
@@ -136,8 +140,11 @@ final class PipelineRunner: Sendable
             }
             
             
-            // NVD fix: bo khoi phuc idle timer (bo muc "Tat cho het han").
+            // Re-enable idleTimeout if no more actions are running and end background task
             Task { @MainActor in
+                if UIApplication.shared.isIdleTimerDisabled && !context.isActivelyManagingAnyApp {
+                    UIApplication.shared.isIdleTimerDisabled = false
+                }
                 if backgroundTaskID != .invalid {
                     UIApplication.shared.endBackgroundTask(backgroundTaskID)
                 }

@@ -107,7 +107,11 @@ final class BackgroundRefreshAppsOperation: BaseStandaloneOperation<OperationCon
 
     private func refresh(_ apps: [InstalledApp]) async throws -> [String: Result<InstalledApp, Error>] {
         return try await withCheckedThrowingContinuation { continuation in
-            let group = AppManager.shared.refresh(apps, presentingViewController: nil)
+            // NVD 1.2 build 9 (huong B — khop SideStore goc): duong
+            // nen/intent chay tuan tu 1 nhom (xem AppManager.refresh) —
+            // cac nhom tai khoan song song tranh nhau 1 tunnel + 1
+            // Anisette, dot het ngan sach 27 giay cua intent.
+            let group = AppManager.shared.refresh(apps, presentingViewController: nil, sequentialGroups: true)
             group.beginInstallationHandler = { [weak self] (installedApp) in
                 guard let self = self else { return }
                 guard installedApp.bundleIdentifier == StoreApp.altstoreAppID else { return }
