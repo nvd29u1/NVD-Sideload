@@ -9,6 +9,14 @@
 import SwiftUI
 import Combine
 
+// NVD 1.2 build 23: enum nay truoc day nam trong ConnectionConfigView.swift
+// (file man chet da xoa); ConnectionConfig dung no lam kieu tra ve nen
+// chuyen sang file model nay de khoi hong bien dich.
+enum ActiveState: String {
+    case yes = "Yes"
+    case no = "No"
+}
+
 final class ConnectionConfig: ObservableObject {
     static let shared = ConnectionConfig()
 

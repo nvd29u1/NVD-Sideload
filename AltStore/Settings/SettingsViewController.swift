@@ -997,7 +997,7 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return nil
         case .signIn where self.activeTeam != nil: return nil
         case .account where self.activeTeam == nil: return nil
-        case .signIn, .account, .anisette, .techyThings, .advancedSettings, .diagnostics /* ,.macDirtyCow */:
+        case .signIn, .account, .anisette:
             let headerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(headerView, for: section, isHeader: true)
             return headerView
@@ -1012,12 +1012,12 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return nil
         case .signIn where self.activeTeam != nil: return nil
         // case .signIn, .techyThings, .macDirtyCow:
-        case .signIn, .techyThings:
+        case .signIn:
             let footerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(footerView, for: section, isHeader: false)
             return footerView
             
-        case .account, .anisette, .advancedSettings, .diagnostics: return nil
+        case .account, .anisette: return nil
         }
     }
 
@@ -1032,6 +1032,7 @@ extension SettingsViewController
         case .signIn, .account, .anisette:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: true)
             return height
+        default: return 1.0
         }
     }
     
@@ -1052,6 +1053,7 @@ extension SettingsViewController
         // nen chi la khoang cach) — cac the nhom tach roi nhau, khac han
         // bang grouped dinh sat cua ban goc.
         case .account, .anisette: return 16.0
+        default: return 1.0
         }
     }
 }
