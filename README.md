@@ -1,6 +1,8 @@
 # NVD Sideload
 
-Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt, chỉ dành cho iOS 27.
+**Chỉ hỗ trợ iOS 27 — máy iOS thấp hơn không cài được bản này.**
+
+Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt.
 
 ## Cài đặt
 
