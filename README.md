@@ -4,7 +4,9 @@
 
 # NVD Sideload
 
-Giấy phép: AGPL-3.0 · Viết bằng Swift
+[![Platform](https://img.shields.io/badge/Platform-iOS%2027-blue?style=flat-square)](https://github.com/nvd29u1/NVD-Sideload)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-green?style=flat-square)](LICENSE)
+[![Swift](https://img.shields.io/badge/Swift-5.0-orange?style=flat-square)](https://swift.org)
 
 **Chỉ hỗ trợ iOS 27 — máy iOS thấp hơn không cài được bản này.**
 
