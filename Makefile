@@ -256,11 +256,11 @@ fakesign-apps:
 fakesign-sidebackup:	
 	@echo ''
 	@echo "fake-signing sidebackup even though it will get resigned, only to retain its entitlements (appGroups)"
-	unzip -q -o SideStore.xcarchive/Products/Applications/NVDSideload.app/SideBackup.ipa -d SideStore.xcarchive/Products/Applications/NVDSideload.app/
+	unzip -q -o SideStore.xcarchive/Products/Applications/NVDSideload.app/SideloadBackup.ipa -d SideStore.xcarchive/Products/Applications/NVDSideload.app/
 	ldid -SSideBackup/SideBackup.entitlements SideStore.xcarchive/Products/Applications/NVDSideload.app/Payload/SideBackup.app/SideBackup
 	pushd "SideStore.xcarchive/Products/Applications/NVDSideload.app/"  > /dev/null; \
-	rm -f     SideBackup.ipa; \
-	zip -r SideBackup.ipa Payload; \
+	rm -f     SideloadBackup.ipa; \
+	zip -r SideloadBackup.ipa Payload; \
 	popd  > /dev/null
 	@rm -rf SideStore.xcarchive/Products/Applications/NVDSideload.app/Payload
 
@@ -293,7 +293,7 @@ TARGET_BUILD_DIR 	:= build
 TARGET_ARCHIVE_DIR 	:= sidebackup.xcarchive
 TARGET_NAME 		:= SideBackup.app
 TARGET_DSYM_NAME 	:= SideBackup.app.dSYM
-TARGET_IPA_NAME 	:= SideBackup.ipa
+TARGET_IPA_NAME 	:= SideloadBackup.ipa
 
 
 ALT_APP_SRC_PARENT 	:= $(shell readlink -f "$(ROOT_DIR)")
@@ -373,14 +373,14 @@ ipa-sidebackup: checkPaths copy-sidebackup
 	@echo " Copying from $(ALT_APP_SRC) into $(ALT_APP_PAYLOAD_DST)"
 	@cp -R -f	"$(ALT_APP_SRC)/." "$(ALT_APP_PAYLOAD_DST)/$(TARGET_NAME)"
 	@pushd 		"$(ALT_APP_DST_ARCHIVE)" && zip -r "../../$(ALT_APP_IPA_DST)" Payload || popd
-	@echo "  IPA created: build/SideBackup.ipa"
+	@echo "  IPA created: build/SideloadBackup.ipa"
 
 clean-sidebackup:
 	@echo ""
 	@echo "====> Cleaning up SideBackup related artifacts <===="
 	@rm -rf build/sidebackup.xcarchive/
-	@rm -f build/SideBackup.ipa
-    #@rm -f AltStore/Resources/SideBackup.ipa
+	@rm -f build/SideloadBackup.ipa
+    #@rm -f AltStore/Resources/SideloadBackup.ipa
 
 clean: clean-sidebackup
 	@rm -rf NVDSideload.ipa

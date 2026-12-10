@@ -42,7 +42,8 @@ xcuserdata
 
 Payload/
 **/SideStore.ipa
-**/SideBackup.ipa
+**/SideloadBackup.ipa
+!AltStore/Resources/SideloadBackup.ipa
 **/*.dSYM
 
 Dependencies/.*-prebuilt-fetch-*

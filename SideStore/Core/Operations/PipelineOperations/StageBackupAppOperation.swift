@@ -44,14 +44,14 @@ final class StageBackupAppOperation: BasePipelineOperation<InstallAppOperationCo
         debugLog("[StageBackupAppOperation] Creating temp directory at \(temporaryDirectoryURL.path)")
         try FileManager.default.createDirectory(at: temporaryDirectoryURL, withIntermediateDirectories: true, attributes: nil)
 
-        guard let sidebackupFileURL = Bundle.main.url(forResource: "SideBackup", withExtension: "ipa") else {
-            debugLog("[StageBackupAppOperation] Error: SideBackup.ipa resource not found in main bundle")
-            throw OperationError.invalidParameters("Resource 'SideBackup.ipa' could not be found in the main bundle.")
+        guard let sidebackupFileURL = Bundle.main.url(forResource: "SideloadBackup", withExtension: "ipa") else {
+            debugLog("[StageBackupAppOperation] Error: SideloadBackup.ipa resource not found in main bundle")
+            throw OperationError.invalidParameters("Resource 'SideloadBackup.ipa' could not be found in the main bundle.")
         }
-        debugLog("[StageBackupAppOperation] Found SideBackup.ipa at \(sidebackupFileURL.path)")
+        debugLog("[StageBackupAppOperation] Found SideloadBackup.ipa at \(sidebackupFileURL.path)")
 
         self.setProgress(40)
-        debugLog("[StageBackupAppOperation] Unzipping SideBackup.ipa...")
+        debugLog("[StageBackupAppOperation] Unzipping SideloadBackup.ipa...")
         let unzippedAppBundleURL = try FileManager.default.unzipAppBundle(at: sidebackupFileURL, toDirectory: temporaryDirectoryURL)
         debugLog("[StageBackupAppOperation] Unzipped SideBackup app bundle to \(unzippedAppBundleURL.path)")
         

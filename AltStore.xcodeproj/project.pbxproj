@@ -337,7 +337,7 @@
 			buildPhases = (
 				BFD247662284B9A500981D42 /* Sources */,
 				BFD247672284B9A500981D42 /* Frameworks */,
-				A8E00D3F2D0C9C6D000DD2C7 /* Build SideBackup.ipa */,
+				A8E00D3F2D0C9C6D000DD2C7 /* Build SideloadBackup.ipa */,
 				BFD247682284B9A500981D42 /* Resources */,
 				BF088D2B2501A087008082D9 /* Embed Frameworks */,
 				BF98917B250AABF4002ACF50 /* Embed Foundation Extensions */,
@@ -455,7 +455,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		A8E00D3F2D0C9C6D000DD2C7 /* Build SideBackup.ipa */ = {
+		A8E00D3F2D0C9C6D000DD2C7 /* Build SideloadBackup.ipa */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -465,7 +465,7 @@
 			);
 			inputPaths = (
 			);
-			name = "Build SideBackup.ipa";
+			name = "Build SideloadBackup.ipa";
 			outputFileListPaths = (
 			);
 			outputPaths = (

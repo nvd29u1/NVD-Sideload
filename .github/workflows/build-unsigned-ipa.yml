@@ -7,7 +7,7 @@
 # ở dòng lệnh, chỉ để build unsigned) và KHÔNG dùng team nào khác.
 # ORG_IDENTIFIER=com.NVD để bundle ID Release ra com.NVD.sideload.
 #
-# Sau build: fake-sign app SideBackup lồng trong (ldid, chỉ để giữ
+# Sau build: fake-sign app SideloadBackup lồng trong (ldid, chỉ để giữ
 # entitlements App Group — zsign không chạm tới file .ipa lồng trong),
 # đóng IPA chưa ký, ký ad-hoc bằng zsign build từ source, đăng 1 artifact.
 #
@@ -95,30 +95,45 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "17"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "18"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "26.0"
 
-      - name: Fake-sign nested SideBackup (giữ App Group)
+      - name: Fake-sign nested SideloadBackup (giữ App Group)
         run: |
           set -euo pipefail
           APP=SideStore.xcarchive/Products/Applications/NVDSideload.app
-          if [ ! -f "$APP/SideBackup.ipa" ]; then
-            echo "No nested SideBackup.ipa, skipping"
-            exit 0
+          # NVD 1.2 build 18: SideloadBackup.ipa BAT BUOC phai co trong bundle —
+          # thieu no thi vo hieu hoa app chet o buoc stageBackupApp. Build 1-17
+          # lang le bo qua khi thieu nen loi lot qua CI. Tu build 18: thieu la
+          # FAIL, khong skip. Symlink AltStore/Resources/SideloadBackup.ipa
+          # (tro ve build/SideloadBackup.ipa do build phase tao ra) la duong
+          # chinh dua file vao bundle; buoc du phong duoi day chi cuu khi
+          # Xcode khong copy symlink.
+          if [ ! -f "$APP/SideloadBackup.ipa" ]; then
+            if [ -f "build/SideloadBackup.ipa" ]; then
+              echo "Nested SideloadBackup.ipa missing from bundle, copying from build/ (Xcode did not copy the symlink)"
+              cp "build/SideloadBackup.ipa" "$APP/SideloadBackup.ipa"
+            else
+              echo "::error::Missing SideloadBackup.ipa in bundle AND in build/ — deactivate will fail on device"
+              ls -l "$APP" | head -30
+              ls -l build/ || true
+              exit 1
+            fi
           fi
+          test -f "$APP/SideloadBackup.ipa"
           sed 's/group\.$(APP_GROUP_IDENTIFIER)/group.com.NVD.sideload/' \
             SideBackup/SideBackup.entitlements > /tmp/sidebackup-entitlements.plist
           cat /tmp/sidebackup-entitlements.plist
-          mkdir -p /tmp/sb && ditto -x -k "$APP/SideBackup.ipa" /tmp/sb
+          mkdir -p /tmp/sb && ditto -x -k "$APP/SideloadBackup.ipa" /tmp/sb
           ls /tmp/sb/Payload/
           ldid -S/tmp/sidebackup-entitlements.plist /tmp/sb/Payload/SideBackup.app/SideBackup
-          rm -f "$APP/SideBackup.ipa"
-          (cd /tmp/sb && ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/$APP/SideBackup.ipa")
-          ls -l "$APP/SideBackup.ipa"
+          rm -f "$APP/SideloadBackup.ipa"
+          (cd /tmp/sb && ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/$APP/SideloadBackup.ipa")
+          ls -l "$APP/SideloadBackup.ipa"
 
       - name: Build unsigned IPA
         run: |
@@ -154,7 +169,7 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "17"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "18"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "26.0"
@@ -183,6 +198,6 @@ jobs:
           gh release create "$TAG" "$ASSET" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "NVD Sideload 1.2 build 17" \
-            --notes "NVD Sideload 1.2 build 17 (nhánh main). Sửa lỗi vô hiệu hoá app để lấy slot cài app khác: profile đã gỡ rồi thì không chặn nữa, kiểm tra tunnel trước khi gỡ profile. Yêu cầu iOS 26.0+. App bị thu hồi chứng chỉ cần gỡ rồi cài lại." \
+            --title "NVD Sideload 1.2 build 18" \
+            --notes "NVD Sideload 1.2 build 18 (nhánh main). Sửa lỗi vô hiệu hoá app thiếu file SideloadBackup.ipa trong bundle: file stub giờ có trong bundle, vô hiệu hoá xong kích hoạt lại vẫn giữ nguyên dữ liệu app. Yêu cầu iOS 26.0+. App bị thu hồi chứng chỉ cần gỡ rồi cài lại." \
             --latest=false
