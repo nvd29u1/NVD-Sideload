@@ -248,6 +248,11 @@ struct NVDCertificatesView: View
     @StateObject private var model = NVDCertificatesModel()
     @State private var certToRevoke: ALTX509Certificate?
     @State private var showRevokeConfirmation = false
+    // NVD 1.2 build 23: xuat .p12 ngay tren the cert dang dung.
+    @State private var certToExport: ALTX509Certificate?
+    @State private var showExportPasswordPrompt = false
+    @State private var exportPasswordInput = ""
+    @State private var shareURL: URL?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -314,6 +319,39 @@ struct NVDCertificatesView: View
                 SwiftUI.Button(NSLocalizedString("OK", comment: ""), role: .cancel) { }
             } message: {
                 Text(model.errorMessage ?? model.infoMessage ?? "")
+            }
+            // NVD 1.2 build 23: hop nhap mat khau bat buoc truoc khi
+            // xuat .p12 (quy tac build 22), xong mo Share Sheet de
+            // luu vao Files roi nap sang LiveContainer.
+            .alert(
+                NSLocalizedString("Export Certificate Password", comment: ""),
+                isPresented: $showExportPasswordPrompt,
+                presenting: certToExport
+            ) { cert in
+                SecureField("Password", text: $exportPasswordInput)
+                SwiftUI.Button(NSLocalizedString("Export", comment: "")) {
+                    if let signable = CertificateManager.shared.getSignableCertificate(for: cert.serialNumber)
+                    {
+                        CertificateExporter.shareP12(signable, password: exportPasswordInput, onShare: { shareURL = $0 }) { model.errorMessage = $0 }
+                    }
+                    else
+                    {
+                        model.errorMessage = NSLocalizedString("Không xuất được chứng chỉ này: không có khóa riêng trên máy này.", comment: "")
+                    }
+                }
+                .disabled(exportPasswordInput.isEmpty)
+                SwiftUI.Button(NSLocalizedString("Cancel", comment: ""), role: .cancel) { }
+            } message: { _ in
+                Text(NSLocalizedString("Set a password to encrypt the exported .p12 certificate file.", comment: ""))
+            }
+            .sheet(isPresented: Binding<Bool>(
+                get: { shareURL != nil },
+                set: { if !$0 { shareURL = nil } }
+            )) {
+                if let url = shareURL
+                {
+                    ActivityViewController(activityItems: [url])
+                }
             }
         }
     }
@@ -417,26 +455,65 @@ struct NVDCertificatesView: View
                     badge(NSLocalizedString("No private key on this device", comment: ""), color: .gray)
                 }
             }
-            if !isProtected
+            // NVD 1.2 build 23: nut xuat .p12 thay duoc ngay tren the
+            // cert dang dung, dat canh nut Thu hoi. Man nang cao
+            // (CertificatesView) KHONG toi duoc tu giao dien rut gon:
+            // SettingsViewController.isSectionHidden an het nhom Cai
+            // dat nang cao (build 1.0 build 4) nen nut xuat cua
+            // build 22 trong menu nhan giu cua no nam tren man chet,
+            // khong ai mo duoc. Dung lai
+            // CertificateExporter.shareP12 cua build 22.
+            if !hasKey
             {
-                SwiftUI.Button(action: {
-                    certToRevoke = cert
-                    showRevokeConfirmation = true
-                }) {
-                    HStack(spacing: 8) {
-                        // NVD 1.2 build 10 (muc 7): song Siri thay
-                        // vong xoay ben trong nut.
-                        if isRevoking { NVDButtonSiriWave().frame(width: 64, height: 20) }
-                        Text(NSLocalizedString("Revoke", comment: ""))
-                            .font(.headline)
+                // Cert khong co khoa rieng tren may (vd tao tren PC)
+                // thi khong xuat duoc .p12 — hien chu ro thay vi nut
+                // bam im lang.
+                Text(NSLocalizedString("Không xuất được vì thiếu khóa riêng trên máy", comment: ""))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            HStack(spacing: 12) {
+                if hasKey
+                {
+                    SwiftUI.Button(action: {
+                        certToExport = cert
+                        exportPasswordInput = ""
+                        showExportPasswordPrompt = true
+                    }) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "square.and.arrow.up")
+                            Text(NSLocalizedString("Export Certificate (.p12)", comment: ""))
+                                .font(.headline)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .nvdGlass(tint: Color.nvdDoomAccent.opacity(0.15), shape: Capsule())
+                        .nvdBeamBorder(shape: .capsule, style: .small)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .nvdGlass(tint: Color.red.opacity(0.12), shape: Capsule())
-                    .nvdBeamBorder(shape: .capsule, style: .small)
+                    .buttonStyle(.plain)
+                    .disabled(model.isCreating || model.isLoading)
                 }
-                .buttonStyle(.plain)
-                .disabled(isRevoking || model.isCreating || model.isLoading)
+                if !isProtected
+                {
+                    SwiftUI.Button(action: {
+                        certToRevoke = cert
+                        showRevokeConfirmation = true
+                    }) {
+                        HStack(spacing: 8) {
+                            // NVD 1.2 build 10 (muc 7): song Siri thay
+                            // vong xoay ben trong nut.
+                            if isRevoking { NVDButtonSiriWave().frame(width: 64, height: 20) }
+                            Text(NSLocalizedString("Revoke", comment: ""))
+                                .font(.headline)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .nvdGlass(tint: Color.red.opacity(0.12), shape: Capsule())
+                        .nvdBeamBorder(shape: .capsule, style: .small)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isRevoking || model.isCreating || model.isLoading)
+                }
             }
         }
         .padding(16)

@@ -170,6 +170,8 @@
 "Export (ZIP)" = "Xuất (ZIP)";
 "Export Account" = "Xuất tài khoản";
 "Export Certificate" = "Xuất chứng chỉ";
+"Export Certificate (.p12)" = "Xuất chứng chỉ (.p12)";
+"Export Certificate Password" = "Mật khẩu xuất chứng chỉ";
 "Failed to Activate %@" = "Kích hoạt %@ thất bại";
 "Failed to Backup %@" = "Sao lưu %@ thất bại";
 "Failed to Clear Error Log" = "Xóa nhật ký lỗi thất bại";
@@ -921,6 +923,8 @@
 "No pairing file installed." = "Chưa cài tệp ghép nối.";
 "No pairing targets found via Bonjour." = "Không tìm thấy đích ghép nối qua Bonjour.";
 "No private key on this device" = "Không có khoá riêng trên máy này";
+"Không xuất được vì thiếu khóa riêng trên máy" = "Không xuất được vì thiếu khóa riêng trên máy";
+"Không xuất được chứng chỉ này: không có khóa riêng trên máy này." = "Không xuất được chứng chỉ này: không có khóa riêng trên máy này.";
 
 "No registered devices found on this team." = "Không tìm thấy thiết bị đã đăng ký trên nhóm này.";
 
