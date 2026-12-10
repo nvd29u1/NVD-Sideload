@@ -25,7 +25,7 @@ public final class PairingFileManagementViewModel: ObservableObject {
             case .deleteConfirmation(let p): return "delete_\(p.rawValue)"
             case .resetConfirmation: return "reset"
             case .resetCompleted: return "resetCompleted"
-            case .importError(let msg): return "importError_\(msg)"
+            case .error(let msg): return "error_\(msg)"
             }
         }
     }
