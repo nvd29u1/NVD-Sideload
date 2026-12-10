@@ -1,0 +1,49 @@
+# TEMP — chi de kiem chung nhanh fallback database rieng (build 6). XOA SAU KHI TEST XONG.
+# Bien dich FILE THAT (PersistentContainer.swift + helpers) bang swiftc tren macOS
+# roi chay binary test: binary khong co entitlement App Group nen containerURL tra nil,
+# dung nhu app bi ky bang cert doanh nghiep chia se hoac chay trong LiveContainer.
+# Them 1 job doi chung: code CU (HEAD~1) phai throw missingAppGroup — chung minh
+# harness tai hien duoc dung loi anh bao, khong phai test luon xanh.
+name: Test private DB fallback (temp, build 6)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-fallback:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: New code - fallback phai chay duoc
+        run: |
+          set -e
+          xcrun swiftc -o /tmp/test-fallback-new \
+            AltStore/Core/Model/DatabaseManager/PersistentContainer.swift \
+            Shared/Extensions/FileManager+SharedDirectories.swift \
+            Shared/Extensions/Bundle+AltStore.swift \
+            AltStore/Extensions/FileManager+URLs.swift \
+            AltStore/Core/Model/MergePolicies/RelationshipPreservingMergePolicy.swift \
+            SideStore/Core/Logging/SideStoreLogging.swift \
+            scripts/test-private-db-fallback.swift
+          rm -rf /tmp/fallback-home-new
+          mkdir -p /tmp/fallback-home-new
+          HOME=/tmp/fallback-home-new /tmp/test-fallback-new
+
+      - name: Old code - phai throw (chung minh harness tai hien duoc loi)
+        run: |
+          set -e
+          git show HEAD~1:AltStore/Core/Model/DatabaseManager/PersistentContainer.swift > /tmp/PersistentContainer-old.swift
+          xcrun swiftc -o /tmp/test-fallback-old \
+            /tmp/PersistentContainer-old.swift \
+            Shared/Extensions/FileManager+SharedDirectories.swift \
+            Shared/Extensions/Bundle+AltStore.swift \
+            AltStore/Extensions/FileManager+URLs.swift \
+            AltStore/Core/Model/MergePolicies/RelationshipPreservingMergePolicy.swift \
+            SideStore/Core/Logging/SideStoreLogging.swift \
+            scripts/test-private-db-fallback-old.swift
+          rm -rf /tmp/fallback-home-old
+          mkdir -p /tmp/fallback-home-old
+          HOME=/tmp/fallback-home-old /tmp/test-fallback-old
