@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="Logo NVD Sideload" width="120">
+</p>
+
 # NVD Sideload
 
 Giấy phép: AGPL-3.0 · Viết bằng Swift
