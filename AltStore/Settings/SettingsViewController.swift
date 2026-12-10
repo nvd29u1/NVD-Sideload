@@ -1001,6 +1001,9 @@ extension SettingsViewController
             let headerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(headerView, for: section, isHeader: true)
             return headerView
+        // NVD 1.2 build 23: nhom an da bi case guard isSectionHidden
+        // chan o tren; default nay chi de switch du exhaustive.
+        default: return nil
         }
     }
     
@@ -1018,6 +1021,8 @@ extension SettingsViewController
             return footerView
             
         case .account, .anisette: return nil
+        // NVD 1.2 build 23: nhu tren — default chi de switch du exhaustive.
+        default: return nil
         }
     }
 
