@@ -95,7 +95,7 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "18"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "19"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
@@ -169,7 +169,7 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "18"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "19"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "26.0"
@@ -198,6 +198,6 @@ jobs:
           gh release create "$TAG" "$ASSET" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "NVD Sideload 1.2 build 18" \
-            --notes "NVD Sideload 1.2 build 18 (nhánh main). Sửa lỗi vô hiệu hoá app thiếu file SideloadBackup.ipa trong bundle: file stub giờ có trong bundle, vô hiệu hoá xong kích hoạt lại vẫn giữ nguyên dữ liệu app. Yêu cầu iOS 26.0+. App bị thu hồi chứng chỉ cần gỡ rồi cài lại." \
+            --title "NVD Sideload 1.2 build 19" \
+            --notes "NVD Sideload 1.2 build 19 (nhánh main). Sửa chữ tiêu đề mục Không hoạt động bị cắt mờ, và bỏ hẳn vòng xoay đè trên sóng Siri trong nút pill và nút Gia hạn tất cả — chỉ hiện sóng Siri. Yêu cầu iOS 26.0+." \
             --latest=false

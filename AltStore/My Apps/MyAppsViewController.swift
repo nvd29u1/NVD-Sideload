@@ -908,7 +908,7 @@ private extension MyAppsViewController
             
             self.isRefreshingAllApps = true
             if let activeAppsHeader = self.collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: Section.activeApps.rawValue)) as? InstalledAppsCollectionHeaderView {
-                activeAppsHeader.button.isIndicatingActivity = true
+                activeAppsHeader.setRefreshingAllApps(true)
                 activeAppsHeader.button.accessibilityLabel = NSLocalizedString("Refreshing", comment: "")
             }
             self.reconfigureVisibleCells()
@@ -924,7 +924,7 @@ private extension MyAppsViewController
                 DispatchQueue.main.async {
                     self.isRefreshingAllApps = false
                     if let activeAppsHeader = self.collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: Section.activeApps.rawValue)) as? InstalledAppsCollectionHeaderView {
-                        activeAppsHeader.button.isIndicatingActivity = false
+                        activeAppsHeader.setRefreshingAllApps(false)
                         activeAppsHeader.button.accessibilityLabel = nil
                     }
                     self.reconfigureVisibleCells()
@@ -1959,13 +1959,11 @@ extension MyAppsViewController
 
                 headerView.button.layoutIfNeeded()
 
-                // NVD Sideload 1.0 build 4: chi gan 1 lan — gan false roi
-                // true tren moi lan dequeue lam startIndicatingActivity()
-                // chay lai, ghim chieu rong pill theo bounds luc dequeue
-                // (co khi chua layout xong) nen chu "Gia han tat ca" bi
-                // cat thanh "G…a". Setter da no-op khi gia tri khong doi
-                // nen gan 1 lan la du.
-                headerView.button.isIndicatingActivity = self.isRefreshingAllApps
+                // NVD Sideload 1.2 build 19: nút "Gia hạn tất cả" lúc
+                // đang gia hạn hiện sóng Siri thay vòng xoay (xem
+                // setRefreshingAllApps) — ghim chiều rộng pill trước
+                // khi ẩn chữ để pill không bị bóp hẹp.
+                headerView.setRefreshingAllApps(self.isRefreshingAllApps)
                 if self.isRefreshingAllApps
                 {
                     headerView.button.accessibilityLabel = NSLocalizedString("Refreshing", comment: "")
@@ -2426,7 +2424,7 @@ extension MyAppsViewController: UICollectionViewDelegateFlowLayout
             
         case .activeApps: return CGSize(width: collectionView.bounds.width, height: 76)
         case .inactiveApps where self.inactiveAppsDataSource.itemCount == 0: return .zero
-        case .inactiveApps: return CGSize(width: collectionView.bounds.width, height: 29)
+        case .inactiveApps: return CGSize(width: collectionView.bounds.width, height: 55)
         }
     }
     

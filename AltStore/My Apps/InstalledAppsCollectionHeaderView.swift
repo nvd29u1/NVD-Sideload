@@ -21,6 +21,11 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
     let button: UIButton
     private let cardView: UIView
 
+    // NVD Sideload 1.2 build 19: sóng Siri cho nút "Gia hạn tất cả"
+    // lúc đang gia hạn (thay vòng xoay — xem setRefreshingAllApps).
+    private var refreshWaveView: UIView?
+    private var refreshWidthConstraint: NSLayoutConstraint?
+
     override init(frame: CGRect)
     {
         self.cardView = UIView()
@@ -32,6 +37,10 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
         self.textLabel = UILabel()
         self.textLabel.translatesAutoresizingMaskIntoConstraints = false
         self.textLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        // NVD Sideload 1.2 build 19: gán màu chữ rõ (trước đây không
+        // gán ở đâu nên tiêu đề mục "Không hoạt động" không đảm bảo
+        // tương phản trên nền Doom tối).
+        self.textLabel.textColor = .nvdDoomText
         self.textLabel.accessibilityTraits.insert(.header)
 
         self.subtitleLabel = UILabel()
@@ -103,5 +112,56 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
         self.button.setTitleColor(.nvdDoomAccent, for: .normal)
         self.button.layer.cornerRadius = 0
         self.button.contentEdgeInsets = .zero
+    }
+
+    /// NVD Sideload 1.2 build 19: nút "Gia hạn tất cả" lúc đang gia
+    /// hạn hiện SÓNG SIRI thay vòng xoay (nguyên tắc 4/12: thay thế,
+    /// không gộp lớp — vòng xoay từng đè trên sóng trong nút pill).
+    /// Chỉ khi máy không chạy được shader Metal (không có sóng) mới
+    /// rơi về vòng xoay cũ để nút vẫn báo đang tải.
+    func setRefreshingAllApps(_ refreshing: Bool)
+    {
+        // Tắt vòng xoay cũ trước — không bao giờ để nó đè trên sóng.
+        self.button.isIndicatingActivity = false
+
+        if refreshing
+        {
+            if self.refreshWidthConstraint == nil
+            {
+                let constraint = self.button.widthAnchor.constraint(equalToConstant: self.button.bounds.width)
+                constraint.isActive = true
+                self.refreshWidthConstraint = constraint
+            }
+
+            if let waveView = self.refreshWaveView
+            {
+                waveView.isHidden = false
+            }
+            else if let waveView = nvd_siri_wave_view()
+            {
+                waveView.isUserInteractionEnabled = false
+                waveView.frame = self.button.bounds
+                waveView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                self.button.addSubview(waveView)
+                self.refreshWaveView = waveView
+            }
+            else
+            {
+                // Không có sóng (không chạy được Metal) — giữ vòng xoay
+                // cũ làm fallback để nút vẫn báo đang tải.
+                self.button.isIndicatingActivity = true
+            }
+
+            self.button.setTitle(nil, for: .normal)
+            self.button.isUserInteractionEnabled = false
+        }
+        else
+        {
+            self.refreshWidthConstraint?.isActive = false
+            self.refreshWidthConstraint = nil
+            self.refreshWaveView?.isHidden = true
+            self.button.setTitle(NSLocalizedString("Refresh All", comment: ""), for: .normal)
+            self.button.isUserInteractionEnabled = true
+        }
     }
 }

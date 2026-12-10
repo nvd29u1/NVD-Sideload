@@ -48,7 +48,11 @@ class PillButton: UIButton
             self.progressView.observedProgress = self.progress
             
             let isUserInteractionEnabled = self.isUserInteractionEnabled
-            self.isIndicatingActivity = (self.progress != nil)
+            // NVD Sideload 1.2 build 19: sóng Siri THAY vòng xoay —
+            // không bao giờ hiện UIActivityIndicatorView đè trên sóng
+            // trong nút pill lúc cài/gia hạn (nguyên tắc 4/12: thay
+            // thế, không gộp lớp). Chỉ hiện sóng, không spinner.
+            self.isIndicatingActivity = false
             if self.progress != nil
             {
                 self.isUserInteractionEnabled = isUserInteractionEnabled
