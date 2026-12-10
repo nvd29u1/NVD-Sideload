@@ -1,5 +1,7 @@
 # NVD Sideload
 
+Giấy phép: AGPL-3.0 · Viết bằng Swift
+
 **Chỉ hỗ trợ iOS 27 — máy iOS thấp hơn không cài được bản này.**
 
 Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt.
