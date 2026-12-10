@@ -95,7 +95,7 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "20"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "21"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
@@ -169,7 +169,7 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "20"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "21"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
@@ -198,6 +198,6 @@ jobs:
           gh release create "$TAG" "$ASSET" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "NVD Sideload 1.2 build 20" \
-            --notes "NVD Sideload 1.2 build 20 (nhánh main). Chỉ dành cho iOS 27: dọn code hỗ trợ iOS cũ, chỉ ghép đôi trên máy, chỉ sóng Siri (không còn vòng xoay/thanh tiến độ). Yêu cầu iOS 27.0+." \
+            --title "NVD Sideload 1.2 build 21" \
+            --notes "NVD Sideload 1.2 build 21 (nhánh main). Chỉ dành cho iOS 27: gỡ mục đa tài khoản trong Cài đặt, chỉ giữ đăng nhập 1 tài khoản. Yêu cầu iOS 27.0+." \
             --latest=false

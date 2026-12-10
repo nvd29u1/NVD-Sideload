@@ -179,15 +179,9 @@ final class SettingsViewController: UITableViewController
 
         self.tableView.contentInset.bottom = 40
         
-        // NVD 1.2 build 9: icon tai khoan goc phai mo dung chi tiet
-        // tai khoan dang dang nhap (xem showCurrentAccountDetail),
-        // KHONG mo man Tai khoan / Them tai khoan.
-        self.navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "person.2.circle"),
-            style: .plain,
-            target: self,
-            action: #selector(SettingsViewController.showCurrentAccountDetail)
-        )
+        // NVD 1.2 build 21: gỡ nút đa tài khoản (person.2.circle)
+        // ở góc phải — chưa có phương án cài 6 app bằng 2 Apple ID
+        // trên cùng 1 thiết bị, chỉ giữ đăng nhập 1 tài khoản.
         
         self.update()
         
@@ -705,41 +699,11 @@ private extension SettingsViewController
 
 private extension SettingsViewController
 {
-    @objc func showAccounts()
-    {
-        // NVD 1.2 build 1 (multi-account): danh sach tai khoan Apple —
-        // them/xoa, xem app tung tai khoan, doi tai khoan ky app.
-        let controller = AccountsViewController(style: .insetGrouped)
-        self.navigationController?.pushViewController(controller, animated: true)
-    }
-    
-    // NVD 1.2 build 9: icon tai khoan goc phai mo dung chi tiet tai
-    // khoan dang dang nhap — danh sach app do tai khoan do ky
-    // (AccountAppsViewController), KHONG mo man Tai khoan / Them tai
-    // khoan. Chi nut + tren man Tai khoan moi la duong them tai khoan.
-    // Chua dang nhap thi khong co chi tiet de mo — mo danh sach tai
-    // khoan (o do nut + moi them duoc tai khoan).
-    @objc func showCurrentAccountDetail()
-    {
-        guard let team = self.activeTeam else {
-            self.showAccounts()
-            return
-        }
-        
-        let context = DatabaseManager.shared.viewContext
-        let accounts = AccountManager.shared.listAccounts(in: context)
-        let account = accounts.first(where: { $0.teams.contains(where: { $0.identifier == team.identifier }) })
-            ?? accounts.first(where: { $0.appleID == AuthManager.shared.currentAppleID })
-            ?? AccountManager.shared.defaultAccount(in: context)
-        
-        guard let account = account else {
-            self.showAccounts()
-            return
-        }
-        
-        let controller = AccountAppsViewController(accountID: account.identifier)
-        self.navigationController?.pushViewController(controller, animated: true)
-    }
+    // NVD 1.2 build 21: gỡ mục đa tài khoản — showAccounts() và
+    // showCurrentAccountDetail() đã xoá cùng nút person.2.circle.
+    // Màn AccountsViewController / AccountAppsViewController vẫn
+    // còn trong binary nhưng không còn đường nào vào được.
+    // Đăng nhập 1 tài khoản (signIn) và hệ thống tài khoản giữ nguyên.
 
     func signIn()
     {
