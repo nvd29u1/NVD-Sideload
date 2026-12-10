@@ -1,9 +1,21 @@
 # NVD Sideload
 
-App sideload IPA riêng: ký + cài IPA bằng Apple ID cá nhân, gia hạn tay qua Wi-Fi hoặc 4G, giao diện tiếng Việt.
+Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt, chỉ dành cho iOS 27.
 
 ## Cài đặt
 
 - Tải `NVDSideload-v1.ipa` ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases), cài lên máy bằng Apple ID của bạn.
 - Cài app LocalDevVPN (miễn phí trên App Store) để có tunnel VPN cục bộ.
-- Mở NVD Sideload, đăng nhập Apple ID, ghép đôi máy 1 lần, rồi nhập file IPA để ký và cài.
+- Mở NVD Sideload, đăng nhập Apple ID, ghép đôi máy một lần, rồi nhập file IPA để ký và cài.
+
+## Gia hạn
+
+- Mở tab Ứng dụng của tôi, bấm "Gia hạn tất cả" để gia hạn các app đã ký.
+- Gia hạn chạy qua Wi-Fi, nếu Wi-Fi tắt thì dùng 4G.
+- Bật LocalDevVPN trong lúc gia hạn, gia hạn xong tắt VPN để tiết kiệm pin.
+
+## Tự động hoá
+
+- Dùng Phím tắt (Shortcuts) để tự động gia hạn vào giờ bạn chọn, ví dụ 23:55 mỗi ngày.
+- Trong phím tắt: bật LocalDevVPN, chờ 5 giây, chạy tác vụ "Gia hạn ngay" của NVD Sideload, chờ 5 giây, tắt LocalDevVPN.
+- Đặt giờ tự động hoá trong ứng dụng Phím tắt theo ý bạn. Trong app không có hẹn giờ sẵn.
