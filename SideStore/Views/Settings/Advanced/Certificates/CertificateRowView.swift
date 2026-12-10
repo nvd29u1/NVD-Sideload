@@ -101,7 +101,7 @@ struct CertificateRowView: View {
             if hasPrivateKey {
                 CertPrivateKeyMenuItems(cert: cert, viewModel: viewModel, onExportP12: onExportP12, onClearKey: onClearKey)
             } else {
-                CertPublicKeyMenuItems(cert: cert, viewModel: viewModel, onAddKeyBin: onAddKeyBin, onAddKeyText: onAddKeyText, onExportP12: onExportP12)
+                CertPublicKeyMenuItems(cert: cert, viewModel: viewModel, onAddKeyBin: onAddKeyBin, onAddKeyText: onAddKeyText)
             }
             if isRemote {
                 SwiftUI.Button(role: .destructive) { onRevoke() } label: {
@@ -235,7 +235,6 @@ private struct CertPublicKeyMenuItems: View {
     @ObservedObject var viewModel: CertificatesViewModel
     var onAddKeyBin:  () -> Void
     var onAddKeyText: () -> Void
-    var onExportP12:  () -> Void
     
     var body: some View {
         Group {
@@ -252,8 +251,10 @@ private struct CertPublicKeyMenuItems: View {
             
             Divider()
             
+            // NVD 1.2 build 22: cert khong co khoa rieng tren may thi AN
+            // nut "Export Full (.p12)" — xuat .p12 bat buoc co khoa rieng.
+            // Chi con xuat phan cong khai (.der/.pem).
             AdaptiveMenu(title: "Export Certificate", systemImage: "square.and.arrow.up") {
-                SwiftUI.Button { onExportP12() } label: { Label("Export Full (.p12)", systemImage: "doc.zipper") }
                 SwiftUI.Button { CertificateExporter.sharePublicCertAsDER(cert, onShare: { viewModel.shareURL = $0 }) { viewModel.errorMessage = $0 } } label: { Label("Export Public (.der)", systemImage: "doc.text") }
                 SwiftUI.Button { CertificateExporter.sharePublicCertAsPEM(cert, onShare: { viewModel.shareURL = $0 }) { viewModel.errorMessage = $0 } } label: { Label("Export Public (.pem)", systemImage: "doc.text") }
             }

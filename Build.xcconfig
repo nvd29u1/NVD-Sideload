@@ -2,7 +2,7 @@
 // https://help.apple.com/xcode/#/dev745c5c974
 
 MARKETING_VERSION = 1.2
-CURRENT_PROJECT_VERSION = 21
+CURRENT_PROJECT_VERSION = 22
 
 // Vars to be overwritten by `CodeSigning.xcconfig` if exists
 // NVD: thay DEVELOPMENT_TEAM bang team cua ban trong CodeSigning.xcconfig

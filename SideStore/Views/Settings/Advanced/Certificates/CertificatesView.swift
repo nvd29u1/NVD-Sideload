@@ -193,10 +193,17 @@ struct CertificatesView: View {
         .alert("Export Certificate Password", isPresented: $showExportPasswordPrompt) {
             SecureField("Password", text: $exportPasswordInput)
             SwiftUI.Button("Export") {
-                if let cert = certificateToExport, let signable = viewModel.getSignableCertificate(for: cert.serialNumber) {
-                    CertificateExporter.shareP12(signable, password: exportPasswordInput, onShare: { viewModel.shareURL = $0 }) { viewModel.errorMessage = $0 }
+                if let cert = certificateToExport {
+                    if let signable = viewModel.getSignableCertificate(for: cert.serialNumber) {
+                        CertificateExporter.shareP12(signable, password: exportPasswordInput, onShare: { viewModel.shareURL = $0 }) { viewModel.errorMessage = $0 }
+                    } else {
+                        // NVD 1.2 build 22: cert khong co khoa rieng tren may
+                        // (vd tao tren PC) thi khong xuat duoc .p12.
+                        viewModel.errorMessage = "Không xuất được chứng chỉ này: không có khóa riêng trên máy này."
+                    }
                 }
             }
+            .disabled(exportPasswordInput.isEmpty)
             SwiftUI.Button("Cancel", role: .cancel) {}
         } message: {
             Text("Set a password to encrypt the exported .p12 certificate file.")

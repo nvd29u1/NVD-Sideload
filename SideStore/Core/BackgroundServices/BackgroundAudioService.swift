@@ -85,7 +85,7 @@ public final class BackgroundAudioService: BackgroundService, @unchecked Sendabl
         if type == .ended {
             lock.lock()
             defer { lock.unlock() }
-            guard player != nil, UserDefaults.standard.isBackgroundServiceEnabled, UserDefaults.standard.backgroundServiceMode == .audio else {
+            guard player != nil, BackgroundServiceManager.isKeepaliveActive, UserDefaults.standard.backgroundServiceMode == .audio else {
                 return
             }
             do {

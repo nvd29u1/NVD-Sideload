@@ -35,9 +35,9 @@ public final class BackgroundLocationService: BackgroundService, @unchecked Send
         bridge.onAuthorizationChange = { [weak self] status in
             guard let self else { return }
             if status == .authorizedAlways || status == .authorizedWhenInUse {
-                if self.runningState && 
-                   UserDefaults.standard.isBackgroundServiceEnabled && 
-                   UserDefaults.standard.backgroundServiceMode == .location 
+                if self.runningState &&
+                   BackgroundServiceManager.isKeepaliveActive &&
+                   UserDefaults.standard.backgroundServiceMode == .location
                 {
                     self.startLocationUpdates()
                 }

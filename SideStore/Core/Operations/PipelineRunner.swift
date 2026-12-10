@@ -113,6 +113,11 @@ final class PipelineRunner: Sendable
     {
         let operations = operations.filter { progress.progress(for: $0) == nil || progress.progress(for: $0)?.isCancelled == true }
         guard !operations.isEmpty else { throw OperationError.cancelled }
+
+        // NVD 1.2 build 22: keepalive CHI bat trong luc pipeline gia han/
+        // cai dang chay (de app khong bi suspend giua chung khi anh chuyen
+        // sang app khac), tu tat trong defer ben duoi — ke ca loi/huy.
+        BackgroundServiceManager.beginTemporaryKeepalive()
         
         let backgroundTaskID = await MainActor.run {
             var taskID = UIBackgroundTaskIdentifier.invalid
@@ -130,6 +135,9 @@ final class PipelineRunner: Sendable
         }
         
         defer {
+            // NVD 1.2 build 22: pipeline xong (ke ca loi/huy) thi tat
+            // keepalive tam thoi ngay — app duoc suspend binh thuong.
+            BackgroundServiceManager.endTemporaryKeepalive()
             for operation in operations {                   // Clean up progress for all operations
                 progress.set(nil, for: operation)
             }

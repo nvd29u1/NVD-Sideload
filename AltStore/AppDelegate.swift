@@ -124,7 +124,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // Register default settings before doing anything else.
         UserDefaults.registerDefaults()
-        BackgroundServiceManager.ensureBackgroundServicesStarted()
+        // NVD 1.2 build 22: khong bat keepalive khi mo app — keepalive
+        // chi bat trong luc dang gia han/cai (PipelineRunner).
         syncMinimuxerBackendFromUserDefaults()
 
         NVDLogging.setLogging(UserDefaults.standard.isNVDVerboseLoggingEnabled)
@@ -220,7 +221,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func applicationDidEnterBackground(_ application: UIApplication)
     {
-        BackgroundServiceManager.ensureBackgroundServicesStarted()
+        // NVD 1.2 build 22: vao nen khong bat lai keepalive — keepalive
+        // chi song trong luc tac vu gia han/cai dang chay, xong tu tat.
         // Make sure to update SceneDelegate.sceneDidEnterBackground() as well.
         guard let oneMonthAgo = Calendar.current.date(byAdding: .month, value: -1, to: Date()) else { return }
         
@@ -240,7 +242,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillEnterForeground(_ application: UIApplication)
     {
-        BackgroundServiceManager.ensureBackgroundServicesStarted()
+        // NVD 1.2 build 22: ve foreground khong bat keepalive.
         Task.detached {
             await AppManager.shared.reconcileInstalledApps()
         }
@@ -415,8 +417,8 @@ extension AppDelegate
     
     func application(_ application: UIApplication, performFetchWithCompletionHandler backgroundFetchCompletionHandler: @escaping (UIBackgroundFetchResult) -> Void)
     {
-        BackgroundServiceManager.ensureBackgroundServicesStarted()
-        
+        // NVD 1.2 build 22: background fetch chi cap nhat badge, khong
+        // gia han app nen khong can keepalive.
         BackgroundTaskManager.shared.performExtendedBackgroundTask { (taskResult, taskCompletionHandler) in
             if let error = taskResult.error
             {
