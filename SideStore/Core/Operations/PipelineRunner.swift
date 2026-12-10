@@ -216,14 +216,36 @@ final class PipelineRunner: Sendable
         group.isCellularRefreshGroup = isCellularRefreshGroup
         debugLog("[PipelineRunner] Configured pipeline for \(operationsCount) operation(s): isCellularRefreshGroup = \(isCellularRefreshGroup) (isCellularMode = \(CellularRefreshManager.shared.isCellularMode))")
 
+        // NVD 1.2 build 23 (sua loi gia han 23:55 ngay 10/12): operation
+        // tu cai lai NVD chay SAU CUNG, tuan tu, doi moi app khac xong
+        // het moi toi luot no. Truoc day moi operation chay SONG SONG
+        // qua withThrowingTaskGroup nen NVD duoc gan cuoi danh sach o
+        // fetchAppsForRefreshingAll cung khong co nghia la chay sau
+        // cung — no co the toi luot tu cai lai giua chung khi app khac
+        // (vd LiveContainer, co app extension, cai lau nhat) van dang
+        // cai do, roi stop() trong handleSelfReinstallation giet
+        // keepalive giua chung.
+        let isSelfOperation: (AppOperation) -> Bool = { operation in
+            (operation.app as? ALTApplication)?.isAltStoreApp == true ||
+            operation.bundleIdentifier.isAltStoreAppID
+        }
+        let selfOperations = operations.filter(isSelfOperation)
+        let otherOperations = operations.filter { !isSelfOperation($0) }
+
         // run the operation pipeline
         try await withThrowingTaskGroup(of: Void.self) { taskGroup in
-            for operation in operations {
+            for operation in otherOperations {
                 taskGroup.addTask {
                     try await self.performOperation(for: operation, handler: handler, group: group, operationsCount: operationsCount)
                 }
             }
             while let _ = try await taskGroup.next() {}
+        }
+
+        // Tu cai lai NVD sau cung, tuan tu (truoc buoc inject profile
+        // hang loat — thu tu inject giu nguyen nhu truoc: sau moi lan cai).
+        for operation in selfOperations {
+            try await self.performOperation(for: operation, handler: handler, group: group, operationsCount: operationsCount)
         }
 
         // Run standalone batch profile injection if cellular refresh group with at least 2 operations
@@ -251,7 +273,14 @@ final class PipelineRunner: Sendable
     
     func performOperation(for operation: AppOperation, handler: PipelineExecutionHandler, group: RefreshGroup, operationsCount: Int = 1) async throws {
         debugLog("[AppManager] performOperation: Starting execution for app: \(operation.bundleIdentifier)")
+        // NVD 1.2 build 23: moi operation giu rieng 1 luot keepalive
+        // tam thoi (long vao luot cua perform()). Neu co duong nao tat
+        // keepalive giua refresh, operation tiep theo bat lai ngay o
+        // day; dem tham chieu can bang nen defer cuoi perform() van
+        // tat sach khi xong.
+        BackgroundServiceManager.beginTemporaryKeepalive()
         defer {
+            BackgroundServiceManager.endTemporaryKeepalive()
             // request update view context's in-mem coredata caches (coz we worked so far on bg context)
             Task { @MainActor in
                 DatabaseManager.shared.viewContext.processPendingChanges()

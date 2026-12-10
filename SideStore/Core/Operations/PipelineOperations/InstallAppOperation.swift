@@ -181,7 +181,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
         
         // Self-reinstall background suspension
         if isSelfReinstall {
-            self.handleSelfReinstallation(for: installedApp)
+            await self.handleSelfReinstallation(for: installedApp)
         }
         
         // Phase 2: App installation
@@ -400,9 +400,22 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
         await handler.suspendToHomeScreen()
     }
 
-    private func handleSelfReinstallation(for installedApp: InstalledApp) {
-        // Stop keepalive background services unconditionally so the process can suspend cleanly
-        BackgroundServiceManager.stop()
+    private func handleSelfReinstallation(for installedApp: InstalledApp) async {
+        // NVD 1.2 build 23 (sua loi gia han 23:55 ngay 10/12): CHI dung
+        // keepalive khi tu cai lai luc app dang o foreground (.active —
+        // cung dinh nghia voi PipelineHandler.isAppInForeground()).
+        // Gia han nen (Phim tat 23:55, hoac "Gia han tat ca" roi chuyen
+        // sang app khac): stop() o day reset bo dem keepalive cua
+        // build 22 ve 0 giua chung, process bi suspend giua luc cai qua
+        // tunnel minimuxer -> installd khong hoan thanh duoc placeholder
+        // (IXErrorDomain Code=2). Defer cuoi PipelineRunner.perform()
+        // moi tat keepalive. Luc foreground thi giu nguyen: stop() de
+        // process suspend sach sau khi tu cai lai.
+        let isForeground = await MainActor.run { UIApplication.shared.applicationState == .active }
+        if isForeground {
+            // Stop keepalive background services so the process can suspend cleanly
+            BackgroundServiceManager.stop()
+        }
 
         // Reinstalling ourself will hang until we leave the app, so we need to exit it without force closing
         Task.detached {

@@ -29,52 +29,11 @@ extension SettingsViewController
         // case macDirtyCow
     }
     
-    private enum TechyThingsRow: Int, CaseIterable
-    {
-        case healthCheck
-        case errorLog
-        case storageExplorer
-        case clearCache
-    }
-    private enum AdvancedSettingsRow: Int, CaseIterable
-    {
-        case refreshAttempts        // row 0 - View Refresh Attempts
-        case refreshSideJITServer   // row 1 - SideJITServer
-        case pairingFileManagement  // row 2 - Pairing File Management
-        case anisetteServers        // row 3 - Anisette Servers
-        case connectionConfig       // row 4 - Connection Configuration
-        case networkDiscovery       // row 5 - Network Discovery
-        case developerServices      // row 6 - Developer Portal Services
-        case profileManagement      // row 7 - Profile Management
-        case certificateManagement  // row 8 - Certificate Management
-        case backupAndRestore       // row 9 - Backup & Restore
-        case userCustomizations     // row 10 - User Customizations
-
-        // NVD Sideload 1.0 build 2: nhom lai theo phong cach Doom —
-        // (1) Ket noi + chung chi, (2) Gia han + du lieu, (3) Ky thuat.
-        // Thu tu row chi doi hien thi: moi cho resolve qua
-        // allCases[indexPath.row] nen khong vo dieu huong.
-        static var allCases: [AdvancedSettingsRow] {
-            var rows: [AdvancedSettingsRow] = [.connectionConfig, .certificateManagement, .refreshAttempts, .pairingFileManagement, .backupAndRestore]
-            if !UserDefaults.standard.useOnDeviceAnisette {
-                rows.append(.anisetteServers)
-            }
-            rows.append(contentsOf: [
-                .networkDiscovery,
-                .developerServices,
-                .profileManagement,
-                .refreshSideJITServer,
-                .userCustomizations
-            ])
-            return rows
-        }
-    }
-
-    private enum DiagnosticsRow: Int, CaseIterable
-    {
-        case developerOptions            // row 0 - Developer Options
-        case experimentalFeatures        // row 1 - Experimental Features
-    }
+    // NVD 1.2 build 23: 3 nhom Ky thuat / Cai dat nang cao / Chan doan
+    // da an tu 1.0 build 4 (isSectionHidden ben duoi); toan bo hang +
+    // man chi toi duoc tu cac nhom do da xoa sach (xem NOTES.md §40) nen
+    // khong con enum hang nao o day nua. Section van giu nguyen vi
+    // rawValue anh xa theo storyboard — xoa case se lech nhom Anisette.
 }
 
 final class SettingsViewController: UITableViewController
@@ -224,38 +183,12 @@ final class SettingsViewController: UITableViewController
         }
     }
     
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        if segue.identifier == "anisetteServers" || segue.identifier == "developerServices" || segue.identifier == "profileManagement" || segue.identifier == "certificateManagement" || segue.identifier == "diagnostics" {
-            let controller = segue.destination
-            
-        #if !os(tvOS)
-            if segue.identifier == "anisetteServers"        || 
-                segue.identifier == "developerServices"      ||
-                segue.identifier == "profileManagement"      ||
-                segue.identifier == "certificateManagement" || 
-                segue.identifier == "diagnostics"
-            {
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                // NVD Sideload 1.0 build 5: tieu de nav dung mau adaptive
-                // (trang co dinh doc khong duoc o light mode — nen mac dinh sang).
-                appearance.titleTextAttributes = [.foregroundColor: UIColor.nvdDoomText]
-                appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.nvdDoomText]
-                controller.navigationItem.largeTitleDisplayMode = .always
-                controller.navigationItem.standardAppearance = appearance
-                controller.navigationItem.scrollEdgeAppearance = appearance
-            }
-        #endif
-            
-            // disable bottom tab bar since 'back' button is already available
-//            controller.hidesBottomBarWhenPushed = true
-            
-            self.show(controller, sender: nil)
-        } else {
-            super.prepare(for: segue, sender: sender)
-        }
-    }
-
+    // NVD 1.2 build 23: override prepare(for:) cu da xoa — no chi
+    // xu ly 5 segue cua cac man chet (anisetteServers /
+    // developerServices / profileManagement / certificateManagement /
+    // diagnostics), khong con segue nao dung toi nua. Cac segue con
+    // lai (showErrorLog tu toast, showRefreshAttempts khong dung)
+    // khong can xu ly rieng.
 }
 
 
@@ -358,8 +291,7 @@ private extension SettingsViewController
             self.tableView.reloadData()
         }
         
-        // DiagnosticsRow
-        // DiagnosticsRow (managed via DeveloperOptionsView)
+        // NVD 1.2 build 23: 2 dong chu thich cu da xoa cung man Diagnostics.
         self.disableResponseCachingSwitch?.isOn = UserDefaults.standard.responseCachingDisabled
         self.verboseOperationsLoggingSwitch?.isOn = UserDefaults.standard.isVerboseOperationsLoggingEnabled
         self.altSignVerboseLoggingSwitch?.isOn = UserDefaults.standard.isAltSignVerboseLoggingEnabled
@@ -422,37 +354,9 @@ private extension SettingsViewController
             default: return nil
             }
         case .anisette: return "server.rack"
-        case .techyThings:
-            switch TechyThingsRow(rawValue: indexPath.row)
-            {
-            case .healthCheck: return "stethoscope"
-            case .errorLog: return "exclamationmark.triangle"
-            case .storageExplorer: return "folder"
-            case .clearCache: return "trash"
-            case .none: return nil
-            }
-        case .advancedSettings:
-            switch AdvancedSettingsRow.allCases[indexPath.row]
-            {
-            case .connectionConfig: return "cable.connector"
-            case .certificateManagement: return "checkmark.seal"
-            case .refreshAttempts: return "clock.arrow.circlepath"
-            case .pairingFileManagement: return "link"
-            case .backupAndRestore: return "externaldrive"
-            case .anisetteServers: return "server.rack"
-            case .networkDiscovery: return "antenna.radiowaves.left.and.right"
-            case .developerServices: return "hammer"
-            case .profileManagement: return "person.badge.key"
-            case .refreshSideJITServer: return "bolt.horizontal"
-            case .userCustomizations: return "slider.horizontal.3"
-            }
-        case .diagnostics:
-            switch DiagnosticsRow(rawValue: indexPath.row)
-            {
-            case .developerOptions: return "wrench.and.screwdriver"
-            case .experimentalFeatures: return "flask"
-            case .none: return nil
-            }
+        // NVD 1.2 build 23: nhom an khong co hang nao hien ra nen
+        // khong co icon.
+        default: return nil
         }
     }
     
@@ -641,21 +545,9 @@ private extension SettingsViewController
         case .anisette:
             settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ANISETTE", comment: "")
 
-        case .techyThings:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("TECHY THINGS", comment: "")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Free up disk space by removing non-essential data, such as temporary files and backups for uninstalled apps.", comment: "")
-            }
-            
-        case .advancedSettings:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ADVANCED SETTINGS", comment: "")
-
-        case .diagnostics:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("DIAGNOSTICS", comment: "")
+        // NVD 1.2 build 23: nhom an khong co tieu de (0 hang, khong
+        // hien header/footer).
+        default: break
             
         // case .macDirtyCow:
         //     if isHeader
@@ -902,49 +794,10 @@ private extension SettingsViewController
         UserDefaults.standard.responseCachingDisabled = sender.isOn
     }
     
-    func clearCache()
-    {
-        let makeCacheTitle: (String) -> String = { sizeString in
-            String(format: NSLocalizedString("Are you sure you want to clear NVD Sideload's cache?\n\nCache Size: %@", comment: ""), sizeString)
-        }
-        let alertController = UIAlertController(title: makeCacheTitle(NSLocalizedString("Calculating…", comment: "")),
-                                                message: NSLocalizedString("This will remove all temporary files as well as backups for uninstalled apps.", comment: ""),
-                                                preferredStyle: .actionSheet)
-        alertController.addAction(UIAlertAction(title: UIAlertAction.cancel.title, style: UIAlertAction.cancel.style) { [weak self] _ in
-            self?.tableView.indexPathForSelectedRow.map { self?.tableView.deselectRow(at: $0, animated: true) }
-        })
-        alertController.addAction(UIAlertAction(title: NSLocalizedString("Clear Cache", comment: ""), style: .destructive) { [weak self] _ in
-            AppManager.shared.clearAppCache { result in
-                DispatchQueue.main.async {
-                    self?.tableView.indexPathForSelectedRow.map { self?.tableView.deselectRow(at: $0, animated: true) }
-                    
-                    switch result
-                    {
-                    case .success: break
-                    case .failure(let error):
-                        let alertController = UIAlertController(title: NSLocalizedString("Unable to Clear Cache", comment: ""), message: error.localizedDescription, preferredStyle: .alert)
-                        alertController.addAction(.ok)
-                        self?.present(alertController, animated: true)
-                    }
-                }
-            }
-        })
-        
-        if let popoverController = alertController.popoverPresentationController {
-            popoverController.sourceView = self.view
-            popoverController.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
-        }
-        
-        self.present(alertController, animated: true)
-        
-        // Update title once the actual cache size is computed in background
-        CacheManager.shared.formattedCacheSize { [weak alertController] sizeString in
-            DispatchQueue.main.async {
-                alertController?.title = makeCacheTitle(sizeString)
-            }
-        }
-    }
-    
+    // NVD 1.2 build 23: clearCache() da xoa cung hang "Clear Cache"
+    // cua nhom Ky thuat (man chet). Xoa cache that van chay qua
+    // AppManager.shared.clearAppCache o cho khac, khong phu thuoc ham nay.
+
     @IBAction func handleDebugModeGesture(_ gestureRecognizer: UISwipeGestureRecognizer)
     {
         self.debugGestureCounter += 1
@@ -1005,14 +858,7 @@ extension SettingsViewController
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return AccountVerificationRow.preferredHeight
         }
-        let effectiveIndexPath: IndexPath
-        if Section.allCases[indexPath.section] == .advancedSettings {
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            effectiveIndexPath = IndexPath(row: row.rawValue, section: indexPath.section)
-        } else {
-            effectiveIndexPath = indexPath
-        }
-        return super.tableView(tableView, heightForRowAt: effectiveIndexPath)
+        return super.tableView(tableView, heightForRowAt: indexPath)
     }
 
     override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
@@ -1034,14 +880,7 @@ extension SettingsViewController
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return 0
         }
-        let effectiveIndexPath: IndexPath
-        if Section.allCases[indexPath.section] == .advancedSettings {
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            effectiveIndexPath = IndexPath(row: row.rawValue, section: indexPath.section)
-        } else {
-            effectiveIndexPath = indexPath
-        }
-        return super.tableView(tableView, indentationLevelForRowAt: effectiveIndexPath)
+        return super.tableView(tableView, indentationLevelForRowAt: indexPath)
     }
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int
@@ -1053,7 +892,6 @@ extension SettingsViewController
         case .signIn: return (self.activeTeam == nil) ? 1 : 0
         case .account: return (self.activeTeam == nil) ? 0 : (self.accountStatus == .completed ? 3 : 4)
         case .anisette: return 1
-        case .advancedSettings: return AdvancedSettingsRow.allCases.count
         default: return super.tableView(tableView, numberOfRowsInSection: section.rawValue)
         }
     }
@@ -1068,19 +906,11 @@ extension SettingsViewController
             return cell
         }
         
-        let effectiveIndexPath: IndexPath
-        if Section.allCases[indexPath.section] == .advancedSettings {
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            effectiveIndexPath = IndexPath(row: row.rawValue, section: indexPath.section)
-        } else {
-            effectiveIndexPath = indexPath
-        }
-        let cell = super.tableView(tableView, cellForRowAt: effectiveIndexPath)
+        let cell = super.tableView(tableView, cellForRowAt: indexPath)
 
         // NVD Sideload 1.0 build 3: gán style bo góc theo VỊ TRÍ HIỂN THỊ.
-        // Style gán sẵn trong storyboard ăn theo thứ tự rawValue gốc, còn
-        // build 2 đổi thứ tự hiển thị qua AdvancedSettingsRow.allCases nên
-        // style lệch: hàng đầu hiển thị thành .middle (vuông góc), hàng
+        // Style gán sẵn trong storyboard ăn theo thứ tự rawValue gốc nên
+        // có thể lệch: hàng đầu hiển thị thành .middle (vuông góc), hàng
         // giữa thành .top (bo tròn chồng lên nhóm trên). Gán lại ở đây cho
         // mọi InsetGroupTableViewCell trong bảng Cài đặt: hàng đầu .top,
         // hàng cuối .bottom, một hàng duy nhất .single, còn lại .middle.
@@ -1199,7 +1029,7 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return 1.0
         case .signIn where self.activeTeam != nil: return 1.0
         case .account where self.activeTeam == nil: return 1.0
-        case .signIn, .account, .anisette, .techyThings, .advancedSettings, .diagnostics:
+        case .signIn, .account, .anisette:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: true)
             return height
         }
@@ -1213,15 +1043,15 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return 1.0
         case .signIn where self.activeTeam != nil: return 1.0
         case .account where self.activeTeam == nil: return 1.0            
-        // case .signIn, .techyThings, .macDirtyCow:
-        case .signIn, .techyThings:
+        // case .signIn, .macDirtyCow:
+        case .signIn:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: false)
             return height
             
         // NVD Sideload 1.0 build 3: khoang trong 16pt sau moi nhom (view nil
         // nen chi la khoang cach) — cac the nhom tach roi nhau, khac han
         // bang grouped dinh sat cua ban goc.
-        case .account, .anisette, .advancedSettings, .diagnostics: return 16.0
+        case .account, .anisette: return 16.0
         }
     }
 }
@@ -1248,162 +1078,10 @@ extension SettingsViewController
         case .anisette:
             self.presentAnisettePicker()
 
-        case .techyThings:
-            let row = TechyThingsRow.allCases[indexPath.row]
-            switch row
-            {
-            case .healthCheck:
-                let healthCheckView = HealthCheckView()
-                let vc = UIHostingController(rootView: healthCheckView)
-                
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-                
-                navigationController?.pushViewController(vc, animated: true)
-                
-            case .errorLog: break
-            case .storageExplorer:
-                verboseLog("[SettingsVC] Storage Explorer selected")
-                StorageExplorerView.clearCache()
-                func makeExplorerVC(url: URL? = nil) -> UIViewController {
-                    let onSelectFolder: (URL) -> Void = { [weak self] targetURL in
-                        guard let self = self else { return }
-                        verboseLog("[SettingsVC] Navigating to child folder: \(targetURL.path)")
-                        let childVC = makeExplorerVC(url: targetURL)
-                        self.navigationController?.pushViewController(childVC, animated: true)
-                    }
-                    if let url = url {
-                        verboseLog("[SettingsVC] Creating DirectoryExplorerView for: \(url.path)")
-                        let view = DirectoryExplorerView(url: url, onSelectFolder: onSelectFolder)
-                        return UIHostingController(rootView: view)
-                    } else {
-                        verboseLog("[SettingsVC] Creating root StorageExplorerView")
-                        let view = StorageExplorerView(onSelectFolder: onSelectFolder)
-                        return UIHostingController(rootView: view)
-                    }
-                }
-                let vc = makeExplorerVC()
-                verboseLog("[SettingsVC] Pushing root StorageExplorerView controller onto navigationController")
-                navigationController?.pushViewController(vc, animated: true)
-                
-            case .clearCache: self.clearCache()
-            }
-            
-        case .advancedSettings:
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            switch row
-            {
-            case .refreshSideJITServer:
-                let jitConfigView = SideJITServerConfigView()
-                let vc = UIHostingController(rootView: jitConfigView)
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-                self.navigationController?.pushViewController(vc, animated: true)
-                self.tableView.deselectRow(at: indexPath, animated: true)
-                
-            case .pairingFileManagement:
-                let pairingView = PairingFileManagementView()
-                let vc = UIHostingController(rootView: pairingView)
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-                self.navigationController?.pushViewController(vc, animated: true)
-                self.tableView.deselectRow(at: indexPath, animated: true)
-                
-            case .anisetteServers:
-                let anisetteServersView = AnisetteServersView(
-                    selected: UserDefaults.standard.menuAnisetteURL,
-                    onResetAdiPb: { [weak self] in
-                        guard let self = self else { return }
-                        ToastView(text: "Đã xóa adi.pb!", detailText: "Cần đăng nhập lại Apple ID trong NVD Sideload.")
-                            .show(in: self)
-                    }
-                )
-                
-                let vc = UIHostingController(rootView: anisetteServersView)
-                self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
-
-            case .connectionConfig:
-                let connectionConfigView = ConnectionConfigView()
-                let vc = UIHostingController(rootView: connectionConfigView)
-
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()   // gives solid background
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-
-                navigationController?.pushViewController(vc, animated: true)
-
-            case .networkDiscovery:
-                let discoveryView = BonjourDiscoveryView()
-                let vc = UIHostingController(rootView: discoveryView)
-                vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("Network Discovery", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-
-            case .developerServices:
-                let developerServicesView = DeveloperServicesView(presentingViewController: self)
-                let vc = UIHostingController(rootView: developerServicesView)
-                self.prepare(for: UIStoryboardSegue(identifier: "developerServices", source: self, destination: vc), sender: nil)
-
-            case .profileManagement:
-                let profileManagementView = ProfileManagementView(presentingViewController: self)
-                let vc = UIHostingController(rootView: profileManagementView)
-                self.prepare(for: UIStoryboardSegue(identifier: "profileManagement", source: self, destination: vc), sender: nil)
-
-            case .certificateManagement:
-                let certificateManagementView = CertificatesView(presentingViewController: self)
-                let vc = UIHostingController(rootView: certificateManagementView)
-                self.prepare(for: UIStoryboardSegue(identifier: "certificateManagement", source: self, destination: vc), sender: nil)
-                
-            case .backupAndRestore:
-                let backupView = BackupAndRestoreView()
-                let vc = UIHostingController(rootView: backupView)
-                vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("Backup & Restore", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-                
-            case .userCustomizations:
-                let userCustomizationsView = UserCustomizationsView()
-                let vc = UIHostingController(rootView: userCustomizationsView)
-                vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("User Customizations", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-                
-            case .refreshAttempts: break
-            }
-        
-        case .diagnostics:
-            let row = DiagnosticsRow.allCases[indexPath.row]
-            switch row {
-            case .developerOptions:
-                let developerOptionsView = DeveloperOptionsView()
-                let hostingController = UIHostingController(rootView: developerOptionsView)
-                hostingController.view.backgroundColor = .settingsBackground
-                hostingController.title = NSLocalizedString("Developer Options", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
-            case .experimentalFeatures:
-                let experimentalFeaturesView = ExperimentalFeaturesView()
-                let hostingController = UIHostingController(rootView: experimentalFeaturesView)
-                hostingController.view.backgroundColor = .settingsBackground
-                hostingController.title = NSLocalizedString("Experimental Features", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
-            }
-            
-            
+        // NVD 1.2 build 23: cac nhom Ky thuat / Cai dat nang cao /
+        // Chan doan da an tu 1.0 build 4 (0 hang) — khong con case nao
+        // o day; toan bo man chi toi duoc tu cac nhom do da xoa sach.
+        default: break
         // case .account, .macDirtyCow: break
         }
         
