@@ -1,7 +1,0 @@
-/* NVD Sideload — Info.plist tieng Viet */
-
-"NSLocalNetworkUsageDescription" = "NVD Sideload có thể dùng mạng nội bộ để tìm dịch vụ Bonjour (mDNS) trên mạng của bạn. Tính năng này không bắt buộc.";
-"NSLocationWhenInUseUsageDescription" = "NVD Sideload dùng cập nhật vị trí để duy trì hoạt động nền.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "NVD Sideload dùng cập nhật vị trí để duy trì hoạt động nền.";
-"NSBluetoothAlwaysUsageDescription" = "NVD Sideload dùng Bluetooth để tìm thiết bị.";
-"CFBundleDisplayName" = "NVD Sideload";

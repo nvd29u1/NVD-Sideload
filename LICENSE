@@ -1,15 +1,11 @@
-NVD Sideload — fork notice
----------------------------
-This repository is a modified fork of NVDstore (https://github.com/nvd29u1/NVDstore)
-1.2 build 7, itself a modified fork of SideStore (https://github.com/SideStore/SideStore),
-itself a fork of AltStore by Riley Testut. The license below (GNU Affero General
-Public License v3.0) applies unchanged to this fork and to the original code.
-NVD changes: rebranded to "NVD Sideload" (bundle ID com.NVD.sideload), Vietnamese
-localization, cellular refresh OFF by default, daily background refresh via
-BGAppRefreshTask, UDID-first device registration, Local VPN / Remote IP connection
-modes, Doctor Doom green theme, BorderBeam borders, Siri wave progress. The
-corresponding modified source must be made public when the app is distributed,
-as required by AGPL-3.0.
+NVD Sideload — license notice
+------------------------------
+NVD Sideload 2.0 is written from scratch; it does not reuse the SideStore /
+AltStore app code. It links the independent libraries minimuxer
+(nvd29u1/minimuxer, AGPL-3.0) and SideSign (lekhanh9/SideSign, GPL-3.0).
+The license below (GNU Affero General Public License v3.0) applies to this
+repository. The corresponding source must be made public when the app is
+distributed, as required by AGPL-3.0.
 
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007

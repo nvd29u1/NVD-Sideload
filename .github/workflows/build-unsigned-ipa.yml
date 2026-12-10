@@ -1,15 +1,22 @@
-# Build NVD Sideload 1.0 (unsigned) trên macOS rồi ký ad-hoc bằng zsign.
+# Build NVD Sideload 2.0 build 1 (unsigned) trên macOS rồi ký ad-hoc bằng zsign.
 #
-# Đường build đúng (theo Makefile gốc): xcodebuild archive với
-# CODE_SIGNING_REQUIRED=NO + CODE_SIGNING_ALLOWED=NO +
-# AD_HOC_CODE_SIGNING_ALLOWED=YES — KHÔNG dùng team của upstream
-# (S32Z3HMYVQ trong Build.xcconfig bị ghi đè bằng team giả XYZ0123456
-# ở dòng lệnh, chỉ để build unsigned) và KHÔNG dùng team nào khác.
-# ORG_IDENTIFIER=com.NVD để bundle ID Release ra com.NVD.sideload.
+# CHƯA CHẠY Ở LƯỢT NÀY — file chuẩn bị sẵn, chưa push, chưa chạy CI.
+# Workflow này dựa trên workflow cũ đã kiểm chứng của repo nvd29u1/NVD-Sideload
+# (build-unsigned-ipa.yml dãy 1.2), giữ đúng các bước: macOS runner, chọn Xcode
+# mới nhất không beta, build unsigned archive, đóng IPA chưa ký, ký ad-hoc
+# bằng zsign build từ source, đăng 1 artifact.
 #
-# Sau build: fake-sign app SideBackup lồng trong (ldid, chỉ để giữ
-# entitlements App Group — zsign không chạm tới file .ipa lồng trong),
-# đóng IPA chưa ký, ký ad-hoc bằng zsign build từ source, đăng 1 artifact.
+# ĐIỂM KHÁC SO VỚI WORKFLOW CŨ (viết lại từ đầu, version 2.0 build 1):
+# - MARKETING_VERSION 2.0, CURRENT_PROJECT_VERSION 1, bundle com.NVD.sideload.
+# - Tên artifact: NVDSideload-2.0-build1.
+# - Project/scheme là NVDSideload.xcodeproj / NVDSideload (project Xcode của bản
+#   viết lại — PHẢI khớp tên project/scheme thật khi tạo project ở bước nối dây
+#   trong Xcode; nếu tên khác thì sửa 2 chỗ -project/-scheme dưới đây).
+# - Không còn bước fake-sign IPA lồng trong bắt buộc: bản viết lại chưa có
+#   SideBackup lồng trong, bước đó chỉ chạy khi file tồn tại (giữ lại cho
+#   tương thích nếu sau này thêm lại).
+# - Không dùng team của upstream (DEVELOPMENT_TEAM=XYZ0123456 giả, chỉ để
+#   build unsigned) và KHÔNG dùng team nào khác.
 #
 # Chạy tay: Actions -> Build unsigned IPA (macOS) -> Run workflow.
 # Không tự chạy khi push (chỉ workflow_dispatch).
@@ -67,40 +74,42 @@ jobs:
       - name: Build unsigned archive
         run: |
           set -euo pipefail
-          xcodebuild archive -archivePath ./SideStore \
-            -project AltStore.xcodeproj \
-            -scheme SideStore \
+          xcodebuild archive -archivePath ./NVDSideload \
+            -project NVDSideload.xcodeproj \
+            -scheme NVDSideload \
             -sdk iphoneos \
             -configuration Release \
+            MARKETING_VERSION=2.0 \
+            CURRENT_PROJECT_VERSION=1 \
             CODE_SIGNING_REQUIRED=NO \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM=XYZ0123456 \
             ORG_IDENTIFIER=com.NVD
-          ls SideStore.xcarchive/Products/Applications/
-          test -d SideStore.xcarchive/Products/Applications/NVDSideload.app
+          ls NVDSideload.xcarchive/Products/Applications/
+          test -d NVDSideload.xcarchive/Products/Applications/NVDSideload.app
 
       - name: Check archive Info.plist
         run: |
           set -euo pipefail
-          APP=SideStore.xcarchive/Products/Applications/NVDSideload.app
+          APP=NVDSideload.xcarchive/Products/Applications/NVDSideload.app
           echo "Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
           echo "Build: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
           echo "Bundle: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "10"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "2.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "1"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "16.0"
 
-      - name: Fake-sign nested SideBackup (giữ App Group)
+      - name: Fake-sign nested backup IPA if present (giữ App Group)
         run: |
           set -euo pipefail
-          APP=SideStore.xcarchive/Products/Applications/NVDSideload.app
+          APP=NVDSideload.xcarchive/Products/Applications/NVDSideload.app
           if [ ! -f "$APP/SideBackup.ipa" ]; then
             echo "No nested SideBackup.ipa, skipping"
             exit 0
@@ -118,12 +127,12 @@ jobs:
       - name: Build unsigned IPA
         run: |
           set -euo pipefail
-          rm -rf Payload NVDSideload-1.0-unsigned.ipa
+          rm -rf Payload NVDSideload-2.0-build1-unsigned.ipa
           mkdir -p Payload
-          cp -R SideStore.xcarchive/Products/Applications/NVDSideload.app/ Payload/NVDSideload.app/
-          ditto -c -k --sequesterRsrc --keepParent Payload NVDSideload-1.0-unsigned.ipa
-          ls -l NVDSideload-1.0-unsigned.ipa
-          shasum -a 256 NVDSideload-1.0-unsigned.ipa
+          cp -R NVDSideload.xcarchive/Products/Applications/NVDSideload.app/ Payload/NVDSideload.app/
+          ditto -c -k --sequesterRsrc --keepParent Payload NVDSideload-2.0-build1-unsigned.ipa
+          ls -l NVDSideload-2.0-build1-unsigned.ipa
+          shasum -a 256 NVDSideload-2.0-build1-unsigned.ipa
 
       - name: Build zsign from source
         run: |
@@ -138,30 +147,30 @@ jobs:
       - name: Sign IPA ad-hoc with zsign
         run: |
           set -euo pipefail
-          ./zsign-src/bin/zsign -a -z 9 -e entitlements-nvd.plist -o NVDSideload-v1.ipa NVDSideload-1.0-unsigned.ipa
-          ls -l NVDSideload-v1.ipa
-          shasum -a 256 NVDSideload-v1.ipa
+          ./zsign-src/bin/zsign -a -z 9 -e entitlements-nvd.plist -o NVDSideload-2.0-build1.ipa NVDSideload-2.0-build1-unsigned.ipa
+          ls -l NVDSideload-2.0-build1.ipa
+          shasum -a 256 NVDSideload-2.0-build1.ipa
 
       - name: Verify signed IPA
         run: |
           set -euo pipefail
-          mkdir -p verify && ditto -x -k NVDSideload-v1.ipa verify
+          mkdir -p verify && ditto -x -k NVDSideload-2.0-build1.ipa verify
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "10"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "1"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "16.0"
           codesign -dvvv verify/Payload/NVDSideload.app 2>&1 | tail -5
           codesign -d --entitlements :- verify/Payload/NVDSideload.app 2>/dev/null | grep -A2 application-groups
-          test -z "$(unzip -l NVDSideload-v1.ipa | grep '\.part' || true)"
+          test -z "$(unzip -l NVDSideload-2.0-build1.ipa | grep '\.part' || true)"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: nvdsideload-1.2
+          name: NVDSideload-2.0-build1
           path: |
-            NVDSideload-v1.ipa
-            NVDSideload-1.0-unsigned.ipa
+            NVDSideload-2.0-build1.ipa
+            NVDSideload-2.0-build1-unsigned.ipa
           if-no-files-found: error

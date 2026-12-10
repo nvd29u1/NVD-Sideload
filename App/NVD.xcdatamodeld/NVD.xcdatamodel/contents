@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="21736" systemVersion="23G93" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <!--
+        Model Core Data mới của NVD Sideload 2.0 — viết tay, KHÔNG copy model cũ.
+        Bản song sinh bằng code: Sources/NVDSideloadCore/NVDStoreModel.swift
+        (NVDStoreModel.buildModel) — cùng 3 entity + cùng thuộc tính.
+        Khi sửa model: sửa CẢ HAI chỗ, giữ tên/kiểu/optional/default khớp nhau.
+        Model này dùng cho target Xcode; bản code dùng cho SwiftPM + test in-memory.
+    -->
+    <entity name="NVDInstalledApp" representedClassName="NVDInstalledAppEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" optional="NO"/>
+        <attribute name="name" attributeType="String" optional="NO"/>
+        <attribute name="bundleIdentifier" attributeType="String" optional="NO"/>
+        <attribute name="originalBundleIdentifier" attributeType="String"/>
+        <attribute name="version" attributeType="String" optional="NO"/>
+        <attribute name="buildVersion" attributeType="String"/>
+        <attribute name="teamID" attributeType="String"/>
+        <attribute name="expirationDate" attributeType="Date"/>
+        <attribute name="refreshedDate" attributeType="Date"/>
+        <attribute name="storedIPAURL" attributeType="String"/>
+        <attribute name="isActive" attributeType="Boolean" optional="NO" defaultValueString="YES"/>
+        <attribute name="signingAccountID" attributeType="UUID"/>
+    </entity>
+    <entity name="NVDAppleAccount" representedClassName="NVDAppleAccountEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" optional="NO"/>
+        <attribute name="email" attributeType="String" optional="NO"/>
+        <attribute name="displayName" attributeType="String" optional="NO"/>
+        <attribute name="teamID" attributeType="String"/>
+        <attribute name="accountType" attributeType="Integer 16" optional="NO" defaultValueString="3" minValueString="0" maxValueString="3"/>
+        <attribute name="isDefault" attributeType="Boolean" optional="NO" defaultValueString="NO"/>
+    </entity>
+    <entity name="NVDCertificate" representedClassName="NVDCertificateEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" optional="NO"/>
+        <attribute name="name" attributeType="String" optional="NO"/>
+        <attribute name="serialNumber" attributeType="String" optional="NO"/>
+        <attribute name="expirationDate" attributeType="Date" optional="NO"/>
+        <attribute name="hasPrivateKeyOnDevice" attributeType="Boolean" optional="NO" defaultValueString="NO"/>
+        <attribute name="isRunningAppCertificate" attributeType="Boolean" optional="NO" defaultValueString="NO"/>
+    </entity>
+    <elements>
+        <element name="NVDInstalledApp" positionX="0" positionY="0" width="128" height="240"/>
+        <element name="NVDAppleAccount" positionX="200" positionY="0" width="128" height="160"/>
+        <element name="NVDCertificate" positionX="400" positionY="0" width="128" height="160"/>
+    </elements>
+</model>
