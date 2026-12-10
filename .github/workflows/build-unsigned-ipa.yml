@@ -95,12 +95,12 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "19"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "20"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" = "NVDSideload"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "26.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "27.0"
 
       - name: Fake-sign nested SideloadBackup (giữ App Group)
         run: |
@@ -169,10 +169,10 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "19"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "20"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "26.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
           codesign -dvvv verify/Payload/NVDSideload.app 2>&1 | tail -5
           codesign -d --entitlements :- verify/Payload/NVDSideload.app 2>/dev/null | grep -A2 application-groups
           test -z "$(unzip -l NVDSideload-v1.ipa | grep '\.part' || true)"
@@ -198,6 +198,6 @@ jobs:
           gh release create "$TAG" "$ASSET" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "NVD Sideload 1.2 build 19" \
-            --notes "NVD Sideload 1.2 build 19 (nhánh main). Sửa chữ tiêu đề mục Không hoạt động bị cắt mờ, và bỏ hẳn vòng xoay đè trên sóng Siri trong nút pill và nút Gia hạn tất cả — chỉ hiện sóng Siri. Yêu cầu iOS 26.0+." \
+            --title "NVD Sideload 1.2 build 20" \
+            --notes "NVD Sideload 1.2 build 20 (nhánh main). Chỉ dành cho iOS 27: dọn code hỗ trợ iOS cũ, chỉ ghép đôi trên máy, chỉ sóng Siri (không còn vòng xoay/thanh tiến độ). Yêu cầu iOS 27.0+." \
             --latest=false

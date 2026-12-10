@@ -192,14 +192,8 @@ final class SelectProfileViewController: UITableViewController {
         let isCurrent = (currentAssigned?.uuid == profile.uuid)
         let matchingCert = ProfileManager.shared.getMatchingCertificate(for: profile)
 
-        if #available(iOS 16.0, tvOS 16.0, *) {
-            cell.contentConfiguration = UIHostingConfiguration {
-                ProfileRowItemView(profile: profile, isCurrent: isCurrent, matchingCert: matchingCert)
-            }
-        } else {
-            cell.textLabel?.numberOfLines = 0
-            cell.textLabel?.text = "\(profile.name)\(isCurrent ? " (Current)" : "")\nBundle ID: \(profile.bundleIdentifier)\nExpires: \(profile.expirationDate)"
-            cell.accessoryType = isCurrent ? .checkmark : .none
+        cell.contentConfiguration = UIHostingConfiguration {
+            ProfileRowItemView(profile: profile, isCurrent: isCurrent, matchingCert: matchingCert)
         }
 
         return cell

@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 import MinimuxerCommon
 
 private extension Color {
@@ -48,14 +47,6 @@ struct PairingFileManagementView: View {
         .onAppear {
             viewModel.refresh()
         }
-        #if !os(tvOS)
-        .fileImporter(
-            isPresented: $viewModel.showFileImporter,
-            allowedContentTypes: viewModel.allowedPairingTypes
-        ) { result in
-            viewModel.handleImportResult(result)
-        }
-        #endif
         .alert(item: $viewModel.activeAlert) { alert in
             switch alert {
             case .deleteConfirmation(let proto):
@@ -70,7 +61,7 @@ struct PairingFileManagementView: View {
             case .resetConfirmation:
                 return Alert(
                     title: Text("Reset Pairing Files?"),
-                    message: Text(LocalizedStringKey("This will delete all stored pairing files (both **Lockdown** and **Remote Pairing**). You will need to re-pair or re-import a pairing file and restart NVD Sideload.")),
+                    message: Text(LocalizedStringKey("This will delete all stored pairing files (both **Lockdown** and **Remote Pairing**). You will need to re-pair and restart NVD Sideload.")),
                     primaryButton: .destructive(Text("Delete and Reset")) {
                         viewModel.resetAllPairingFiles()
                     },
@@ -82,9 +73,9 @@ struct PairingFileManagementView: View {
                     message: Text("All pairing files have been reset. Please restart NVD Sideload."),
                     dismissButton: .default(Text("OK"))
                 )
-            case .importError(let msg):
+            case .error(let msg):
                 return Alert(
-                    title: Text("Import Error"),
+                    title: Text("Lỗi"),
                     message: Text(LocalizedStringKey(msg)),
                     dismissButton: .default(Text("OK"))
                 )
@@ -235,12 +226,6 @@ struct PairingFileManagementView: View {
                         }
                     }
 
-                    SwiftUI.Button {
-                        viewModel.promptImport(for: proto)
-                    } label: {
-                        Label("Import / Replace File", systemImage: "square.and.arrow.down")
-                    }
-
                     #if !os(tvOS)
                     SwiftUI.Button {
                         viewModel.exportPairingFile(at: fileURL)
@@ -302,22 +287,10 @@ struct PairingFileManagementView: View {
                     }
                 }
             } else {
-                SwiftUI.Button {
-                    viewModel.promptImport(for: proto)
-                } label: {
-                    VStack(spacing: 0) {
-                        missingCardHeader(for: proto)
-                        divider
-                        infoRow(label: "File Name", value: fileURL.lastPathComponent, isMonospaced: true)
-                    }
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    SwiftUI.Button {
-                        viewModel.promptImport(for: proto)
-                    } label: {
-                        Label("Import Pairing File", systemImage: "square.and.arrow.down")
-                    }
+                VStack(spacing: 0) {
+                    missingCardHeader(for: proto)
+                    divider
+                    infoRow(label: "File Name", value: fileURL.lastPathComponent, isMonospaced: true)
                 }
             }
         }
@@ -533,7 +506,7 @@ struct PairingFileManagementView: View {
             .background(Color.settingsRowBackground)
             .cornerRadius(14)
 
-            Text("Resetting pairing files removes stored Lockdown and Remote Pairing credentials. You will need to re-pair or re-import a pairing file and restart NVD Sideload.")
+            Text("Resetting pairing files removes stored Lockdown and Remote Pairing credentials. You will need to re-pair and restart NVD Sideload.")
                 .font(.system(size: 12))
                 .foregroundColor(Color.white.opacity(0.5))
                 .padding(.horizontal, 4)

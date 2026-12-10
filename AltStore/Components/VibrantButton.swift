@@ -14,46 +14,24 @@ class VibrantButton: UIButton
 {
     var title: String? {
         didSet {
-            if #available(iOS 15, *)
-            {
-                self.configuration?.title = self.title
-            }
-            else
-            {
-                self.setTitle(self.title, for: .normal)
-            }
+            self.configuration?.title = self.title
         }
     }
     
     var image: UIImage? {
         didSet {
-            if #available(iOS 15, *)
-            {
-                self.configuration?.image = self.image
-            }
-            else
-            {
-                self.setImage(self.image, for: .normal)
-            }
+            self.configuration?.image = self.image
         }
     }
     
     var contentInsets: NSDirectionalEdgeInsets = .zero {
         didSet {
-            if #available(iOS 15, *)
-            {
-                self.configuration?.contentInsets = self.contentInsets
-            }
-            else
-            {
-                self.contentEdgeInsets = UIEdgeInsets(top: self.contentInsets.top, left: self.contentInsets.leading, bottom: self.contentInsets.bottom, right: self.contentInsets.trailing)
-            }
+            self.configuration?.contentInsets = self.contentInsets
         }
     }
     
     override var isIndicatingActivity: Bool {
         didSet {
-            guard #available(iOS 15, *) else { return }
             self.updateConfiguration()
         }
     }
@@ -84,39 +62,26 @@ class VibrantButton: UIButton
         let vibrancyEffect = UIVibrancyEffect(blurEffect: blurEffect)
         #endif
         
-        if #available(iOS 15, *)
-        {
-            var backgroundConfig = UIBackgroundConfiguration.clear()
-            backgroundConfig.visualEffect = blurEffect
+        var backgroundConfig = UIBackgroundConfiguration.clear()
+        backgroundConfig.visualEffect = blurEffect
 
-            var config = UIButton.Configuration.plain()
-            config.cornerStyle = .capsule
-            config.background = backgroundConfig
-            config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [weak self] (attributes) in
-                var attributes = attributes
-                attributes.font = preferredFont
-                
-                if let self, self.isIndicatingActivity
-                {
-                    // Hide title when indicating activity, but without changing intrinsicContentSize.
-                    attributes.foregroundColor = UIColor.clear
-                }
-                
-                return attributes
+        var config = UIButton.Configuration.plain()
+        config.cornerStyle = .capsule
+        config.background = backgroundConfig
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [weak self] (attributes) in
+            var attributes = attributes
+            attributes.font = preferredFont
+            
+            if let self, self.isIndicatingActivity
+            {
+                // Hide title when indicating activity, but without changing intrinsicContentSize.
+                attributes.foregroundColor = UIColor.clear
             }
             
-            self.configuration = config
+            return attributes
         }
-        else
-        {
-            self.clipsToBounds = true
-            self.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8) // Add padding.
-            
-            let blurView = UIVisualEffectView(effect: blurEffect)
-            blurView.isUserInteractionEnabled = false
-            self.addSubview(blurView, pinningEdgesWith: .zero)
-            self.insertSubview(blurView, at: 0)
-        }
+        
+        self.configuration = config
         
         self.vibrancyView.effect = vibrancyEffect
         self.vibrancyView.isUserInteractionEnabled = false
@@ -146,10 +111,5 @@ class VibrantButton: UIButton
             self.vibrancyView.contentView.addSubview(self.activityIndicatorView)
         }
         
-        if #unavailable(iOS 15)
-        {
-            // Update font after init because the original titleLabel is replaced.
-            self.titleLabel?.font = preferredFont
-        }
     }
 }

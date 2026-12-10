@@ -140,13 +140,9 @@ public enum BeamPalette {
 }
 
 public extension View {
-    /// NVD Doom beam (xanh lục + bạc). iOS 17+ only:
-    /// on older OS versions the view renders unchanged. `colorEffect` /
-    /// `ShaderLibrary` are iOS 17 APIs, so the `.borderBeam` call itself
-    /// lives inside the `#available` branch. NVD Sideload keeps min iOS 16.0,
-    /// so iOS 16 devices (including the iOS 16 test device) get no
-    /// Metal beam here — use `nvdBeamBorder` (NVDEffects.swift) instead,
-    /// which falls back to a rotating gradient beam on iOS 16.
+    /// NVD Doom beam (xanh lục + bạc). `colorEffect` /
+    /// `ShaderLibrary` are iOS 17 APIs — NVD Sideload chỉ dành
+    /// cho iOS 27 nên luôn có.
     /// Shape must match the real outline of the view (`.circle` for a round
     /// button, `.capsule` for a pill, `.rounded(r)` with the view's real
     /// corner radius) — a beam drawn with the wrong shape floats off the edge.
@@ -156,11 +152,7 @@ public extension View {
     @ViewBuilder
     func nvdBorderBeam(shape: BeamShape = .rounded(20), style: BeamStyle = .large) -> some View {
         #if os(iOS)
-        if #available(iOS 17, *) {
-            self.borderBeam(shape: shape, style: style, colors: BeamPalette.doom)
-        } else {
-            self
-        }
+        self.borderBeam(shape: shape, style: style, colors: BeamPalette.doom)
         #elseif os(macOS)
         if #available(macOS 14, *) {
             self.borderBeam(shape: shape, style: style, colors: BeamPalette.doom)

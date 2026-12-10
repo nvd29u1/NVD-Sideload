@@ -121,7 +121,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .openAppFailed(let name):
             return "NVD Sideload was denied permission to launch \(name)."
         case .pairingNotComplete(let reason):
-            return "Pairing Required: \(reason)\n\nWithout a valid pairing file, NVD Sideload operations cannot connect to your device. Please pair your device or import a valid pairing file."
+            return "Pairing Required: \(reason)\n\nWithout pairing, NVD Sideload operations cannot connect to your device. Please pair this iPhone on the device."
         case .pledgeInactive(let appName):
             return "Your pledge is no longer active. Please renew it to continue using \(appName) normally."
         case .SideJITIssue(let error):
@@ -159,7 +159,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
     public var recoverySuggestion: String? {
         switch self {
         case .invalidPairingFile:
-            return NSLocalizedString("Import a valid mobiledevicepairing file.", comment: "")
+            return NSLocalizedString("Pair this iPhone on the device.", comment: "")
         case .invalidVPN, .noVPN:
             return NSLocalizedString("Make sure LocalDevVPN is connected and running!", comment: "")
         case .noConnection:

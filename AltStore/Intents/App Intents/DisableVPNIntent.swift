@@ -13,7 +13,6 @@
 import AppIntents
 import UIKit
 
-@available(iOS 18.0, tvOS 18.0, *)
 struct DisableVPNIntent: AppIntent
 {
     static var title: LocalizedStringResource = "Tắt VPN"

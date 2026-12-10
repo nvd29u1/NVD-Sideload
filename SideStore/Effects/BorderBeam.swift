@@ -19,8 +19,6 @@ import SwiftUI
 ///     BorderBeam(colors: BeamPalette.single(.cyan)) { ... }
 ///     BorderBeam(direction: .rightToLeft) { ... }
 ///
-/// iOS 17+ only: uses `colorEffect` / `ShaderLibrary` through `.borderBeam`.
-@available(iOS 17, *)
 public struct BorderBeam<Content: View>: View {
     private let style: BeamStyle
     private let shape: BeamShape

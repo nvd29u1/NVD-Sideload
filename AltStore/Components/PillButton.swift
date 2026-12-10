@@ -61,8 +61,7 @@ class PillButton: UIButton
             #if os(iOS)
             // NVD Sideload 1.0: sóng Siri THAY THẾ thanh tiến độ của nút
             // lúc cài/gia hạn/ký (nguyên tắc 4/12 — thay thế, không phủ
-            // trang trí). Máy không chạy được shader Metal thì giữ lại
-            // thanh tiến độ thường. Sóng chỉ hiện khi đang có tiến độ.
+            // trang trí). Sóng chỉ hiện khi đang có tiến độ.
             self.updateProgressWave()
             #endif
             
@@ -190,12 +189,10 @@ class PillButton: UIButton
         guard self.progress != nil else
         {
             self.siriWaveView?.isHidden = true
-            self.progressView.isHidden = false
             return
         }
         if self.siriWaveUnavailable
         {
-            self.progressView.isHidden = false
             return
         }
         if self.siriWaveView == nil
@@ -203,8 +200,7 @@ class PillButton: UIButton
             guard let waveView = nvd_siri_wave_view() else
             {
                 self.siriWaveUnavailable = true
-                self.progressView.isHidden = false
-                return
+                    return
             }
             waveView.isUserInteractionEnabled = false
             waveView.frame = self.bounds
@@ -266,6 +262,8 @@ class PillButton: UIButton
         self.activityIndicatorView.isUserInteractionEnabled = false
         
         self.progressView.progress = 0
+        // NVD 1.2 build 20: chi song Siri — thanh tien do khong bao gio hien.
+        self.progressView.isHidden = true
         self.progressView.trackImage = UIImage()
         self.progressView.isUserInteractionEnabled = false
         self.addSubview(self.progressView)

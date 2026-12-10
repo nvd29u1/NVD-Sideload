@@ -26,21 +26,13 @@ final class CollapsingTextView: UITextView
     var lineSpacing: Double = 2 {
         didSet {
             
-            if #available(iOS 16, *)
-            {
-                self.updateText()
-            }
-            else
-            {
-                self.setNeedsLayout()
-            }
+            self.updateText()
         }
     }
     
     override var text: String! {
         didSet {
             
-            guard #available(iOS 16, *) else { return }
             self.updateText()
         }
     }
@@ -68,14 +60,7 @@ final class CollapsingTextView: UITextView
     
     private func initialize()
     {
-        if #available(iOS 16, *)
-        {
-            self.updateText()
-        }
-        else
-        {
-            self.layoutManager.delegate = self
-        }
+        self.updateText()
         
         self.textContainerInset = .zero
         self.textContainer.lineFragmentPadding = 0

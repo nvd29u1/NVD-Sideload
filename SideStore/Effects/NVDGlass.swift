@@ -14,14 +14,10 @@
 import SwiftUI
 
 extension View {
-    /// Kính sau nội dung: native trên OS 26+, fallback dưới đó.
+    /// Kính sau nội dung: glassEffect native (iOS 26+).
     @ViewBuilder func nvdGlass<S: Shape>(tint: Color = .clear, shape: S) -> some View {
         #if compiler(>=6.2)
-        if #available(iOS 26.0, macOS 26.0, *) {
-            self.glassEffect(.regular.tint(tint), in: shape)
-        } else {
-            self.nvdGlassFallback(tint: tint, shape: shape)
-        }
+        self.glassEffect(.regular.tint(tint), in: shape)
         #else
         self.nvdGlassFallback(tint: tint, shape: shape)
         #endif
@@ -39,17 +35,9 @@ extension View {
 
 #if os(iOS)
 extension View {
-    /// Tab bar kính: iOS 26+ đã có tab bar kính native nên không động;
-    /// dưới iOS 26 đặt nền material mờ để tab bar vẫn trong suốt.
-    /// Min iOS 16.0 nên `toolbarBackground` luôn có sẵn.
+    /// Tab bar kính: iOS 26+ đã có tab bar kính native nên không động.
     @ViewBuilder func nvdGlassTabBar() -> some View {
-        if #available(iOS 26.0, *) {
-            self
-        } else {
-            self
-                .toolbarBackground(.visible, for: .tabBar)
-                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
-        }
+        self
     }
 }
 #endif

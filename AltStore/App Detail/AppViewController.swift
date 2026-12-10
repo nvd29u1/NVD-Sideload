@@ -45,19 +45,11 @@ final class AppViewController: UIViewController
     private var _backgroundBlurTintColor: UIColor?
     
     #if !os(tvOS)
-    private var _preferredStatusBarStyle: UIStatusBarStyle = .default
     private var isNavigationBarHidden = true
     
     override var preferredStatusBarStyle: UIStatusBarStyle {
-        if #available(iOS 17, *)
-        {
-            // On iOS 17+, .default will update the status bar automatically.
-            return .default
-        }
-        else
-        {
-            return _preferredStatusBarStyle
-        }
+        // On iOS 17+, .default will update the status bar automatically.
+        return .default
     }
     #else
     private var isNavigationBarHidden = true
@@ -493,21 +485,6 @@ private extension AppViewController
         
         self.updateNavigationBarAppearance(isHidden: false)
         
-        #if !os(tvOS)
-        if self.traitCollection.userInterfaceStyle == .dark
-        {
-            self._preferredStatusBarStyle = .lightContent
-        }
-        else
-        {
-            self._preferredStatusBarStyle = .default
-        }
-        
-        if #unavailable(iOS 17)
-        {
-            self.navigationController?.setNeedsStatusBarAppearanceUpdate()
-        }
-        #endif
     }
     
     func hideNavigationBar()
@@ -522,14 +499,6 @@ private extension AppViewController
         
         self.updateNavigationBarAppearance(isHidden: true)
         
-        #if !os(tvOS)
-        self._preferredStatusBarStyle = .lightContent
-        
-        if #unavailable(iOS 17)
-        {
-            self.navigationController?.setNeedsStatusBarAppearanceUpdate()
-        }
-        #endif
     }
     
     // Copied from HeaderContentViewController

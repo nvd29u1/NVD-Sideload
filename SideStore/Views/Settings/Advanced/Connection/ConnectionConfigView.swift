@@ -74,8 +74,6 @@ struct ConnectionConfigView: View {
     @State private var resolvedUDID: NVDDeviceUDID?
     @State private var connectionTestResult: String?
     @State private var isCheckingConnection = false
-    @State private var showPairingPicker = false
-    @State private var pairingImportMessage: String?
 
     var body: some View {
         ZStack {
@@ -96,15 +94,6 @@ struct ConnectionConfigView: View {
                         Text(resolvedUDID?.source.displayName ?? "—")
                             .foregroundColor(.secondary)
                     }
-                    if let message = pairingImportMessage {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                    }
-                    SButton("Nhập tệp ghép nối (.mobiledevicepairing)") {
-                        showPairingPicker = true
-                    }
-                    .nvdBeamBorder(shape: .rounded(10), style: .small)
                     SButton(isCheckingConnection ? "Đang kiểm tra…" : "Kiểm tra kết nối") {
                         Task { await runConnectionTest() }
                     }
@@ -237,18 +226,6 @@ struct ConnectionConfigView: View {
             }
             .navigationTitle("Cấu hình kết nối")
             .nvdDoomListBackground()
-            .sheet(isPresented: $showPairingPicker) {
-                DocumentPickerView(contentTypes: PairingFileManager.supportedContentTypes) { url in
-                    guard let url else { return }
-                    do {
-                        try PairingFileManager.shared.importPairingFile(from: url)
-                        pairingImportMessage = "Đã nhập tệp ghép nối."
-                        resolvedUDID = NVDDeviceUDIDResolver.localDeviceUDID()
-                    } catch {
-                        pairingImportMessage = "Không nhập được tệp ghép nối: \(error.localizedDescription)"
-                    }
-                }
-            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     SButton("Xác nhận") {

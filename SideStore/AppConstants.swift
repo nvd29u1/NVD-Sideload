@@ -150,8 +150,6 @@ public enum AppConstants {
     }
 
     public enum Pairing {
-        public static let fileExtension             = "plist"
-        public static let supportedExtensions       = ["mobiledevicepairing", "mobiledevicepair" , "plist", "xml"]
         public static let legacyPairingFileName     = "ALTPairingFile.mobiledevicepairing"
         public static let lockdownPairingFileName   = "PairingFile_Lockdown.plist"
         public static let remotePairingFileName     = "PairingFile_RemoteRP.plist"

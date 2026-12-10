@@ -160,32 +160,21 @@ struct WirelessPairView: View {
             debugLog("[WirelessPairView] onDisappear (isAdvertising=\(viewModel.isAdvertising))")
         }
         .sheet(isPresented: $viewModel.isTargetDialogPresented) {
-            if #available(iOS 16.0, tvOS 16.0, *) {
-                WirelessPairTargetDialog(viewModel: viewModel)
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-            } else {
-                WirelessPairTargetDialog(viewModel: viewModel)
-            }
+            WirelessPairTargetDialog(viewModel: viewModel)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: Binding(
             get: { viewModel.pinCode != nil },
             set: { if !$0 { viewModel.pinCode = nil } }
         )) {
             if let pin = viewModel.pinCode {
-                if #available(iOS 16.0, tvOS 16.0, *) {
-                    WirelessPairPinDialog(pin: pin) {
-                        viewModel.pinCode = nil
-                    }
-                    .presentationDetents([.fraction(0.45), .medium])
-                    .presentationDragIndicator(.hidden)
-                    .interactiveDismissDisabled(true)
-                } else {
-                    WirelessPairPinDialog(pin: pin) {
-                        viewModel.pinCode = nil
-                    }
-                    .interactiveDismissDisabled(true)
+                WirelessPairPinDialog(pin: pin) {
+                    viewModel.pinCode = nil
                 }
+                .presentationDetents([.fraction(0.45), .medium])
+                .presentationDragIndicator(.hidden)
+                .interactiveDismissDisabled(true)
             }
         }
         .alert("Enter Pairing PIN", isPresented: $viewModel.isPinPromptPresented) {

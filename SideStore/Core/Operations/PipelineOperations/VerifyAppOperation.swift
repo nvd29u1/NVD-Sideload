@@ -167,10 +167,6 @@ final class VerifyAppOperation: BasePipelineOperation<InstallAppOperationContext
         // Verify source permissions match first.
         let allPermissions = try await self.verifyPermissions(of: appBundle, match: storeApp)
         
-        guard #available(iOS 15, *) else {
-            // Only review downloaded app permissions on iOS 15 and above.
-            return
-        }
         
         let handler = self.context.handler.entitlementsReviewHandler
         switch self.permissionsMode {
@@ -232,11 +228,7 @@ final class VerifyAppOperation: BasePipelineOperation<InstallAppOperationContext
     private func privacyPermissions(for appBundle: ALTApplication) -> [ALTAppPrivacyPermission] {
         return ([appBundle] + appBundle.appExtensions).flatMap { (app) in
             let permissions = app.infoPlist.keys.compactMap { key -> ALTAppPrivacyPermission? in
-                if #available(iOS 16, tvOS 16, *) {
-                    guard key.wholeMatch(of: Regex.privacyPermission) != nil else { return nil }
-                } else {
-                    guard key.contains("UsageDescription") else { return nil }
-                }
+                guard key.wholeMatch(of: Regex.privacyPermission) != nil else { return nil }
                 
                 return ALTAppPrivacyPermission(rawValue: key)
             }
@@ -254,9 +246,6 @@ final class VerifyAppOperation: BasePipelineOperation<InstallAppOperationContext
             if sourcePermissions.contains(AnyHashable(permission)) {
                 return false
             } else if permission.type == .privacy {
-                guard #available(iOS 16, tvOS 16, *) else {
-                    return false
-                }
                 
                 if let match = permission.rawValue.firstMatch(of: Regex.privacyPermission),
                    case let legacyPermission = ALTAppPrivacyPermission(rawValue: String(match.1)),

@@ -87,14 +87,6 @@ struct PipelineStepDefinition {
         PipelineExecutionStep(.refreshApp,                       39)
     ]
 
-    static let activateLegacy: [PipelineExecutionStep] = [
-        PipelineExecutionStep(.updateAppCertificate,              5),
-        PipelineExecutionStep(.verifyCertificate,                10),
-        PipelineExecutionStep(.fetchProvisioningProfiles,        45),
-        PipelineExecutionStep(.cacheResignedMetadata,             1),
-        PipelineExecutionStep(.refreshApp,                       39)
-    ]
-
     static let activate: [PipelineExecutionStep] = [
         // sidebackup app install
         PipelineExecutionStep(.stageBackupApp,                    3),
@@ -131,10 +123,6 @@ struct PipelineStepDefinition {
         PipelineExecutionStep(.removeBackupData,                  2),
         // cleanup staged app
         PipelineExecutionStep(.cleanStagedApp,                    1)
-    ]
-
-    static let deactivateLegacy: [PipelineExecutionStep] = [
-        PipelineExecutionStep(.deactivateApp,                   100)
     ]
 
     static let deactivate: [PipelineExecutionStep] = [
@@ -192,14 +180,6 @@ struct PipelineStepDefinition {
         PipelineExecutionStep(.cacheResignedMetadata,             1),
         // cleanup staged app
         PipelineExecutionStep(.cleanStagedApp,                    1)
-    ]
-
-    static let restoreLegacy: [PipelineExecutionStep] = [
-        PipelineExecutionStep(.updateAppCertificate,              5),
-        PipelineExecutionStep(.verifyCertificate,                10),
-        PipelineExecutionStep(.fetchProvisioningProfiles,        45),
-        PipelineExecutionStep(.cacheResignedMetadata,             1),
-        PipelineExecutionStep(.refreshApp,                       39)
     ]
 
     static let restore: [PipelineExecutionStep] = [
@@ -264,13 +244,13 @@ struct PipelineStepDefinition {
         case .refresh:
             return refresh
         case .activate:
-            return UserDefaults.standard.isLegacyDeactivationSupported ? activateLegacy : activate
+            return activate
         case .deactivate:
-            return UserDefaults.standard.isLegacyDeactivationSupported ? deactivateLegacy : deactivate
+            return deactivate
         case .backup:
             return backup
         case .restore:
-            return UserDefaults.standard.isLegacyDeactivationSupported ? restoreLegacy : restore
+            return restore
         case .removeApp, .removeDeactivatedApp:
             return removeApp
         case .deleteApp:

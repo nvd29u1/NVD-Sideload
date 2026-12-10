@@ -69,13 +69,11 @@ struct HealthCheckView: View {
                     )
                     
                     if !viewModel.isRPPairing {
-                        if #available(iOS 26.4, *) {
-                            DependencyRow(
-                                title: "IPSec/IKEv2 Tunnel",
-                                subtitle: viewModel.ipsecSatisfied == nil ? "Unknown" : (viewModel.isIKEv2IPSecAvailable ? "Connected" : "Disconnected"),
-                                isSatisfied: viewModel.ipsecSatisfied
-                            )
-                        }
+                        DependencyRow(
+                            title: "IPSec/IKEv2 Tunnel",
+                            subtitle: viewModel.ipsecSatisfied == nil ? "Unknown" : (viewModel.isIKEv2IPSecAvailable ? "Connected" : "Disconnected"),
+                            isSatisfied: viewModel.ipsecSatisfied
+                        )
                     }
                 }
                 

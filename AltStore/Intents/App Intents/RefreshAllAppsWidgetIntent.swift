@@ -8,7 +8,6 @@
 
 import AppIntents
 
-@available(iOS 17, tvOS 17, *)
 struct RefreshAllAppsWidgetIntent: AppIntent, ProgressReportingIntent
 {
     static var title: LocalizedStringResource { "Refresh Apps via Widget" }

@@ -50,7 +50,6 @@ class MyAppsViewController: UICollectionViewController
     // NVD 1.2 build 7: sóng Siri thay thanh tiến độ cài app — dải sóng
     // 28pt ngay dưới nav bar, chỉ hiện lúc đang cài.
     private var sideloadingWaveContainer: UIView!
-    private var sideloadingFallbackProgressView: UIProgressView?
     
     // State
     private var isUpdateSectionCollapsed = true
@@ -147,19 +146,6 @@ class MyAppsViewController: UICollectionViewController
                 waveView.leadingAnchor.constraint(equalTo: self.sideloadingWaveContainer.leadingAnchor),
                 waveView.trailingAnchor.constraint(equalTo: self.sideloadingWaveContainer.trailingAnchor),
             ])
-        } else {
-            // Fallback: thanh tiến độ thường khi không có Metal/shader.
-            let fallbackProgressView = UIProgressView(progressViewStyle: .bar)
-            fallbackProgressView.translatesAutoresizingMaskIntoConstraints = false
-            fallbackProgressView.progressTintColor = .altPrimary
-            fallbackProgressView.progress = 0
-            self.sideloadingWaveContainer.addSubview(fallbackProgressView)
-            NSLayoutConstraint.activate([
-                fallbackProgressView.leadingAnchor.constraint(equalTo: self.sideloadingWaveContainer.leadingAnchor),
-                fallbackProgressView.trailingAnchor.constraint(equalTo: self.sideloadingWaveContainer.trailingAnchor),
-                fallbackProgressView.bottomAnchor.constraint(equalTo: self.sideloadingWaveContainer.bottomAnchor),
-            ])
-            self.sideloadingFallbackProgressView = fallbackProgressView
         }
         #else
         let fallbackProgressView = UIProgressView(progressViewStyle: .default)
@@ -172,7 +158,6 @@ class MyAppsViewController: UICollectionViewController
             fallbackProgressView.trailingAnchor.constraint(equalTo: self.sideloadingWaveContainer.trailingAnchor),
             fallbackProgressView.bottomAnchor.constraint(equalTo: self.sideloadingWaveContainer.bottomAnchor),
         ])
-        self.sideloadingFallbackProgressView = fallbackProgressView
         #endif
 
         if let navigationBar = self.navigationController?.navigationBar,
@@ -1031,7 +1016,6 @@ private extension MyAppsViewController
         let group = AppManager.shared.install(.url(url), presentingViewController: self) { [weak self] result in
             Task { @MainActor in
                 self?.navigationItem.leftBarButtonItem?.isIndicatingActivity = false
-                self?.sideloadingFallbackProgressView?.observedProgress = nil
                 self?.sideloadingWaveContainer.setHidden(true, animated: true)
                 
                 switch result {
@@ -1054,8 +1038,6 @@ private extension MyAppsViewController
         }
         
         self.sideloadingProgress = group.progress
-        self.sideloadingFallbackProgressView?.progress = 0
-        self.sideloadingFallbackProgressView?.observedProgress = group.progress
         self.sideloadingWaveContainer.isHidden = false
     }
     
@@ -1081,19 +1063,12 @@ private extension MyAppsViewController
     {
         var message: String
         
-        if UserDefaults.standard.activeAppLimitIncludesExtensions
+        message = NSLocalizedString("Non-developer Apple IDs are limited to 3 apps. Inactive apps are backed up and uninstalled so they don't count towards your total, but will be reinstalled with all their data when activated again.", comment: "")
+        
+        if UserDefaults.standard.isAppLimitDisabled
         {
-            message = NSLocalizedString("Non-developer Apple IDs are limited to 3 apps and app extensions. Inactive apps don't count towards your total, but cannot be opened until activated.", comment: "")
-        }
-        else
-        {
-            message = NSLocalizedString("Non-developer Apple IDs are limited to 3 apps. Inactive apps are backed up and uninstalled so they don't count towards your total, but will be reinstalled with all their data when activated again.", comment: "")
-            
-            if UserDefaults.standard.isAppLimitDisabled
-            {
-                message += "\n\n"
-                message += NSLocalizedString("If you're using the MacDirtyCow exploit to remove the 3-app limit, you can install up to 10 apps and app extensions instead.", comment: "")
-            }
+            message += "\n\n"
+            message += NSLocalizedString("If you're using the MacDirtyCow exploit to remove the 3-app limit, you can install up to 10 apps and app extensions instead.", comment: "")
         }
                 
         let alertController = UIAlertController(title: NSLocalizedString("What are inactive apps?", comment: ""), message: message, preferredStyle: .alert)
@@ -1320,20 +1295,8 @@ private extension MyAppsViewController
         let title: String
         let message: String
 
-        if UserDefaults.standard.activeAppLimitIncludesExtensions {
-            if installedApp.appExtensions.isEmpty {
-                title = NSLocalizedString("Cannot Activate More than 3 Apps", comment: "")
-                message = NSLocalizedString("Non-developer Apple IDs are limited to 3 active apps and app extensions. Please choose an app to deactivate.", comment: "")
-            } else {
-                title = NSLocalizedString("Cannot Activate More than 3 Apps and App Extensions", comment: "")
-                let extCount = installedApp.appExtensions.count
-                let extText = extCount == 1 ? NSLocalizedString("app extension", comment: "") : NSLocalizedString("app extensions", comment: "")
-                message = String(format: NSLocalizedString("Non-developer Apple IDs are limited to 3 active apps and app extensions, and \"%@\" contains %@ %@. Please choose an app to deactivate.", comment: ""), installedApp.name, NSNumber(value: extCount), extText)
-            }
-        } else {
-            title = NSLocalizedString("Cannot Activate More than 3 Apps", comment: "")
-            message = NSLocalizedString("Non-developer Apple IDs are limited to 3 active apps. Please choose an app to deactivate.", comment: "")
-        }
+        title = NSLocalizedString("Cannot Activate More than 3 Apps", comment: "")
+        message = NSLocalizedString("Non-developer Apple IDs are limited to 3 active apps. Please choose an app to deactivate.", comment: "")
 
         let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alertController.addAction(UIAlertAction(title: UIAlertAction.cancel.title, style: UIAlertAction.cancel.style) { _ in
@@ -1492,14 +1455,7 @@ private extension MyAppsViewController
         let title = String(format: NSLocalizedString("Remove “%@” from NVD Sideload?", comment: ""), installedApp.name)
         let message: String
         
-        if UserDefaults.standard.isLegacyDeactivationSupported
-        {
-            message = NSLocalizedString("You must also delete it from the home screen to fully uninstall the app.", comment: "")
-        }
-        else
-        {
-            message = NSLocalizedString("This will also erase any backup data for this app.", comment: "")
-        }
+        message = NSLocalizedString("This will also erase any backup data for this app.", comment: "")
 
         let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alertController.addAction(.cancel)
@@ -2151,10 +2107,9 @@ extension MyAppsViewController
         {
             backupSubmenuActions.append(backupAction)
         }
-        else if UTType(installedApp.installedAppUTI) != nil, !UserDefaults.standard.isLegacyDeactivationSupported
+        else if UTType(installedApp.installedAppUTI) != nil
         {
-            // Allow backing up inactive apps if they are still installed,
-            // but on an iOS version that no longer supports legacy deactivation.
+            // Allow backing up inactive apps if they are still installed.
             // This handles edge case where you can't install more apps until you
             // delete some, but can't activate inactive apps again to back them up first.
             backupSubmenuActions.append(backupAction)
@@ -2273,7 +2228,7 @@ extension MyAppsViewController
                 // Legacy sideloaded app, so can't detect if it's deleted.
                 actions.append(removeAction)
             }
-            else if !UserDefaults.standard.isLegacyDeactivationSupported && !installedApp.isActive
+            else if !installedApp.isActive
             {
                 // Inactive apps are actually deleted, so we need another way
                 // for user to remove them from AltStore.

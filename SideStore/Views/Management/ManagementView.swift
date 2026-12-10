@@ -40,18 +40,8 @@ struct ManagementView: View
     @State private var isCheckingConnection = false
     @State private var connectionCheckMessage: String?
     @State private var showingConnectionCheckResult = false
-    // NVD Sideload 1.0 build 7: hang "Nhap tep ghep noi" — build 4 an
-    // hang "Quan ly tep ghep noi" khoi Cai dat, gio khong con cho nao
-    // trong app de nhap file ghep noi; may cai bang cert doanh nghiep
-    // hoac trong LiveContainer khong lay duoc UDID qua MGCopyAnswer /
-    // tunnel nen can nhap file tay. Dat ngay duoi nut Kiem tra ket noi.
-    @State private var showingPairingPicker = false
-    @State private var pairingImportMessage: String?
-    @State private var showingPairingImportResult = false
-    @State private var pairingStatusText: String = NSLocalizedString("No pairing file yet — tap to choose a .plist file from your computer.", comment: "")
-    // NVD Sideload 1.0 build 15: hang "Ghep doi tren may nay" (chi iOS 27+)
-    // — tu ghep doi qua Cai dat, khong can may tinh. iOS 26 tro xuong
-    // van chi co "Nhap tep ghep noi" nhu cu.
+    // NVD Sideload 1.0 build 15: hang "Ghep doi tren may nay"
+    // — tu ghep doi qua Cai dat, khong can may tinh (chi iOS 27).
     @State private var showingSelfPair = false
     // NVD Sideload 1.2 build 10 (muc 5): dong phu cua hang "Ghep doi
     // tren may nay" — phai hien trang thai da ghep doi thay vi chi
@@ -75,13 +65,6 @@ struct ManagementView: View
     private let vpnDisableURL = URL(string: "localdevvpn://disable?scheme=nvdsideload")!
     private let appStoreURL = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
 
-    // NVD Sideload 1.0 build 15: ghep doi tren may chi co tu iOS 27.
-    // Kiem tra runtime qua majorVersion thay vi #available de khong
-    // phu thuoc SDK cua may build.
-    private var isSelfPairingAvailable: Bool
-    {
-        ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
-    }
 
 
     var body: some View
@@ -277,65 +260,29 @@ struct ManagementView: View
                     }
                     .buttonStyle(.plain)
                     .disabled(isCheckingConnection)
-                    // NVD Sideload 1.0 build 7: hang "Nhap tep ghep
-                    // noi" — 1 hang duy nhat, khong khoi phuc ca
-                    // man Cau hinh ket noi / nhom Cai dat nang cao.
-                    // NVD Sideload 1.0 build 15 (bo sung 21:49 8/12,
-                    // anh chot): tren iOS 27 hang nay AN DI — tu ghep
-                    // doi thay the han nhap file; chi iOS 26 tro xuong
-                    // moi thay hang nay.
-                    if !isSelfPairingAvailable
-                    {
-                        Divider()
-                        SwiftUI.Button(action: { showingPairingPicker = true }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "link")
-                                    .foregroundColor(Color.nvdDoomAccent)
-                                    .font(.title3)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(NSLocalizedString("Import Pairing File", comment: ""))
-                                        .font(.headline)
-                                    Text(pairingStatusText)
-                                        .font(.footnote)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
                     // NVD Sideload 1.0 build 15: hang "Ghep doi tren may
-                    // nay" — chi iOS 27+ (isSelfPairingAvailable kiem tra
-                    // runtime). Tren iOS 27 hang nay THAY THE han hang
-                    // "Nhap tep ghep noi" (anh chot 21:49 8/12); iOS 26
-                    // tro xuong khong thay hang nay, chi co "Nhap tep
-                    // ghep noi" nhu cu. Mo man NVDSelfPairView.
-                    if isSelfPairingAvailable
-                    {
-                        Divider()
-                        SwiftUI.Button(action: { showingSelfPair = true }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "wifi")
-                                    .foregroundColor(Color.nvdDoomAccent)
-                                    .font(.title3)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(NSLocalizedString("Pair on This iPhone", comment: ""))
-                                        .font(.headline)
-                                    Text(selfPairStatusText)
-                                        .font(.footnote)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
+                    // nay" — duong ghep doi duy nhat (chi iOS 27).
+                    // Mo man NVDSelfPairView.
+                    Divider()
+                    SwiftUI.Button(action: { showingSelfPair = true }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "wifi")
+                                .foregroundColor(Color.nvdDoomAccent)
+                                .font(.title3)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(NSLocalizedString("Pair on This iPhone", comment: ""))
+                                    .font(.headline)
+                                Text(selfPairStatusText)
+                                    .font(.footnote)
                                     .foregroundColor(.secondary)
                             }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .buttonStyle(.plain)
                 }
 
                 // NVD 1.2 build 10 (muc 6): bo han nhom "Gia han tu
@@ -381,35 +328,6 @@ struct ManagementView: View
         // PairingFileManager — cho nay luon co san, khong phu thuoc
         // App Group, nen chay duoc ca khi cai bang cert doanh nghiep
         // hay trong LiveContainer.
-        .sheet(isPresented: $showingPairingPicker) {
-            DocumentPickerView(contentTypes: PairingFileManager.supportedContentTypes) { url in
-                // NVD Sideload 1.0 build 8: dong sheet TRUOC khi hien
-                // alert ket qua. Alert gan tren ManagementView nam
-                // DUOI sheet nen khong hien duoc khi sheet con mo;
-                // picker tu dismiss nhung binding SwiftUI van true
-                // nen sheet ket lai, trong nhu nut Mo chet (build 7).
-                // Ca truong hop Huy (url == nil) cung phai dong sheet.
-                showingPairingPicker = false
-                guard let url else { return }
-                do {
-                    try PairingFileManager.shared.importPairingFile(from: url)
-                    refreshPairingStatus()
-                    if let found = NVDDeviceUDIDResolver.localDeviceUDID(), found.source == .pairingFile {
-                        pairingImportMessage = String(format: NSLocalizedString("Pairing file imported (UDID: %@). Open Manage → Account & Settings and tap “Retry” to register the device.", comment: ""), found.udid)
-                    } else {
-                        pairingImportMessage = NSLocalizedString("Pairing file imported, but the UDID could not be read from it. Try another file.", comment: "")
-                    }
-                } catch {
-                    pairingImportMessage = String(format: NSLocalizedString("Could not import the pairing file: %@", comment: ""), error.localizedDescription)
-                }
-                showingPairingImportResult = true
-            }
-        }
-        .alert(NSLocalizedString("Import Pairing File", comment: ""), isPresented: $showingPairingImportResult) {
-            SwiftUI.Button(NSLocalizedString("OK", comment: ""), role: .cancel) { }
-        } message: {
-            Text(pairingImportMessage ?? "")
-        }
         // NVD Sideload 1.0 build 15: man ghep doi tren may nay (iOS 27+).
         // Dong sheet goi refreshPairingStatus() de hang "Nhap tep ghep
         // noi" hien dung UDID tu tep ghep noi moi luu.
@@ -597,25 +515,8 @@ struct ManagementView: View
     // chi can tep ghep noi con tren may (hasPairingFile — doc lai tu
     // Documents moi lan mo tab/quay lai foreground, nen trang thai
     // khong mat sau khi mo lai app) thi hien "Da ghep doi — NVD".
-    // Co UDID trong tep (nhap tay kieu Lockdown) thi van hien UDID
-    // nhu cu o hang nhap tep.
     private func refreshPairingStatus()
     {
-        if let found = NVDDeviceUDIDResolver.localDeviceUDID()
-        {
-            if found.source == .pairingFile
-            {
-                pairingStatusText = String(format: NSLocalizedString("Pairing file imported — UDID: %@", comment: ""), found.udid)
-            }
-            else
-            {
-                pairingStatusText = String(format: NSLocalizedString("Device UDID already available (%@) — no pairing file needed.", comment: ""), found.source.displayName)
-            }
-        }
-        else
-        {
-            pairingStatusText = NSLocalizedString("No pairing file yet — tap to choose a .plist file from your computer.", comment: "")
-        }
         if PairingFileManager.shared.hasPairingFile()
         {
             selfPairStatusText = NSLocalizedString("Paired — NVD", comment: "")
@@ -831,7 +732,6 @@ struct NVDSelfPairView: View
                     VStack(alignment: .leading, spacing: 10) {
                         noteRow(text: NSLocalizedString("Do not see the pair entry? While the code is showing, turn Wi-Fi off and back on — the pair entry will appear. On cellular data, toggle Airplane Mode instead of Wi-Fi.", comment: ""))
                         noteRow(text: NSLocalizedString("Keep Wi-Fi on while pairing. If the phone asks for Local Network permission, tap Allow.", comment: ""))
-                        noteRow(text: NSLocalizedString("On iOS 26 and below, use “Import Pairing File” instead — on-device pairing does not exist there.", comment: ""))
                     }
 
                     Divider()

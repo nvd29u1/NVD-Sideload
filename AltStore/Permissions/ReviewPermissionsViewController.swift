@@ -85,18 +85,11 @@ class ReviewPermissionsViewController: UICollectionViewController
         let collectionViewLayout = self.makeLayout()
         self.collectionView.collectionViewLayout = collectionViewLayout
         
-        if #available(iOS 16, tvOS 16, *)
-        {
-            self.collectionView.backgroundView = UIHostingConfiguration {
-                Color(.settingsBackground)
-            }
-            .margins(.all, 0)
-            .makeContentView()
+        self.collectionView.backgroundView = UIHostingConfiguration {
+            Color(.settingsBackground)
         }
-        else
-        {
-            self.collectionView.backgroundColor = .settingsBackground
-        }
+        .margins(.all, 0)
+        .makeContentView()
         
         self.dataSource.proxy = self
         self.collectionView.dataSource = self.dataSource

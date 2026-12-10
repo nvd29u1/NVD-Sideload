@@ -205,34 +205,10 @@ final class SignableCertificatesListViewController: UITableViewController {
         
         debugLog("[SignableCertList] cellForRowAt[\(indexPath.row)]: serial='\(cert.serialNumber)', name='\(cert.name)', machineName='\(cert.machineName ?? "nil")', email='\(cert.requesterEmail ?? "nil")'")
         
-        if #available(iOS 16.0, tvOS 16.0, *) {
-            cell.contentConfiguration = UIHostingConfiguration {
-                SignableCertificateRowView(cert: cert, appName: installedApp.name, appCertSerial: installedApp.certificateSerialNumber, viewModel: viewModel)
-            }
-            .background(Color.white.opacity(0.15))
-        } else {
-            let certName = cert.name
-            let machineName = cert.machineName ?? "N/A"
-            let brief = getBriefInfo(for: cert.data)
-            let typeStr = brief?.type ?? "N/A"
-            let validityStr = brief != nil ? "\(brief!.validFrom) - \(brief!.validUntil)" : "N/A"
-            
-            cell.textLabel?.numberOfLines = 0
-            cell.textLabel?.text = """
-            \(certName) [Machine: \(machineName)]\(isCurrent ? " (Current)" : "")
-            Serial: \(cert.serialNumber)
-            ID: \(cert.identifier ?? "N/A")
-            Type: \(typeStr)
-            Validity: \(validityStr)
-            Requester: \(cert.requesterEmail ?? "N/A")
-            Keys: public + private
-            """
-            cell.textLabel?.textColor = .white
-            cell.textLabel?.font = .systemFont(ofSize: 12, weight: .regular)
-            cell.backgroundColor = UIColor.white.withAlphaComponent(0.15)
-            cell.accessoryType = isCurrent ? .checkmark : .none
-            cell.tintColor = .green
+        cell.contentConfiguration = UIHostingConfiguration {
+            SignableCertificateRowView(cert: cert, appName: installedApp.name, appCertSerial: installedApp.certificateSerialNumber, viewModel: viewModel)
         }
+        .background(Color.white.opacity(0.15))
         
         return cell
     }

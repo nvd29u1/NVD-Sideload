@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import UniformTypeIdentifiers
 import MinimuxerCommon
 
 public struct PairingFileMetadata: Sendable {
@@ -35,18 +34,6 @@ enum NVDPairingImportError: LocalizedError {
 final class PairingFileManager: NSObject {
     static let shared = PairingFileManager()
 
-    static var supportedContentTypes: [UTType] {
-        var types = AppConstants.Pairing.supportedExtensions.compactMap { UTType(filenameExtension: $0) }
-        // NVD Sideload 1.0 build 8 (du phong): neu tra cuu theo extension
-        // that bai, dung truc tiep identifier da khai bao trong Info.plist
-        // (UTExportedTypeDeclarations) de file .mobiledevicepairing khong
-        // bi mo trong picker.
-        if let pairingType = UTType("org.nvdsideload.mobiledevicepairing"), !types.contains(pairingType) {
-            types.append(pairingType)
-        }
-        types.append(contentsOf: [.propertyList, .xml])
-        return types
-    }
 
     var activeProtocol: PairingProtocol {
         minimuxerPairingProtocol()
@@ -191,26 +178,7 @@ final class PairingFileManager: NSObject {
         return parsed
     }
 
-    func inspectPairingFile(from url: URL) throws -> (content: String, file: any PairingFile) {
-        let isSecured = url.startAccessingSecurityScopedResource()
-        defer {
-            if isSecured {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-        let data = try Data(contentsOf: url)
-        guard let content = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
-            throw CocoaError(.fileReadInapplicableStringEncoding)
-        }
-        let parsed = try parse(content: content, preferred: nil)
-        return (content, parsed)
-    }
 
-    func importPairingFile(from url: URL, preferred: PairingProtocol? = nil) throws {
-        let (content, _) = try inspectPairingFile(from: url)
-        let parsed = try savePairingFile(contents: content, preferred: preferred)
-        persistedActiveProtocol = parsed.mode
-    }
 
     func deletePairingFile(for mode: PairingProtocol) {
         let fileURL = pairingFileURL(for: mode)

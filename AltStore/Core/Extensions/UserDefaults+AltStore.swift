@@ -377,14 +377,6 @@ public extension UserDefaults
         set { self.set(newValue, forKey: #function) }
     }
     
-    @objc var isLegacyDeactivationSupported: Bool {
-        get { self.bool(forKey: #function) }
-        set { self.set(newValue, forKey: #function) }
-    }
-    @objc var activeAppLimitIncludesExtensions: Bool {
-        get { self.bool(forKey: #function) }
-        set { self.set(newValue, forKey: #function) }
-    }
     
     @objc var patchedApps: [String]? {
         get { self.stringArray(forKey: #function) }
@@ -405,11 +397,6 @@ public extension UserDefaults
         set { self.set(newValue, forKey: #function) }
     }
     
-    // Including "MacDirtyCow" in name triggers false positives with malware detectors 🤷‍♂️
-    @objc var isCowExploitSupported: Bool {
-        get { self.bool(forKey: #function) }
-        set { self.set(newValue, forKey: #function) }
-    }
     
     @objc var permissionCheckingDisabled: Bool {
         get { self.bool(forKey: #function) }
@@ -537,31 +524,11 @@ public extension UserDefaults
     
     class func registerDefaults()
     {
-        let ios13_5 = OperatingSystemVersion(majorVersion: 13, minorVersion: 5, patchVersion: 0)
-        let isLegacyDeactivationSupported = !ProcessInfo.processInfo.isOperatingSystemAtLeast(ios13_5)
-        let activeAppLimitIncludesExtensions = !ProcessInfo.processInfo.isOperatingSystemAtLeast(ios13_5)
-        
-        let ios14 = OperatingSystemVersion(majorVersion: 14, minorVersion: 0, patchVersion: 0)
-        
-        let ios16 = OperatingSystemVersion(majorVersion: 16, minorVersion: 0, patchVersion: 0)
-        let ios16_2 = OperatingSystemVersion(majorVersion: 16, minorVersion: 2, patchVersion: 0)
-        let ios15_7_2 = OperatingSystemVersion(majorVersion: 15, minorVersion: 7, patchVersion: 2)
-        
-        // MacDirtyCow supports iOS 14.0 - 15.7.1 OR 16.0 - 16.1.2
-        let isMacDirtyCowSupported =
-        (ProcessInfo.processInfo.isOperatingSystemAtLeast(ios14) && !ProcessInfo.processInfo.isOperatingSystemAtLeast(ios15_7_2)) ||
-        (ProcessInfo.processInfo.isOperatingSystemAtLeast(ios16) && !ProcessInfo.processInfo.isOperatingSystemAtLeast(ios16_2))
-        
         let preferredAppSorting: AppSorting = .default
         
         let defaults = [
-            // TODO: @mahee96: need to retire since irrelevant in ios 15+
-            #keyPath(UserDefaults.isLegacyDeactivationSupported): isLegacyDeactivationSupported,
-            #keyPath(UserDefaults.activeAppLimitIncludesExtensions): activeAppLimitIncludesExtensions,
-            
             // still used on ios 15+
             #keyPath(UserDefaults.isAppLimitDisabled): false,
-            #keyPath(UserDefaults.isCowExploitSupported): isMacDirtyCowSupported,
             #keyPath(UserDefaults._preferredAppSorting): preferredAppSorting.rawValue,
 
             // nvdsideload actively used
@@ -638,12 +605,9 @@ public extension UserDefaults
         
         UserDefaults.standard.register(defaults: defaults)
         
-        // MDC is unsupported and spareRestore is patched
-        if !isMacDirtyCowSupported && ProcessInfo().sparseRestorePatched
-        {
-            // Disable isAppLimitDisabled if running iOS version that doesn't support MacDirtyCow.
-            UserDefaults.standard.isAppLimitDisabled = false
-        }
+        // NVD 1.2 build 20: MacDirtyCow khong ho tro iOS 27, sparseRestore
+        // luon da va — tat isAppLimitDisabled.
+        UserDefaults.standard.isAppLimitDisabled = false
     }
     
     static func enableGlobalLogging() {

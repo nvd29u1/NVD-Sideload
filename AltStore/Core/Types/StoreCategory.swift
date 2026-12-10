@@ -44,16 +44,13 @@ public enum StoreCategory: String, CaseIterable
         case .other: "square.stack.3d.up"
             
         case .entertainment:
-            if #available(iOS 17, *) { "movieclapper" }
-            else { "tv" }
+            "movieclapper"
         
         case .lifestyle:
-            if #available(iOS 16.1, *) { "tree" }
-            else { "sun.max" }
+            "tree"
         
         case .social:
-            if #available(iOS 17.0, *) { "bubble.left.and.text.bubble.right" }
-            else { "text.bubble" }
+            "bubble.left.and.text.bubble.right"
         }
     }
     

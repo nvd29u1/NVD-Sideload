@@ -5,9 +5,7 @@
 // - Sóng Siri (Metal, WillSuo-Github/Siri27SiriAnimation, MIT):
 //   SiriMetalView.swift + SiriShaders.metal, cùng thư mục.
 // - BorderBeam (Metal, ismnoiet, MIT): BorderBeam*.swift +
-//   BorderBeam.metal, cùng thư mục. iOS 17+ mới có; dưới iOS 17 dùng
-//   beam fallback gradient xoay (NVDFallbackBeam) để máy test iOS 16
-//   vẫn thấy beam.
+//   BorderBeam.metal, cùng thư mục (chỉ iOS 27).
 // - Liquid Glass: NVDGlass.swift, cùng thư mục (glassEffect native
 //   trên iOS 26+, fallback blur + tint + viền sáng dưới đó).
 //
@@ -199,96 +197,27 @@ public func nvd_siri_wave_view() -> UIView? {
 // NVD 1.2 build 10 (muc 7): vong xoay loading (ProgressView) BEN
 // TRONG nut duoc thay bang song Siri — song THAY THE spinner, khong
 // gop them lop trang tri; chu nut van doi sang dang "Dang …" nen nut
-// van nhan biet duoc dang tai. Chi khi may khong chay duoc shader
-// Metal moi roi ve ProgressView (fallback giong PillButton ben UIKit).
+// van nhan biet duoc dang tai. May khong chay duoc shader Metal thi
+// khong hien gi (khong fallback ProgressView).
 struct NVDButtonSiriWave: View {
     var body: some View {
         if NVDSiriWaveView.canRender {
             SiriMetalView(mode: .wave)
         } else {
-            ProgressView()
+            EmptyView()
         }
     }
 }
 #endif
 
-// MARK: - Beam fallback cho iOS 16 (SwiftUI, gradient xoay)
-
-/// Beam viền fallback cho iOS 16 (SwiftUI, gradient xoay) — tông
-/// xanh lục Doom + bạc, đoạn sáng chiếm ~1/3 chu vi như comet
-/// của beam Metal. Chạy được từ iOS 16, không cần
-/// colorEffect/ShaderLibrary.
-struct NVDFallbackBeam: View {
-    let shape: BeamShape
-    @State private var angle = 0.0
-
-    private var gradient: AngularGradient {
-        AngularGradient(
-            gradient: Gradient(stops: [
-                .init(color: .clear, location: 0.00),
-                .init(color: .clear, location: 0.30),
-                .init(color: Color.nvdDoomAccent.opacity(0.55), location: 0.44),
-                .init(color: Color.nvdDoomSilver, location: 0.54),
-                .init(color: Color.nvdDoomAccent.opacity(0.55), location: 0.64),
-                .init(color: .clear, location: 0.78),
-                .init(color: .clear, location: 1.00),
-            ]),
-            center: .center,
-            startAngle: .degrees(angle),
-            endAngle: .degrees(angle + 360)
-        )
-    }
-
-    var body: some View {
-        beamShape
-            .allowsHitTesting(false)
-            .onAppear {
-                guard !UIAccessibility.isReduceMotionEnabled else { return }
-                // NVD Sideload 1.0 build 7: beam dung sau khi chuyen tab —
-                // onAppear chay lai khi quay ve tab nhung `angle` da o 360
-                // (state duoc giu vi UIHostingController van song trong
-                // UITabBarController) nen `angle = 360` trong withAnimation
-                // la no-op, animation repeatForever cu da bi huy khi view
-                // roi hierarchy khong duoc tao lai. Dat ve 0 truoc de
-                // luon co thay doi that 0 -> 360 de chay animation moi.
-                angle = 0
-                withAnimation(.linear(duration: 2.4).repeatForever(autoreverses: false)) {
-                    angle = 360
-                }
-            }
-            // Dat ve 0 khi roi man hinh de lan xuat hien sau chac chan
-            // chay lai tu dau (luc roi man hinh khong nhin thay nen
-            // khong co nhay hinh).
-            .onDisappear { angle = 0 }
-    }
-
-    @ViewBuilder
-    private var beamShape: some View {
-        switch shape {
-        case .rounded(let r):
-            RoundedRectangle(cornerRadius: r, style: .circular)
-                .strokeBorder(gradient, lineWidth: 1.5)
-        case .capsule:
-            Capsule().strokeBorder(gradient, lineWidth: 1.5)
-        case .circle:
-            Circle().strokeBorder(gradient, lineWidth: 1.5)
-        }
-    }
-}
 
 extension View {
-    /// Beam viền NVD cho mọi iOS: Metal (iOS 17+, đúng mẫu tab Nguồn
-    /// của NVD 1506) hoặc gradient xoay fallback trên iOS 16 để máy
-    /// test iOS 16 vẫn thấy beam. Shape phải khớp outline thật của
-    /// view (`.circle` cho nút tròn, `.capsule` cho pill,
-    /// `.rounded(r)` đúng bo góc của view).
+    /// Beam viền NVD (Metal, đúng mẫu tab Nguồn của NVD 1506).
+    /// Shape phải khớp outline thật của view (`.circle` cho nút
+    /// tròn, `.capsule` cho pill, `.rounded(r)` đúng bo góc của view).
     @ViewBuilder
     func nvdBeamBorder(shape: BeamShape = .rounded(12), style: BeamStyle = .small) -> some View {
-        if #available(iOS 17, *) {
-            self.nvdBorderBeam(shape: shape, style: style)
-        } else {
-            self.overlay(NVDFallbackBeam(shape: shape))
-        }
+        self.nvdBorderBeam(shape: shape, style: style)
     }
 }
 

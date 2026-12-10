@@ -27,23 +27,21 @@ struct ExperimentalFeaturesView: View {
                         .padding(.horizontal, 16)
                     
                     VStack(spacing: 0) {
-                        if #available(iOS 26.0, *) {
-                            NavigationLink(destination: WirelessPairView()) {
-                                HStack {
-                                    Text("Wireless Pairing")
-                                        .font(.system(size: 17, weight: .bold))
-                                        .foregroundColor(.white)
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 14, weight: .semibold))
-                                        .foregroundColor(Color.white.opacity(0.4))
-                                }
-                                .padding(.horizontal, 16)
-                                .frame(height: 50)
+                        NavigationLink(destination: WirelessPairView()) {
+                            HStack {
+                                Text("Wireless Pairing")
+                                    .font(.system(size: 17, weight: .bold))
+                                    .foregroundColor(.white)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundColor(Color.white.opacity(0.4))
                             }
-                            
-                            divider
+                            .padding(.horizontal, 16)
+                            .frame(height: 50)
                         }
+                        
+                        divider
                         
                         NavigationLink(destination: CacheManagementView()) {
                             HStack {

@@ -75,9 +75,6 @@ final class BackgroundRefreshAppsOperation: BaseStandaloneOperation<OperationCon
         }
         
         do {
-            if #available(iOS 17, *) {
-                // TODO: iOS 17 and above have a new JIT implementation that is completely broken in NVD Sideload :(
-            }
 
             await dbContext.perform {
                 self.startListeningForRunningApps()

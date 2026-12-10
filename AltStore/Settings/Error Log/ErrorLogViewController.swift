@@ -51,11 +51,6 @@ final class ErrorLogViewController: UITableViewController
         
         self.exportLogButton?.activityIndicatorView.color = .white
         
-        if #unavailable(iOS 15)
-        {
-            // Assign just clearLogButton to hide export button.
-            self.navigationItem.rightBarButtonItems = [self.clearLogButton]
-        }
         
 //        // Adjust the width of the right bar button items
 //        adjustRightBarButtonWidth()

@@ -132,16 +132,13 @@ final class SettingsViewController: UITableViewController
         super.viewDidLoad()
         
         #if !os(tvOS)
-        // --- iOS 26 fix ---
-        if #available(iOS 26.0, *) {
-            let appearance = UINavigationBarAppearance()
-            // NVD Sideload 1.0 build 5: tieu de nav dung mau adaptive
-            // (trang co dinh doc khong duoc o light mode — nen nav mac dinh sang).
-            appearance.titleTextAttributes = [.foregroundColor: UIColor.nvdDoomText]
-            appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.nvdDoomText]
-            navigationController?.navigationBar.standardAppearance = appearance
-            navigationController?.navigationBar.scrollEdgeAppearance = appearance       // required for iOS 26, maybe enforce it in storyboard?
-        }
+        let appearance = UINavigationBarAppearance()
+        // NVD Sideload 1.0 build 5: tieu de nav dung mau adaptive
+        // (trang co dinh doc khong duoc o light mode — nen nav mac dinh sang).
+        appearance.titleTextAttributes = [.foregroundColor: UIColor.nvdDoomText]
+        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.nvdDoomText]
+        navigationController?.navigationBar.standardAppearance = appearance
+        navigationController?.navigationBar.scrollEdgeAppearance = appearance
         #endif 
         let nib = UINib(nibName: "SettingsHeaderFooterView", bundle: nil)
         self.prototypeHeaderFooterView = nib.instantiate(withOwner: nil, options: nil)[0] as? SettingsHeaderFooterView

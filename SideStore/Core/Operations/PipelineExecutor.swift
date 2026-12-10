@@ -237,15 +237,6 @@ final class PipelineExecutor: @unchecked Sendable {
                 result = installedApp
                 return installedApp
                 
-            case .deactivateApp:
-                loggerType = DeactivateAppOperation.self
-                let app = appOperation.app as? InstalledApp
-                let step = try DeactivateAppOperation(app: app, context: context)
-                let installedApp = try await step.execute(parentProgress: progress)
-                context.installedApp = installedApp
-                result = installedApp
-                return installedApp
-                
             case .cleanStagedApp:
                 loggerType = CleanStagedAppOperation.self
                 let step = try CleanStagedAppOperation(context: context)

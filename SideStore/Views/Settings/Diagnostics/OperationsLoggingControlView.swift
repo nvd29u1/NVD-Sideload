@@ -18,7 +18,6 @@ private let pipelineStepToggles: [(name: String, step: PipelineStep)] = [
     ("Cache App",                               .cacheApp),
     ("Change App Icon",                         .changeAppIcon),
     ("Clean Staged App",                        .cleanStagedApp),
-    ("Deactivate App",                          .deactivateApp),
     ("Download App",                            .downloadApp),
     ("Export Resigned IPA",                     .exportResignedIPA),
     ("Fetch Provisioning Profiles",             .fetchProvisioningProfiles),

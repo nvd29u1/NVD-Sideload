@@ -117,8 +117,8 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
     /// NVD Sideload 1.2 build 19: nút "Gia hạn tất cả" lúc đang gia
     /// hạn hiện SÓNG SIRI thay vòng xoay (nguyên tắc 4/12: thay thế,
     /// không gộp lớp — vòng xoay từng đè trên sóng trong nút pill).
-    /// Chỉ khi máy không chạy được shader Metal (không có sóng) mới
-    /// rơi về vòng xoay cũ để nút vẫn báo đang tải.
+    /// Build 20: bỏ hẳn fallback vòng xoay — không có sóng thì nút
+    /// chỉ hiện tiêu đề trống, không xoay.
     func setRefreshingAllApps(_ refreshing: Bool)
     {
         // Tắt vòng xoay cũ trước — không bao giờ để nó đè trên sóng.
@@ -144,12 +144,6 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
                 waveView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
                 self.button.addSubview(waveView)
                 self.refreshWaveView = waveView
-            }
-            else
-            {
-                // Không có sóng (không chạy được Metal) — giữ vòng xoay
-                // cũ làm fallback để nút vẫn báo đang tải.
-                self.button.isIndicatingActivity = true
             }
 
             self.button.setTitle(nil, for: .normal)

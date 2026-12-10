@@ -63,17 +63,9 @@ class HeaderContentViewController<Header: UIView, Content: ScrollableContentView
     
     #if !os(tvOS)
     override var preferredStatusBarStyle: UIStatusBarStyle {
-        if #available(iOS 17, *)
-        {
-            // On iOS 17+, .default will update the status bar automatically.
-            return .default
-        }
-        else
-        {
-            return _preferredStatusBarStyle
-        }
+        // On iOS 17+, .default will update the status bar automatically.
+        return .default
     }
-    private var _preferredStatusBarStyle: UIStatusBarStyle = .default
     #endif
     
     init()
@@ -209,14 +201,7 @@ class HeaderContentViewController<Header: UIView, Content: ScrollableContentView
         self.navigationBarButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         self.navigationBarButton.setContentHuggingPriority(.required, for: .horizontal)
         
-        if #available(iOS 16.0, *) {
-            self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: self.navigationBarButton)
-        } else {
-            // Embed navigationBarButton in container view with Auto Layout to ensure it can automatically update its size.
-            let buttonContainerView = UIView()
-            buttonContainerView.addSubview(self.navigationBarButton, pinningEdgesWith: .zero)
-            self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: buttonContainerView)
-        }
+        self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: self.navigationBarButton)
         
         NSLayoutConstraint.activate([
             self.navigationBarIconView.widthAnchor.constraint(equalToConstant: 35),
@@ -530,21 +515,6 @@ private extension HeaderContentViewController
         
         self.updateNavigationBarAppearance(isHidden: false)
         
-        #if !os(tvOS)
-        if self.traitCollection.userInterfaceStyle == .dark
-        {
-            self._preferredStatusBarStyle = .lightContent
-        }
-        else
-        {
-            self._preferredStatusBarStyle = .default
-        }
-        
-        if #unavailable(iOS 17)
-        {
-            self.navigationController?.setNeedsStatusBarAppearanceUpdate()
-        }
-        #endif
     }
     
     func hideNavigationBar()
@@ -555,14 +525,6 @@ private extension HeaderContentViewController
         
         self.updateNavigationBarAppearance(isHidden: true)
         
-        #if !os(tvOS)
-        self._preferredStatusBarStyle = .lightContent
-        
-        if #unavailable(iOS 17)
-        {
-            self.navigationController?.setNeedsStatusBarAppearanceUpdate()
-        }
-        #endif
     }
     
     func updateNavigationBarAppearance(isHidden: Bool)

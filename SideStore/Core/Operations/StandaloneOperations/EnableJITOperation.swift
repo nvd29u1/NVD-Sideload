@@ -51,7 +51,7 @@ final class EnableJITOperation: BaseStandaloneOperation<StandaloneOperationConte
             (installedApp.resignedBundleIdentifier, installedApp.name)
         }
 
-        if #available(iOS 17, *), userdefaults.isSideJITServerEnabled {
+        if userdefaults.isSideJITServerEnabled {
             let sideJITURLString = await SideJITManager.shared.resolveServerURL()
             guard let serverURL = URL(string: sideJITURLString) else {
                 throw OperationError.unableToConnectSideJIT
@@ -132,7 +132,6 @@ func notifyJITSuccess(appName: String) async {
     }
 }
 
-@available(iOS 17, *)
 func enableJITSideJITServer(serverURL: URL, bundleIdentifier: String, appName: String) async throws {
     let udid: String
     do {

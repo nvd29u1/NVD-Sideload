@@ -263,8 +263,7 @@ public class InstalledApp: BaseEntity, InstalledAppProtocol
     }
     
     public var requiredActiveSlots: Int {
-        let requiredActiveSlots = UserDefaults.standard.activeAppLimitIncludesExtensions ? self.appIDCount : 1
-        return requiredActiveSlots
+        return 1
     }
     
     private override init(entity: NSEntityDescription, insertInto context: NSManagedObjectContext?)

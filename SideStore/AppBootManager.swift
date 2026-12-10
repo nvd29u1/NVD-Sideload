@@ -82,56 +82,10 @@ public final class AppBootManager {
     
     @MainActor
     public func promptForPairing(on vc: UIViewController) async {
-        // NVD 1.2 build 3 (muc 3): tren iOS 27 khong bao gio bat nhap
-        // file luc mo app — tu ghep doi da thay the han nhap file tu
-        // build 15 (hang nhap file da an tren iOS 27). De nghi tu
-        // ghep doi thay vi hien hop nhap file. Kiem tra runtime thay
-        // vi #available de khong phu thuoc SDK cua may build.
-        if ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 {
-            await presentSelfPairOffer(on: vc)
-            return
-        }
-        var isRetry = false
-        while true {
-            guard let selectedURL = await withCheckedContinuation({ (continuation: CheckedContinuation<URL?, Never>) in
-                PairingViewController.shared.presentPairingFileAlert(on: vc, isRetry: isRetry) { selectedURL in
-                    debugLog("[AppBootManager] promptForPairing: alert completed with selectedURL: \(selectedURL?.path ?? "nil")")
-                    continuation.resume(returning: selectedURL)
-                }
-            }) else {
-                debugLog("[AppBootManager] promptForPairing: user skipped or cancelled pairing prompt")
-                break
-            }
-            
-            debugLog("[AppBootManager] promptForPairing: fetching pairing file at selectedURL: \(selectedURL.path)")
-            guard let pairingString = PairingFileManager.shared.fetchPairingFile() else {
-                debugLog("[AppBootManager] promptForPairing: failed to read saved pairing file from disk")
-                isRetry = true
-                continue
-            }
-            
-            do {
-                try await self.startMinimuxer(pairingFile: pairingString)
-                self.needsPairingPrompt = false
-                break
-            } catch {
-                debugLog("[AppBootManager] startMinimuxer failed with pairing file: \(error)")
-                let didSwitch = await PairingViewController.shared.handlePotentialProtocolMismatch(
-                    on: vc,
-                    pairingContent: pairingString
-                )
-                if didSwitch {
-                    do {
-                        try await self.startMinimuxer(pairingFile: pairingString)
-                        self.needsPairingPrompt = false
-                        break
-                    } catch {
-                        debugLog("[AppBootManager] startMinimuxer retry after protocol switch failed: \(error)")
-                    }
-                }
-                isRetry = true
-            }
-        }
+        // NVD 1.2 build 20: chi iOS 27 — tu ghep doi la duong duy
+        // nhat, khong con nhap tep ghep noi (PairingViewController
+        // da xoa).
+        await presentSelfPairOffer(on: vc)
     }
     
     @MainActor
@@ -169,7 +123,7 @@ public final class AppBootManager {
         async let jitCheck: Void = {
             debugLog("[AppBootManager] performBootSequence(): JIT check starting")
             defer { debugLog("[AppBootManager] performBootSequence(): JIT check completed") }
-            if #available(iOS 17, *), !UserDefaults.standard.isSideJITServerEnabled {
+            if !UserDefaults.standard.isSideJITServerEnabled {
                 do {
                     try await SideJITManager.shared.isSideJITServerDetected()
                     self.needsSideJITPrompt = true
@@ -178,7 +132,7 @@ public final class AppBootManager {
                 }
             }
             
-            if #available(iOS 17, *), UserDefaults.standard.isSideJITServerEnabled {
+            if UserDefaults.standard.isSideJITServerEnabled {
                 await SideJITManager.shared.askForNetwork()
                 debugLog("[AppBootManager] SideJITServer Enabled")
             }

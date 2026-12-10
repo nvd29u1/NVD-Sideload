@@ -74,8 +74,6 @@ private final class BeamClock {
 /// - the palette is flattened once per body update, not per frame
 /// - the timeline is paused while the beam is inactive (after the fade) and under Reduce Motion
 ///
-/// iOS 17+ only: `colorEffect` and `ShaderLibrary` do not exist below iOS 17.
-@available(iOS 17, *)
 struct BeamLayer: View {
     let shape: BeamShape
     let style: BeamStyle
@@ -159,9 +157,7 @@ public extension View {
     ///     MyView().borderBeam(shape: .capsule, style: .line)
     ///     MyView().borderBeam(shape: .rounded(12), colors: BeamPalette.single(.cyan))
     ///
-    /// iOS 17+ only: `colorEffect` / `ShaderLibrary` are iOS 17 APIs.
-    @available(iOS 17, *)
-    func borderBeam(
+            func borderBeam(
         shape: BeamShape = .rounded(26),
         style: BeamStyle = .large,
         direction: BeamDirection = .leftToRight,

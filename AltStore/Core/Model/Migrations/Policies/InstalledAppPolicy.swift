@@ -34,12 +34,7 @@ class InstalledAppToInstalledAppMigrationPolicy: NSEntityMigrationPolicy
     {
         let isActive: Bool
         
-        let activeAppsMinimumVersion = OperatingSystemVersion(majorVersion: 13, minorVersion: 3, patchVersion: 1)
-        if !ProcessInfo.processInfo.isOperatingSystemAtLeast(activeAppsMinimumVersion)
-        {
-            isActive = true
-        }
-        else if let team = team, let type = team.value(forKey: #keyPath(Team.typeValue)) as? Int16, type != ALTTeamType.free.rawValue
+        if let team = team, let type = team.value(forKey: #keyPath(Team.typeValue)) as? Int16, type != ALTTeamType.free.rawValue
         {
             isActive = true
         }

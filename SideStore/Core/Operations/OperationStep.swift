@@ -14,7 +14,6 @@ enum PipelineStep: OperationStep {
     case backupAppData
     case cacheApp
     case cleanStagedApp
-    case deactivateApp
     case downloadApp
     case exportResignedIPA
     case fetchProvisioningProfiles
@@ -50,7 +49,6 @@ enum PipelineStep: OperationStep {
         ObjectIdentifier(CacheResignedMetadataOperation.self):            .cacheResignedMetadata,
         ObjectIdentifier(PatchInfoPlistOperation.self):                   .patchInfoPlist,
         ObjectIdentifier(CleanStagedAppOperation.self):                   .cleanStagedApp,
-        ObjectIdentifier(DeactivateAppOperation.self):                    .deactivateApp,
         ObjectIdentifier(DownloadAppOperation.self):                      .downloadApp,
         ObjectIdentifier(ExportResignedIpaOperation.self):                .exportResignedIPA,
         ObjectIdentifier(FetchProvisioningProfilesOperation.self):        .fetchProvisioningProfiles,
