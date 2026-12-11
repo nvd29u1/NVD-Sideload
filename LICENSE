@@ -1,7 +1,6 @@
 NVD Sideload — fork notice
 ---------------------------
-This repository is a modified fork of NVDstore (https://github.com/nvd29u1/NVDstore)
-1.2 build 7, itself a modified fork of SideStore (https://github.com/SideStore/SideStore),
+This repository is a modified fork of SideStore (https://github.com/SideStore/SideStore),
 itself a fork of AltStore by Riley Testut. The license below (GNU Affero General
 Public License v3.0) applies unchanged to this fork and to the original code.
 NVD changes: rebranded to "NVD Sideload" (bundle ID com.NVD.sideload), Vietnamese
