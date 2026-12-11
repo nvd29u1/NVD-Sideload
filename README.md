@@ -29,3 +29,7 @@
 - Dùng Phím tắt (Shortcuts) để tự động gia hạn vào giờ bạn chọn, ví dụ 23:55 mỗi ngày.
 - Trong phím tắt: bật LocalDevVPN, chờ 5 giây, chạy tác vụ "Gia hạn ngay" của NVD Sideload, chờ 5 giây, tắt LocalDevVPN.
 - Đặt giờ tự động hoá trong ứng dụng Phím tắt theo ý bạn. Trong app không có hẹn giờ sẵn.
+- Phím tắt mẫu:
+  - [gia hạn NVDsideload](https://www.icloud.com/shortcuts/62f07e7b64224ca397f58e03f709064f)
+  - https://www.icloud.com/shortcuts/132e83071093416a9b3234e9e7e593e7
+  - [TurnOffData](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
