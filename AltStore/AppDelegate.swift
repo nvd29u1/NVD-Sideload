@@ -221,8 +221,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func applicationDidEnterBackground(_ application: UIApplication)
     {
-        // NVD 1.2 build 22: vao nen khong bat lai keepalive — keepalive
-        // chi song trong luc tac vu gia han/cai dang chay, xong tu tat.
+        // NVD 1.2 build 24: vao nen bat keepalive 3 phut roi tu tat
+        // (giu phien dang nhap/2FA khi sang app khac lay ma).
+        BackgroundServiceManager.beginBackgroundGraceKeepalive()
         // Make sure to update SceneDelegate.sceneDidEnterBackground() as well.
         guard let oneMonthAgo = Calendar.current.date(byAdding: .month, value: -1, to: Date()) else { return }
         
@@ -242,7 +243,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillEnterForeground(_ application: UIApplication)
     {
-        // NVD 1.2 build 22: ve foreground khong bat keepalive.
+        // NVD 1.2 build 24: ve foreground thi tha cua so keepalive nen.
+        BackgroundServiceManager.endBackgroundGraceKeepalive()
         Task.detached {
             await AppManager.shared.reconcileInstalledApps()
         }

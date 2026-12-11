@@ -29,6 +29,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate
 
     func sceneWillEnterForeground(_ scene: UIScene)
     {
+        // NVD 1.2 build 24: ve foreground thi tha cua so keepalive nen.
+        BackgroundServiceManager.endBackgroundGraceKeepalive()
+
         // Called as the scene transitions from the foreground to the background.
         // Use this method to undo the changes made on entering the background.
         
@@ -67,6 +70,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate
         
         guard UIApplication.shared.applicationState == .background else { return }
         
+        // NVD 1.2 build 24: keepalive 3 phut sau khi roi app (2FA), tu tat.
+        BackgroundServiceManager.beginBackgroundGraceKeepalive()
+
         // Make sure to update AppDelegate.applicationDidEnterBackground() as well.
 
         guard let oneMonthAgo = Calendar.current.date(byAdding: .month, value: -1, to: Date()) else { return }

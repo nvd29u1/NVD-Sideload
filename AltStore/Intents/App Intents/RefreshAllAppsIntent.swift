@@ -96,7 +96,10 @@ extension RefreshAllAppsIntent
     }
 }
 
-struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, PredictableIntent, ProgressReportingIntent, ForegroundContinuableIntent
+// NVD 1.2 build 24: AudioPlaybackIntent cho phep bat keepalive (audio
+// im lang) ngay ca khi Phim tat chay luc app dang o nen/chua mo — build
+// 22/23 khong bat duoc nen bi suspend giua luc cai (IXErrorDomain Code=2).
+struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, PredictableIntent, ProgressReportingIntent, ForegroundContinuableIntent, AudioPlaybackIntent
 {
     static let intentClassName = "RefreshAllIntent"
     

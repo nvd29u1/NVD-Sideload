@@ -90,6 +90,46 @@ public final class BackgroundServiceManager: @unchecked Sendable {
         }
     }
 
+    // NVD 1.2 build 24: cua so keepalive ngan khi app vao nen (mac dinh
+    // 3 phut) — du de nguoi dung sang app khac lay ma xac minh 2FA ma
+    // phien dang nhap khong bi suspend, roi tu tat (khong song ca ngay
+    // nhu build 21: 17 tieng trong nen, ton pin). Phai bat ngay luc vao
+    // nen vi iOS khong cho bat audio khi app da nam o nen.
+    private static var graceGeneration = 0
+    private static var graceActive = false
+
+    public static func beginBackgroundGraceKeepalive(seconds: TimeInterval = 180) {
+        lock.lock()
+        graceGeneration += 1
+        let generation = graceGeneration
+        let alreadyHeld = graceActive
+        graceActive = true
+        lock.unlock()
+        if !alreadyHeld {
+            beginTemporaryKeepalive()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+            endBackgroundGraceKeepalive(ifGeneration: generation)
+        }
+    }
+
+    /// Ve foreground thi tha cua so nen (pipeline dang chay van giu
+    /// luot keepalive rieng cua no).
+    public static func endBackgroundGraceKeepalive() {
+        endBackgroundGraceKeepalive(ifGeneration: nil)
+    }
+
+    private static func endBackgroundGraceKeepalive(ifGeneration generation: Int?) {
+        lock.lock()
+        guard graceActive, generation == nil || generation == graceGeneration else {
+            lock.unlock()
+            return
+        }
+        graceActive = false
+        lock.unlock()
+        endTemporaryKeepalive()
+    }
+
     public static func service(for mode: BackgroundServiceMode) -> any BackgroundService {
         switch mode {
         case .audio:
@@ -102,6 +142,7 @@ public final class BackgroundServiceManager: @unchecked Sendable {
     public static func stop() {
         lock.lock()
         temporaryKeepaliveCount = 0
+        graceActive = false
         lock.unlock()
         shared.stop()
     }
