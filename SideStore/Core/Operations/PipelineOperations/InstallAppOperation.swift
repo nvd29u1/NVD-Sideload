@@ -414,7 +414,9 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
         let isForeground = await MainActor.run { UIApplication.shared.applicationState == .active }
         if isForeground {
             // Stop keepalive background services so the process can suspend cleanly
-            BackgroundServiceManager.stop()
+            // NVD 1.2 build 26: chan luon keepalive nen 3 phut khi app bi
+            // dua ve man hinh chinh, de installd thay duoc ban cai.
+            BackgroundServiceManager.markSelfReinstallStarted()
         }
 
         // Reinstalling ourself will hang until we leave the app, so we need to exit it without force closing

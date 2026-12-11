@@ -98,8 +98,29 @@ public final class BackgroundServiceManager: @unchecked Sendable {
     private static var graceGeneration = 0
     private static var graceActive = false
 
+    /// NVD 1.2 build 26: dang tu cai lai NVD thi KHONG bat keepalive nen.
+    /// installd chi thay duoc ban cai khi process bi suspend; build 24/25
+    /// bat audio 3 phut luc vao nen -> tu gia han quay mai khong xong.
+    private static var selfReinstallStartedAt: Date?
+
+    public static func markSelfReinstallStarted() {
+        lock.lock()
+        selfReinstallStartedAt = Date()
+        lock.unlock()
+        stop()
+    }
+
+    private static var isSelfReinstallInProgress: Bool {
+        guard let started = selfReinstallStartedAt else { return false }
+        return Date().timeIntervalSince(started) < 600
+    }
+
     public static func beginBackgroundGraceKeepalive(seconds: TimeInterval = 180) {
         lock.lock()
+        if isSelfReinstallInProgress {
+            lock.unlock()
+            return
+        }
         graceGeneration += 1
         let generation = graceGeneration
         let alreadyHeld = graceActive
