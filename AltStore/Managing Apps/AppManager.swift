@@ -40,6 +40,18 @@ final class AppManager: ObservableObject, @unchecked Sendable
     
     private let progressLock = NSLock()
     
+    // NVD 1.2 build 28: thoi diem bat dau moi progress — khi phim tat gia
+    // han chay luc app o nen, pipeline co the bi suspend giua chung va de
+    // lai progress "mo coi" trong bo nho: app mo len thay o het han song
+    // mai, giu de mo menu va "Gia han tat ca" deu bi chan (phai tat han
+    // app). Entry qua cu (> staleProgressInterval) bi coi la chet va xoa.
+    private var progressStartedAt = [String: Date]()
+    private var activePipelines = 0
+    func pipelineDidStart() { self.progressLock.withLock { self.activePipelines += 1 } }
+    func pipelineDidEnd() { self.progressLock.withLock { self.activePipelines = max(0, self.activePipelines - 1) } }
+    static let staleProgressInterval: TimeInterval = 300
+    static let didClearStaleProgressNotification = Notification.Name("NVDDidClearStaleProgress")
+    
     private init() {
         /// Every time refreshProgress is changed, update all InstalledApps in memory
         /// so that app.isRefreshing == refreshProgress.keys.contains(app.bundleID)
@@ -58,6 +70,35 @@ final class AppManager: ObservableObject, @unchecked Sendable
                 }
             }
             .store(in: &self.cancellables)
+        
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            AppManager.shared.clearStaleProgress()
+        }
+    }
+    
+    /// NVD 1.2 build 28: xoa progress mo coi (xem progressStartedAt).
+    func clearStaleProgress()
+    {
+        let removed: Bool = self.progressLock.withLock {
+            let now = Date()
+            // Khong con pipeline nao chay -> moi progress con lai deu mo coi.
+            let stale: [String] = self.activePipelines == 0
+                ? Array(Set(self.refreshProgress.keys).union(self.installationProgress.keys))
+                : self.progressStartedAt.filter { now.timeIntervalSince($0.value) > AppManager.staleProgressInterval }.map(\.key)
+            guard !stale.isEmpty else { return false }
+            for bundleID in stale
+            {
+                self.progressStartedAt[bundleID] = nil
+                self.refreshProgress[bundleID] = nil
+                self.installationProgress[bundleID] = nil
+            }
+            debugLog("[AppManager] clearStaleProgress: removed \(stale)")
+            return true
+        }
+        if removed
+        {
+            NotificationCenter.default.post(name: AppManager.didClearStaleProgressNotification, object: nil)
+        }
     }
 
     func reconcileInstalledApps() async {
@@ -620,8 +661,15 @@ extension AppManager: PipelineProgress, PipelineExecutionContext, PipelineErrorL
     
     func refreshProgress(for app: AppProtocol) -> Progress?
     {
+        // NVD 1.2 build 28: doc bundleID ngoai lock (tranh khoa cheo).
+        let bundleID = app.bundleIdentifier
         return self.progressLock.withLock {
-            let bundleID = app.bundleIdentifier
+            if let startedAt = self.progressStartedAt[bundleID], Date().timeIntervalSince(startedAt) > AppManager.staleProgressInterval {
+                self.progressStartedAt[bundleID] = nil
+                self.refreshProgress[bundleID] = nil
+                self.installationProgress[bundleID] = nil
+                return nil
+            }
             
             guard let progress = self.refreshProgress[bundleID] ?? self.installationProgress[bundleID] else {
                 return nil
@@ -673,6 +721,8 @@ extension AppManager: PipelineProgress, PipelineExecutionContext, PipelineErrorL
         let operationName = String(describing: operation.loggedErrorOperation)
 
         self.progressLock.withLock {
+            if progress == nil { self.progressStartedAt[bundleID] = nil }
+            else if self.progressStartedAt[bundleID] == nil { self.progressStartedAt[bundleID] = Date() }
             switch operation
             {
             case .install, .update, .reinstall: 

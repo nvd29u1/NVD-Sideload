@@ -113,6 +113,7 @@ final class PipelineRunner: Sendable
     {
         let operations = operations.filter { progress.progress(for: $0) == nil || progress.progress(for: $0)?.isCancelled == true }
         guard !operations.isEmpty else { throw OperationError.cancelled }
+        AppManager.shared.pipelineDidStart()   // NVD 1.2 build 28
 
         // NVD 1.2 build 22: keepalive CHI bat trong luc pipeline gia han/
         // cai dang chay (de app khong bi suspend giua chung khi anh chuyen
@@ -135,6 +136,7 @@ final class PipelineRunner: Sendable
         }
         
         defer {
+            AppManager.shared.pipelineDidEnd()   // NVD 1.2 build 28
             // NVD 1.2 build 22: pipeline xong (ke ca loi/huy) thi tat
             // keepalive tam thoi ngay — app duoc suspend binh thuong.
             BackgroundServiceManager.endTemporaryKeepalive()

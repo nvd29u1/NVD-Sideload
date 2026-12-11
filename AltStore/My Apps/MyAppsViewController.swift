@@ -80,6 +80,10 @@ class MyAppsViewController: UICollectionViewController
         
         NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.importApp(_:)), name: AppDelegate.importAppDeepLinkNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.appIDsViewControllerDidDismiss(_:)), name: AppIDsViewController.didDismissNotification, object: nil)
+        // NVD 1.2 build 28: progress mo coi vua bi xoa -> ve lai o het han.
+        NotificationCenter.default.addObserver(forName: AppManager.didClearStaleProgressNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.collectionView?.reloadData()
+        }
     }
     
     deinit {
