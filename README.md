@@ -33,3 +33,4 @@
   - [gia hạn NVDsideload](https://www.icloud.com/shortcuts/62f07e7b64224ca397f58e03f709064f)
   - https://www.icloud.com/shortcuts/132e83071093416a9b3234e9e7e593e7
   - [TurnOffData](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
+  - [TurnOnData](https://www.icloud.com/shortcuts/3ac9fe09712f468fb97cee4ed1cf132e)
