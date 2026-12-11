@@ -358,8 +358,22 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         try await super.executePreconditionCheck(parentProgress: parentProgress)
 
         do {
-            let authResult = try await self.startAuthentication { [weak self] progress in
-                self?.setProgress(progress)
+            let authResult: SignInResult
+            do {
+                authResult = try await self.startAuthentication { [weak self] progress in
+                    self?.setProgress(progress)
+                }
+            } catch where Self.isEnvironmentMismatch(error) {
+                // NVD 1.2 build 25: Apple -29004 "possible environment
+                // mismatch" = danh tinh Anisette (adi.pb) lech. Xoa
+                // adi.pb + cache roi thu lai DUNG 1 lan (truoc 2FA nen
+                // khong hoi ma them).
+                self.debugLog("[SignInOperation] -29004 environment mismatch. Clearing adi.pb and retrying once...")
+                AnisetteConfigManager.shared.anisetteAdiBlob = nil
+                SideSign.AnisetteDataManager.shared.clearCache()
+                authResult = try await self.startAuthentication { [weak self] progress in
+                    self?.setProgress(progress)
+                }
             }
             
             try await self.finalizeAuthentication(result: .success(authResult))
@@ -377,6 +391,18 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         }
     }
     
+    /// NVD 1.2 build 25: nhan dien loi Apple -29004 (ke ca loi boc ben trong).
+    static func isEnvironmentMismatch(_ error: Error) -> Bool {
+        var current: NSError? = error as NSError
+        var depth = 0
+        while let e = current, depth < 5 {
+            if e.code == -29004 { return true }
+            current = e.userInfo[NSUnderlyingErrorKey] as? NSError
+            depth += 1
+        }
+        return false
+    }
+
     private func startAuthentication(reportProgress: @escaping @Sendable (Int64) -> Void) async throws -> SignInResult {
         let (account, session) = try await self.authenticationLoop()
 

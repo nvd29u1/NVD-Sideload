@@ -24,8 +24,22 @@ public actor OnDeviceAnisetteManager {
             let appSupport = FileManager.default.applicationSupportDirectory
             let oldDir = appSupport.appendingPathComponent(AppConstants.Anisette.previousAppSupportSubdirectory, isDirectory: true)
             let newDir = appSupport.appendingPathComponent(AppConstants.Anisette.appSupportSubdirectory, isDirectory: true)
-            if FileManager.default.fileExists(atPath: oldDir.path) && !FileManager.default.fileExists(atPath: newDir.path) {
-                try? FileManager.default.moveItem(at: oldDir, to: newDir)
+            // NVD 1.2 build 25: build 24 bo qua buoc doi ten vi
+            // AnisetteServersManager da tao san thu muc moi -> ODA tao
+            // danh tinh ADI moi, lech voi identifier trong Keychain ->
+            // Apple bao -29004. Chuyen dung thu muc .anisette cu (1 lan).
+            let fm = FileManager.default
+            let hidden = AppConstants.Anisette.hiddenBaseDirectoryName
+            let oldHidden = oldDir.appendingPathComponent(hidden, isDirectory: true)
+            let newHidden = newDir.appendingPathComponent(hidden, isDirectory: true)
+            let flagKey = "nvdODADirMigratedB25"
+            if !UserDefaults.standard.bool(forKey: flagKey) {
+                if fm.fileExists(atPath: oldHidden.path) {
+                    try? fm.createDirectory(at: newDir, withIntermediateDirectories: true)
+                    try? fm.removeItem(at: newHidden)
+                    try? fm.moveItem(at: oldHidden, to: newHidden)
+                }
+                UserDefaults.standard.set(true, forKey: flagKey)
             }
             baseDir = newDir
                 .appendingPathComponent(AppConstants.Anisette.hiddenBaseDirectoryName, isDirectory: true)

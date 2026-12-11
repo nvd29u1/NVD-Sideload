@@ -95,7 +95,7 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "24"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "25"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
@@ -169,7 +169,7 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "24"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "25"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
@@ -209,6 +209,6 @@ jobs:
           gh release create "$TAG" "$ASSET" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "NVD Sideload 1.2 build 24" \
-            --notes "NVD Sideload 1.2 build 24 (nhánh main). Sửa: đăng nhập hỏi mã xác minh lặp lại; gia hạn qua Phím tắt lỗi (IXErrorDomain Code=2); tốn pin do chạy nền cả ngày. Keepalive chỉ bật khi đang gia hạn và 3 phút sau khi rời app. Giữ nút xuất chứng chỉ (.p12). Yêu cầu iOS 27.0+." \
+            --title "NVD Sideload 1.2 build 25" \
+            --notes "NVD Sideload 1.2 build 25 (nhánh main). Sửa: đăng nhập lỗi -29004 (environment mismatch) sau khi lên build 24 — khôi phục dữ liệu Anisette cũ và tự cấp lại Anisette, thử lại 1 lần; chữ ANISETTE đè lên icon khi đổi server. Giữ các sửa của build 24 (mã xác minh lặp lại, gia hạn qua Phím tắt, tốn pin). Yêu cầu iOS 27.0+." \
             --latest=false

@@ -728,10 +728,13 @@ private extension SettingsViewController
 
     private func updateAnisetteRow()
     {
+        // NVD 1.2 build 25: KHONG reloadRows (bang tinh + header tu ve
+        // lam header "ANISETTE" de len icon/chu cua hang) — chi doi chu.
         let indexPath = IndexPath(row: 0, section: Section.anisette.rawValue)
-        if self.tableView.cellForRow(at: indexPath) != nil
+        if let cell = self.tableView.cellForRow(at: indexPath)
         {
-            self.tableView.reloadRows(at: [indexPath], with: .none)
+            cell.detailTextLabel?.text = NVDAnisetteSettings.modeDisplayString
+            cell.setNeedsLayout()
         }
     }
 

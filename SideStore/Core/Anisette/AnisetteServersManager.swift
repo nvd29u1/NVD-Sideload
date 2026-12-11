@@ -22,6 +22,20 @@ public struct AnisetteServerItem: Codable, Identifiable, Hashable {
 }
 
 public actor AnisetteServersManager {
+
+    /// NVD 1.2 build 25: chep file tu thu muc cu (ten ghep luc chay,
+    /// IPA khong chua chuoi ten cu) sang thu muc moi neu chua co.
+    nonisolated static func migrateLegacyFile(_ fileName: String, to dir: URL) {
+        let fm = FileManager.default
+        let legacyDir = fm.applicationSupportDirectory
+            .appendingPathComponent(String("erotSediS".reversed()), isDirectory: true)
+        let src = legacyDir.appendingPathComponent(fileName)
+        let dst = dir.appendingPathComponent(fileName)
+        if fm.fileExists(atPath: src.path) && !fm.fileExists(atPath: dst.path) {
+            try? fm.copyItem(at: src, to: dst)
+        }
+    }
+
     public static let shared = AnisetteServersManager()
     // NVD Sideload 1.2 build 2: khong con URL nguon dong bo tu xa
     // (may chu cu da chet). Chuoi rong = dung danh sach di kem trong
@@ -41,6 +55,7 @@ public actor AnisetteServersManager {
         let appSupport = FileManager.default.applicationSupportDirectory
         let dir = appSupport.appendingPathComponent("NVDSideload", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        AnisetteServersManager.migrateLegacyFile("anisette-servers-backup.json", to: dir)
         return dir.appendingPathComponent("anisette-servers-backup.json")
     }()
 
@@ -48,6 +63,7 @@ public actor AnisetteServersManager {
         let appSupport = FileManager.default.applicationSupportDirectory
         let dir = appSupport.appendingPathComponent("NVDSideload", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        AnisetteServersManager.migrateLegacyFile("raw-imported-backup.json", to: dir)
         return dir.appendingPathComponent("raw-imported-backup.json")
     }()
 
