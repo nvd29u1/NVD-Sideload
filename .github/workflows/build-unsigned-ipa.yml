@@ -181,20 +181,21 @@ jobs:
           rm -rf brandcheck && mkdir brandcheck && unzip -q NVDSideload-v1.ipa -d brandcheck
           find brandcheck -name '*.ipa' | while read -r inner; do unzip -q "$inner" -d "$inner.x"; done
           if grep -raliE 'side ?store|nvd ?store' brandcheck; then
-            echo "IPA con chuoi ten du an goc:"; grep -raohiE '.{0,40}(side ?store|nvd ?store).{0,40}' brandcheck | sort -u | head -50
+            echo "IPA con chuoi ten du an goc:"; LC_ALL=C grep -raohiE '.{0,40}(side ?store|nvd ?store).{0,40}' brandcheck | LC_ALL=C tr -c '[:print:]\n' '.' | LC_ALL=C sort -u | head -50
             exit 1
           fi
           find brandcheck -iname '*sidestore*' -o -iname '*nvdstore*' | grep . && exit 1 || true
           rm -rf brandcheck
 
       - name: Upload artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nvdsideload-1.2
           path: |
             NVDSideload-v1.ipa
             NVDSideload-1.0-unsigned.ipa
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Create GitHub Release with IPA
         if: ${{ inputs.release_tag != '' }}
