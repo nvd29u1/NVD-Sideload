@@ -120,7 +120,25 @@ final class ResignAppOperation: BasePipelineOperation<InstallAppOperationContext
         
         for appExtension in appBundle.appExtensions {
             let updatedAppExBundleId = appExtension.bundleIdentifier.replacingOccurrences(of: targetAppBundle.bundleIdentifier, with: bundleIdentifier)
-            try self.prepare(appExtension, bundleID: updatedAppExBundleId, profiles: profiles, appexBundleIds: appexBundleIds)
+            // NVD 1.2 build 27: ky lai app DA CAI (vd LiveContainer khi
+            // chung chi bi thu hoi) — appexBundleIds danh khoa theo ID
+            // extension hien tai (da co hau to team), con updatedAppExBundleId
+            // da bi doi ve ID goc -> tra khong ra, extension bi gan ID cua
+            // app cha -> installd bao IXErrorDomain Code=8 "does not match
+            // required prefix". Tra them theo ID hien tai; dung "Use Main
+            // Profile" ma van thieu thi tu dung ID con duoi ID app cha.
+            var ids = appexBundleIds
+            if ids[updatedAppExBundleId] == nil {
+                if let mapped = appexBundleIds[appExtension.bundleIdentifier] {
+                    ids[updatedAppExBundleId] = mapped
+                } else if context.useMainProfile, let parentID = profiles.values.first?.bundleIdentifier {
+                    let suffix = appExtension.bundleIdentifier.hasPrefix(targetAppBundle.bundleIdentifier + ".")
+                        ? String(appExtension.bundleIdentifier.dropFirst(targetAppBundle.bundleIdentifier.count + 1))
+                        : (appExtension.bundleIdentifier.components(separatedBy: ".").last ?? "appex")
+                    ids[updatedAppExBundleId] = parentID + "." + suffix
+                }
+            }
+            try self.prepare(appExtension, bundleID: updatedAppExBundleId, profiles: profiles, appexBundleIds: ids)
         }
         
         return appBundleURL
