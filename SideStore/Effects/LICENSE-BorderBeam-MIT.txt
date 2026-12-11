@@ -23,7 +23,7 @@ SOFTWARE.
 ---
 
 BorderBeam — viền beam động (ismnoiet), dùng trong NVD Sideload qua
-`SideStore/Effects/BorderBeam*.swift`, `BeamConfiguration.swift` và
+`Effects/BorderBeam*.swift`, `BeamConfiguration.swift` và
 `NVDEffects.swift` (`nvdBeamBorder`, `NVDUIKitBeamView`, `NVDFallbackBeam`).
 Palette mặc định của app là `BeamPalette.doom` (xanh lục + bạc, theme
 xanh lá Doctor Doom); code gốc của BorderBeam không đổi.

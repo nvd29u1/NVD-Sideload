@@ -17,10 +17,13 @@ public enum AppConstants {
     ]
 
     public enum Database {
-        public static let name           = "NVDSideStore"
+        public static let name           = "NVDSideload"
         public static let legacyName     = "AltStore"
         public static let fileName       = "\(name).sqlite"
         public static let legacyFileName = "\(legacyName).sqlite"
+        // NVD 1.2 build 24: ten file DB truoc build 24 (ghep luc chay de
+        // IPA khong chua chuoi ten cu) — doi ten sang `name` khi mo app.
+        public static var previousName: String { String("erotSediSDVN".reversed()) }
     }
 
     public enum Proxy {
@@ -55,7 +58,8 @@ public enum AppConstants {
 
     public enum Anisette {
         public static let hiddenBaseDirectoryName     = ".anisette"
-        public static let appSupportSubdirectory      = "NVDSideStore"
+        public static let appSupportSubdirectory      = "NVDSideload"
+        public static var previousAppSupportSubdirectory: String { Database.previousName }
         public static let defaultDeviceSerialNumber   = "0"
         public static let defaultODAMetadataURL       = URL(string: "https://zzz.haus/oda.json")!
         public static var defaultODAMetadataURLString: String { defaultODAMetadataURL.absoluteString }

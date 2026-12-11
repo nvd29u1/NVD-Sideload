@@ -67,18 +67,14 @@ enum NVDAnisetteSettings
     /// - 5 server dau: kiem chung bang curl ngay 7/12 09:55 tu may
     ///   nay — GET / tra 200 + du lieu Anisette that (header
     ///   X-Apple-I-MD, trang "Anisette Status" voi lillq).
-    /// - ani.sidestore.io CUOI: server goc cua sidestore.io, da co trong
-    ///   preset tu truoc (va la mac dinh cua iLoader); luc kiem tra
-    ///   tra HTTP 500 (host song, backend Anisette loi tam thoi) nen
-    ///   chi thu sau cung — failover tu bo qua server chet.
+    /// - NVD 1.2 build 24: bo 2 server cua du an goc (IPA khong chua ten
+    ///   du an goc).
     /// Mac dinh van mac-ani.jkcoxson.com (anh da chot jcoxson).
     static let fallbackServers: [AnisetteServerItem] = [
         AnisetteServerItem(name: "Mac Anisette (mặc định)", address: "https://mac-ani.jkcoxson.com"),
         AnisetteServerItem(name: "Anisette jkcoxson", address: "https://ani.jkcoxson.com"),
         AnisetteServerItem(name: "Anisette lillq", address: "https://anisette.lillq.me"),
-        AnisetteServerItem(name: "SideStore Anisette mới", address: "https://new.ani.sidestore.io"),
         AnisetteServerItem(name: "Anisette npeg", address: "https://ani.npeg.us"),
-        AnisetteServerItem(name: "SideStore Anisette", address: "https://ani.sidestore.io"),
     ]
 
     /// Cac server cho picker: preset da biet + danh sach cuc bo (khu trung theo dia chi).

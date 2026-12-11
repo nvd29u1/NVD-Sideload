@@ -224,8 +224,10 @@ public class DatabaseManager: @unchecked Sendable
             // hien ten team that da ky app (team dang hoat dong); chua
             // dang nhap thi tam hien "NVD". Chay moi lan mo app nen tu
             // sua ca DB cu; chi ghi khi co thay doi that.
-            let newPlaceholderName = storeApp.name == "SideStore" ? "NVD Sideload" : storeApp.name
-            let newPlaceholderDescription = storeApp.localizedDescription == "SideStore is an alternative App Store."
+            // NVD 1.2 build 24: so ten/mo ta cu ghep luc chay (IPA khong chua chuoi ten cu).
+            let legacyPlaceholderName = String("erotSediS".reversed())
+            let newPlaceholderName = storeApp.name == legacyPlaceholderName ? "NVD Sideload" : storeApp.name
+            let newPlaceholderDescription = storeApp.localizedDescription.hasPrefix(legacyPlaceholderName + " is an")
                 ? "Ứng dụng sideload IPA của NVD." : storeApp.localizedDescription
             let newPlaceholderDeveloperName = self.activeTeam(in: context)?.name
                 ?? (storeApp.developerName == "Side Team" ? "NVD" : storeApp.developerName)

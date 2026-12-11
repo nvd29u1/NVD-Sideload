@@ -38,6 +38,8 @@ public final class MaintenanceManager {
     private init() {}
 
     public func performDatabaseMigrationIfNeeded() async {
+        // NVD 1.2 build 24: luon kiem tra (re, idempotent) doi ten DB cu.
+        await migrateRenamedDatabaseFiles()
         let current = completedCounter
         guard current < Self.currentMaintenanceCounter else { return }
 
@@ -118,6 +120,27 @@ public final class MaintenanceManager {
 }
 
 private extension MaintenanceManager {
+    func migrateRenamedDatabaseFiles() async {
+        let fileManager = FileManager.default
+        let dbDir = PersistentContainer.defaultDirectoryURL()
+        let oldName = "\(AppConstants.Database.previousName).sqlite"
+        let newName = AppConstants.Database.fileName
+        let oldURL = dbDir.appendingPathComponent(oldName)
+        let newURL = dbDir.appendingPathComponent(newName)
+        guard fileManager.fileExists(atPath: oldURL.path), !fileManager.fileExists(atPath: newURL.path) else { return }
+        for ext in ["", "-wal", "-shm"] {
+            let src = dbDir.appendingPathComponent("\(oldName)\(ext)")
+            let dst = dbDir.appendingPathComponent("\(newName)\(ext)")
+            if fileManager.fileExists(atPath: src.path) {
+                do {
+                    try fileManager.moveItem(at: src, to: dst)
+                } catch {
+                    debugLog("[MaintenanceManager] Failed to rename database file: \(error)")
+                }
+            }
+        }
+    }
+
     func migrateDatabaseFiles() async {
         let fileManager = FileManager.default
         let dbDir = PersistentContainer.defaultDirectoryURL()

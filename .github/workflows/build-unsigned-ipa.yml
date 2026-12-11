@@ -169,13 +169,23 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "23"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "24"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
           codesign -dvvv verify/Payload/NVDSideload.app 2>&1 | tail -5
           codesign -d --entitlements :- verify/Payload/NVDSideload.app 2>/dev/null | grep -A2 application-groups
           test -z "$(unzip -l NVDSideload-v1.ipa | grep '\.part' || true)"
+          # NVD 1.2 build 24: IPA khong duoc chua ten du an goc / NVDstore
+          # (ke ca trong SideloadBackup.ipa long ben trong).
+          rm -rf brandcheck && mkdir brandcheck && unzip -q NVDSideload-v1.ipa -d brandcheck
+          find brandcheck -name '*.ipa' | while read -r inner; do unzip -q "$inner" -d "$inner.x"; done
+          if grep -raliE 'side ?store|nvd ?store' brandcheck; then
+            echo "IPA con chuoi ten du an goc:"; grep -raohiE '.{0,40}(side ?store|nvd ?store).{0,40}' brandcheck | sort -u | head -50
+            exit 1
+          fi
+          find brandcheck -iname '*sidestore*' -o -iname '*nvdstore*' | grep . && exit 1 || true
+          rm -rf brandcheck
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

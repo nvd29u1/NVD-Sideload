@@ -636,7 +636,7 @@ public extension StoreApp
     // fallback icon tu may chu (may chu da chet). Icon local luon co
     // (icon app trong bundle); neu khong tim thay thi tra ve bundleURL
     // (khong bao gio fetch, chi de khong vo kieu URL bat buoc cua iconURL).
-    private static var sideStoreAppIconURL: URL {
+    private static var nvdAppIconURL: URL {
         let iconNames = [
             "AppIcon76x76@2x~ipad",
             "AppIcon60x60@2x",
@@ -687,7 +687,7 @@ public extension StoreApp
         app.bundleIdentifier = placeholderBundleId
         app.developerName = "NVD"
         app.localizedDescription = "Ứng dụng sideload IPA của NVD."
-        app.iconURL = sideStoreAppIconURL        
+        app.iconURL = nvdAppIconURL        
         app.screenshotURLs = []
         app.sourceIdentifier = placeholderSourceID
         

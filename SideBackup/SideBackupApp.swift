@@ -123,13 +123,13 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         
         let queryItems = components.queryItems?.reduce(into: [String: String]()) { $0[$1.name] = $1.value } ?? [:]
         
-        let targetSideStoreBundleID: String
+        let targetHostBundleID: String
         if let queryTargetBundleID = queryItems["targetBundleID"] {
-            targetSideStoreBundleID = queryTargetBundleID
+            targetHostBundleID = queryTargetBundleID
         } else if scheme.hasPrefix("nvdsideload-") {
-            targetSideStoreBundleID = String(scheme.dropFirst("nvdsideload-".count))
+            targetHostBundleID = String(scheme.dropFirst("nvdsideload-".count))
         } else {
-            targetSideStoreBundleID = bundleID.hasSuffix(".SideBackup") 
+            targetHostBundleID = bundleID.hasSuffix(".SideBackup") 
                     ? (bundleID as NSString).deletingPathExtension 
                     : bundleID
         }
@@ -137,11 +137,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         Task { @MainActor in
             let logger = try? ConsoleLog.getConsoleLog()
             if let logger = logger {
-                debugLog(logger, "[SideBackup]: Attempting to open target SideStore app '\(targetSideStoreBundleID)' via LSApplicationWorkspace with return URL: \(responseURL.absoluteString)")
+                debugLog(logger, "[SideBackup]: Attempting to open target app '\(targetHostBundleID)' via LSApplicationWorkspace with return URL: \(responseURL.absoluteString)")
             }
             
             let success = await withCheckedContinuation { continuation in
-                SideBackupAppLauncher.openApplication(withBundleIdentifier: targetSideStoreBundleID, url: responseURL) { success, error in
+                SideBackupAppLauncher.openApplication(withBundleIdentifier: targetHostBundleID, url: responseURL) { success, error in
                     continuation.resume(returning: success)
                 }
             }

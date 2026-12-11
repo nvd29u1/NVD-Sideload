@@ -19,8 +19,15 @@ public actor OnDeviceAnisetteManager {
         if let sharedDir = FileManager.default.altstoreSharedDirectory {
             baseDir = sharedDir.appendingPathComponent(AppConstants.Anisette.hiddenBaseDirectoryName, isDirectory: true)
         } else {
-            baseDir = FileManager.default.applicationSupportDirectory
-                .appendingPathComponent(AppConstants.Anisette.appSupportSubdirectory, isDirectory: true)
+            // NVD 1.2 build 24: doi ten thu muc cu (giu adi.pb, khong phai
+            // dang nhap/2FA lai).
+            let appSupport = FileManager.default.applicationSupportDirectory
+            let oldDir = appSupport.appendingPathComponent(AppConstants.Anisette.previousAppSupportSubdirectory, isDirectory: true)
+            let newDir = appSupport.appendingPathComponent(AppConstants.Anisette.appSupportSubdirectory, isDirectory: true)
+            if FileManager.default.fileExists(atPath: oldDir.path) && !FileManager.default.fileExists(atPath: newDir.path) {
+                try? FileManager.default.moveItem(at: oldDir, to: newDir)
+            }
+            baseDir = newDir
                 .appendingPathComponent(AppConstants.Anisette.hiddenBaseDirectoryName, isDirectory: true)
         }
         self.provider = AnisetteDataManager(baseDirectory: baseDir)
