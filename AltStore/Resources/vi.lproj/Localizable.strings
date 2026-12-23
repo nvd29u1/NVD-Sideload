@@ -1343,3 +1343,28 @@
 "You cannot use special characters such as @, &, *, ', \", -, ." = "Không được dùng ký tự đặc biệt như @, &, *, ', \", -, .";
 "Your saved preference is **%@**, but the provided pairing file is **%@**.\n\nDo you want to switch and accept **%@** as your current protocol?" = "Tùy chọn đã lưu là **%@**, nhưng tệp ghép nối được cung cấp là **%@**.\n\nChuyển sang và chấp nhận **%@** làm giao thức hiện tại?";
 "When \"Only enable VPN during refresh\" is on, the VPN is switched on for the refresh and off again afterwards. It only applies when the connection mode is LocalDevVPN (not EMProxy/WireGuard, not a remote server)." = "Khi bật \"Chỉ bật VPN khi gia hạn\", VPN được bật lên để gia hạn rồi tắt lại ngay sau đó. Chỉ áp dụng khi chế độ kết nối là LocalDevVPN (không phải EMProxy/WireGuard hay máy chủ từ xa).";
+
+/* NVD 1.2 build 29 (ban thu): chon duong VPN vong lap du phong. */
+"Loopback VPN Provider" = "Đường VPN vòng lặp";
+"LocalDevVPN was removed from the App Store. Clash Mi and WireGuard are backup loopback VPNs; the current default stays until you switch here." = "LocalDevVPN đã bị gỡ khỏi App Store. Clash Mi và WireGuard là hai đường VPN vòng lặp dự phòng; mặc định hiện tại giữ nguyên cho tới khi chọn đường khác tại đây.";
+"Recommended backup. Works on Wi-Fi and mobile data; the app turns it on only during refresh and install." = "Đường dự phòng được đề xuất. Chạy cả Wi-Fi lẫn dữ liệu di động; ứng dụng chỉ bật lúc gia hạn và cài đặt.";
+"Current default. Works on Wi-Fi and mobile data if already installed; no longer on the App Store." = "Mặc định hiện tại. Chạy cả Wi-Fi lẫn dữ liệu di động nếu đã cài sẵn; không còn trên App Store.";
+"Wi-Fi only. Turn it on manually or with On-Demand in WireGuard; it does not work on mobile data." = "Chỉ Wi-Fi. Bật thủ công hoặc đặt On-Demand trong WireGuard; không chạy trên dữ liệu di động.";
+"Clash Mi setup: 1) Install Clash Mi from the App Store. 2) Add the loopback profile below. 3) Allow the VPN configuration when iOS asks. Then refresh as usual; the app switches Clash Mi on and off by itself." = "Thiết lập Clash Mi: 1) Cài Clash Mi từ App Store. 2) Thêm hồ sơ vòng lặp ở nút dưới đây. 3) Cho phép cấu hình VPN khi iOS hỏi. Sau đó gia hạn như thường; ứng dụng tự bật và tắt Clash Mi.";
+"Add Clash Mi Loopback Profile" = "Thêm hồ sơ vòng lặp Clash Mi";
+"Enable Clash Mi" = "Bật Clash Mi";
+"Disable Clash Mi" = "Tắt Clash Mi";
+"Get Clash Mi on App Store" = "Tải Clash Mi trên App Store";
+"WireGuard setup: 1) Install WireGuard from the App Store. 2) Share the tunnel profile below into WireGuard. 3) Turn the tunnel on manually, or enable On-Demand for Wi-Fi. Wi-Fi only; mobile data does not work on this path." = "Thiết lập WireGuard: 1) Cài WireGuard từ App Store. 2) Chia sẻ hồ sơ đường hầm ở nút dưới đây vào WireGuard. 3) Bật đường hầm thủ công, hoặc bật On-Demand cho Wi-Fi. Chỉ Wi-Fi; dữ liệu di động không chạy trên đường này.";
+"Share WireGuard Tunnel Profile" = "Chia sẻ hồ sơ đường hầm WireGuard";
+"Get WireGuard on App Store" = "Tải WireGuard trên App Store";
+
+"Mobile Data Shortcut Names" = "Tên phím tắt dữ liệu di động";
+"Names of the Shortcuts that turn mobile data off and on during refresh. Rename the shortcuts in the Shortcuts app to match, or edit the names here." = "Tên phím tắt tắt và bật dữ liệu di động lúc gia hạn. Đổi tên phím tắt trong ứng dụng Phím tắt cho khớp, hoặc sửa tên tại đây.";
+"Turn data off" = "Tắt dữ liệu";
+"Turn data on" = "Bật dữ liệu";
+
+"Auto-enable %@" = "Tự bật %@";
+"When \"Only enable VPN during refresh\" is on, %@ is switched on for the refresh and off again afterwards. It only applies to the loopback VPN connection mode, not a remote server." = "Khi bật \"Chỉ bật VPN khi gia hạn\", %@ được bật lên để gia hạn rồi tắt lại ngay sau đó. Chỉ áp dụng cho chế độ kết nối VPN vòng lặp, không phải máy chủ từ xa.";
+"Could not load the pairing file into the connection (usually because the VPN is off). The file is saved — turn on %@, then tap “Check Connection” in the Manage tab." = "Chưa nạp được tệp ghép nối vào kết nối (thường do VPN đang tắt). Tệp đã lưu — bật %@ rồi bấm “Kiểm tra kết nối” ở tab Quản lý.";
+"Make sure %@ is connected and running!" = "Kiểm tra lại %@ đã kết nối và đang chạy chưa!";

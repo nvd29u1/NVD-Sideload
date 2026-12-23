@@ -43,7 +43,7 @@ struct NVDDeviceUDID: Equatable {
             case .mobileGestalt: return "Thiết bị (MobileGestalt)"
             case .pairingFile: return "Tệp ghép nối"
             case .anisette: return "Anisette (không phải UDID thật)"
-            case .tunnel: return "VPN (LocalDevVPN)"
+            case .tunnel: return "VPN (\(RefreshVPNController.currentProvider.displayName))"
             }
         }
     }

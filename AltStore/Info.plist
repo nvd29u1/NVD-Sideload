@@ -88,6 +88,8 @@
 		<string>nvdsideload-com.NVD.sideload</string>
 		<string>nvdsideload-com.NVD.sideload.Beta</string>
 		<string>localdevvpn</string>
+		<string>clash</string>
+		<string>wireguard</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>

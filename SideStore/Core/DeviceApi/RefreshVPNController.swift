@@ -28,6 +28,63 @@ final class RefreshVPNController {
     static let vpnDisableURL = URL(string: "localdevvpn://disable?scheme=nvdsideload")!
     static let vpnSchemeURL = URL(string: "localdevvpn://")!
 
+    // NVD 1.2 build 29 (ban thu VPN du phong): ba duong VPN vong lap.
+    // Mac dinh van la LocalDevVPN; Clash Mi / WireGuard chi chay khi
+    // nguoi dung chon thu cong trong tab Quan ly (nvdVPNProvider).
+    // Clash Mi tu dao goi tin (tun.loopback-address 10.7.0.1), bat/tat
+    // qua URL scheme nhu LocalDevVPN, chay ca 4G. Build 32: dung
+    // background=true — Clash Mi khong co x-callback-url/callback/success
+    // (da soi ma nguon KaringX/clashmi scheme_handler.dart: chi doc tham
+    // so background), nhung background=true khien Clash Mi tu dua minh
+    // xuong nen (moveTaskToBack/suspend) ngay sau khi bat/tat xong, iOS
+    // tra ve app truoc do la NVD Sideload — tu quay lai nhu LocalDevVPN.
+    // Build 30 bo background=true nen ket o Clash Mi, anh phai quay tay.
+    // Vong poll trong acquireVPN tiep tuc khi app ve foreground roi gia
+    // han/cai tiep. WireGuard khong co
+    // URL scheme bat/tat: app dong vai may chu EMProxy 127.0.0.1:51820,
+    // nguoi dung bat tay hoac On-Demand, chi Wi-Fi.
+    enum VPNProvider: String {
+        case localDevVPN = "localdevvpn"
+        case clashMi = "clashmi"
+        case wireGuard = "wireguard"
+
+        var displayName: String {
+            switch self {
+            case .localDevVPN: return "LocalDevVPN"
+            case .clashMi: return "Clash Mi"
+            case .wireGuard: return "WireGuard"
+            }
+        }
+
+        var schemeURL: URL {
+            switch self {
+            case .localDevVPN: return URL(string: "localdevvpn://")!
+            case .clashMi: return URL(string: "clash://")!
+            case .wireGuard: return URL(string: "wireguard://")!
+            }
+        }
+
+        var enableURL: URL? {
+            switch self {
+            case .localDevVPN: return RefreshVPNController.vpnEnableURL
+            case .clashMi: return URL(string: "clash://connect?background=true")!
+            case .wireGuard: return nil
+            }
+        }
+
+        var disableURL: URL? {
+            switch self {
+            case .localDevVPN: return RefreshVPNController.vpnDisableURL
+            case .clashMi: return URL(string: "clash://disconnect?background=true")!
+            case .wireGuard: return nil
+            }
+        }
+    }
+
+    static var currentProvider: VPNProvider {
+        VPNProvider(rawValue: UserDefaults.standard.nvdVPNProvider) ?? .localDevVPN
+    }
+
     private let lock = NSLock()
     private var _isBusy = false
 
@@ -54,6 +111,17 @@ final class RefreshVPNController {
 
     private init() {}
 
+    // Build 29: mo URL tat cua duong VPN dang chon; WireGuard khong
+    // co URL tat (nguoi dung tu tat) nen bo qua.
+    @discardableResult
+    static func openDisableURL() -> Bool {
+        guard let url = currentProvider.disableURL else { return false }
+        // open(_:) la async tren SDK iOS 27; dung ban completionHandler
+        // de giu ham dong bo cho cac cho goi trong MainActor.run.
+        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        return true
+    }
+
     /// NVD 1.2 build 14: tren 4G/5G/LTE (khong Wi-Fi, gia han qua 4G bat)
     /// lockdownd/RP qua LocalDevVPN chi tra loi SAU KHI tat du lieu di dong
     /// (CellularRefreshManager.turnOffDataIfNeeded, chay ngay truoc buoc
@@ -62,14 +130,45 @@ final class RefreshVPNController {
     /// O che do di dong chi can tunnel utun 10.7.x da len la du.
     private func isTunnelReadyForCurrentNetwork() async -> Bool {
         if CellularRefreshManager.shared.isCellularMode {
+            // Build 29: giao dien tun cua Clash Mi co the mang dia chi
+            // khac 10.7.x (loopback-address la dia chi dich, khong phai
+            // dia chi giao dien) nen duong Clash Mi chi can co utun.
             let up = Minimuxer.shared.network.activeInterfaces.contains {
-                $0.name.lowercased().hasPrefix("utun") && $0.ip.hasPrefix("10.7.")
+                $0.name.lowercased().hasPrefix("utun")
+                    && (Self.currentProvider == .clashMi || $0.ip.hasPrefix("10.7."))
             }
             if up { debugLog("[VPN] Đang dùng 4G/LTE: tunnel 10.7.x đã lên — để bước tắt dữ liệu di động lo phần kết nối máy") }
             return up
         }
-        if case .success(true) = await isMinimuxerReady() { return true }
-        return false
+        // Build 33: moi lan kiem tra san sang phai co gioi han thoi
+        // gian — isReady/fetchUDID o endpoint cu (ham vua len, chua
+        // lam moi) co the treo lau, vong poll 30 luot thanh treo vo
+        // han song Siri (anh test 23/12 00:10: chua bat truoc Clash
+        // Mi thi Gia han tat ca treo, bat truoc thi ngon).
+        return await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                if case .success(true) = await isMinimuxerReady() { return true }
+                return false
+            }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                return false
+            }
+            let result = await group.next() ?? false
+            group.cancelAll()
+            return result
+        }
+    }
+
+    // Build 33: truoc moi luot poll cho ham, lam moi endpoint va
+    // ghim dich 10.7.0.1 cho Clash Mi (nhu ensureMinimuxerReady).
+    // Truoc day vong poll chi goi isMinimuxerReady o endpoint cu
+    // nen ham vua bat khong bao gio san sang trong vong cho.
+    private func prepareTunnelPoll() async {
+        if Self.currentProvider == .clashMi {
+            _ = await applyLocalDevVPNPeerFallbackIfNeeded()
+        }
+        await minimuxer.network.refreshEndpoint()
     }
 
     /// Giu 1 luot so huu VPN cho luot lam viec hien tai: neu chua co ai
@@ -95,14 +194,16 @@ final class RefreshVPNController {
         guard firstOwner else {
             // Luot khac dang giu VPN — chi doi tunnel san sang.
             debugLog("[VPN] Dùng chung VPN (nguồn: \(owner), lượt giữ: \(lock.withLock { _vpnOwnerCount }))")
-            for _ in 0..<30 {
+            let deadline = Date().addingTimeInterval(45)
+            while Date() < deadline {
                 if Task.isCancelled { break }
+                await prepareTunnelPoll()
                 if await isTunnelReadyForCurrentNetwork() { return }
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
             lock.withLock { _vpnOwnerCount = max(0, _vpnOwnerCount - 1) }
-            debugLog("[VPN] Chờ VPN quá 30 giây, nhả lượt (nguồn: \(owner))")
-            throw OperationError.refreshVPNFailed(reason: "LocalDevVPN không kết nối được.")
+            debugLog("[VPN] Chờ VPN quá 45 giây, nhả lượt (nguồn: \(owner))")
+            throw OperationError.refreshVPNFailed(reason: "\(Self.currentProvider.displayName) không kết nối được.")
         }
 
         // NVD Sideload 1.0 build 13: ghi nho VPN da bat san truoc khi
@@ -120,21 +221,32 @@ final class RefreshVPNController {
         // open(_:) ban async tra Bool; goi truc tiep (tu hop sang MainActor)
         // thay vi MainActor.run — closure async khong ghep duoc voi
         // overload dong bo cua MainActor.run tren toolchain nay.
-        let opened = await UIApplication.shared.open(Self.vpnEnableURL)
+        let provider = Self.currentProvider
+        guard let enableURL = provider.enableURL else {
+            // WireGuard khong bat qua URL scheme duoc — nguoi dung bat
+            // tay; khong giu luot so huu o day.
+            isBusy = false
+            vpnEnabledByRefresh = false
+            lock.withLock { _vpnOwnerCount = max(0, _vpnOwnerCount - 1) }
+            throw OperationError.refreshVPNFailed(reason: "Hãy bật WireGuard thủ công rồi thử lại. Đường WireGuard chỉ dùng Wi-Fi.")
+        }
+        let opened = await UIApplication.shared.open(enableURL)
         guard opened else {
             isBusy = false
             vpnEnabledByRefresh = false
             lock.withLock { _vpnOwnerCount = max(0, _vpnOwnerCount - 1) }
-            debugLog("[VPN] Không mở được LocalDevVPN (nguồn: \(owner))")
-            throw OperationError.refreshVPNFailed(reason: "Không mở được LocalDevVPN.")
+            debugLog("[VPN] Không mở được \(provider.displayName) (nguồn: \(owner))")
+            throw OperationError.refreshVPNFailed(reason: "Không mở được \(provider.displayName).")
         }
 
         // Cho tunnel len: poll readiness 1 lan/giay, toi da 30 giay.
         // Task.sleep tam dung khi app o background nen 30 luot nay tuong
         // duong voi viec cho app quay lai foreground roi moi poll.
         var ready = false
-        for _ in 0..<30 {
+        let deadline = Date().addingTimeInterval(45)
+        while Date() < deadline {
             if Task.isCancelled { break }
+            await prepareTunnelPoll()
             if await isTunnelReadyForCurrentNetwork() {
                 ready = true
                 break
@@ -147,14 +259,21 @@ final class RefreshVPNController {
             // ca dem nhu truoc day — luot khac co the dang giu), va
             // chi tat VPN khi chinh lan nay vua bat no len.
             lock.withLock { _vpnOwnerCount = max(0, _vpnOwnerCount - 1) }
-            if !vpnWasAlreadyUp {
-                vpnEnabledByRefresh = false
-                _ = await MainActor.run { UIApplication.shared.open(Self.vpnDisableURL) }
-                debugLog("[VPN] Tunnel không lên sau 30 giây — tắt VPN do lần này bật (nguồn: \(owner))")
-            } else {
-                debugLog("[VPN] Tunnel không sẵn sàng sau 30 giây — giữ nguyên VPN người dùng đã bật (nguồn: \(owner))")
+            // Build 33: ham da len (co utun) ma minimuxer chua san
+            // sang thi KHONG tat ham — truoc day tat luon Clash Mi
+            // vua bat roi ben goi van chay gia han khong ham, treo
+            // o buoc sau. Chi tat khi ham that su khong len.
+            let tunnelUpNow = Minimuxer.shared.network.activeInterfaces.contains {
+                $0.name.lowercased().hasPrefix("utun")
             }
-            throw OperationError.refreshVPNFailed(reason: "LocalDevVPN không kết nối được.")
+            if !vpnWasAlreadyUp && !tunnelUpNow {
+                vpnEnabledByRefresh = false
+                _ = await MainActor.run { Self.openDisableURL() }
+                debugLog("[VPN] Tunnel không lên sau 45 giây — tắt VPN do lần này bật (nguồn: \(owner))")
+            } else {
+                debugLog("[VPN] Tunnel chưa sẵn sàng sau 45 giây — giữ nguyên hầm đang bật (nguồn: \(owner))")
+            }
+            throw OperationError.refreshVPNFailed(reason: "\(Self.currentProvider.displayName) chưa sẵn sàng sau 45 giây. Kiểm tra hầm \(Self.currentProvider.displayName) đã bật và hồ sơ vòng lặp đã chọn đúng, rồi thử lại.")
         }
         debugLog("[VPN] VPN sẵn sàng (nguồn: \(owner))")
     }
@@ -176,7 +295,7 @@ final class RefreshVPNController {
         }
         debugLog("[VPN] Tắt VPN — hết lượt giữ (nguồn: \(owner))")
         vpnEnabledByRefresh = false
-        _ = await MainActor.run { UIApplication.shared.open(Self.vpnDisableURL) }
+        _ = await MainActor.run { Self.openDisableURL() }
     }
 
     /// Chay `work` (gia han) trong cua so VPN: bat VPN neu can, chay xong
@@ -194,6 +313,14 @@ final class RefreshVPNController {
             try await work()
             return
         }
+        // Build 29: duong WireGuard dung EMProxy lam may chu vong lap,
+        // khong bat/tat qua URL scheme — khoi dong EMProxy roi chay.
+        if Self.currentProvider == .wireGuard {
+            UserDefaults.standard.enableEMPforWireguard = true
+            try? await startEMProxy()
+            try await work()
+            return
+        }
         // EMProxy/WireGuard la transport thay the — khong dung LocalDevVPN.
         guard !UserDefaults.standard.enableEMPforWireguard else {
             try await work()
@@ -204,8 +331,9 @@ final class RefreshVPNController {
             try await work()
             return
         }
-        // Chua cai LocalDevVPN — chay y nhu cu (loi noVPN hien co se bao).
-        let canOpenVPN = await MainActor.run { UIApplication.shared.canOpenURL(Self.vpnSchemeURL) }
+        // Chua cai app VPN dang chon — chay y nhu cu (loi noVPN hien co se bao).
+        let schemeURL = Self.currentProvider.schemeURL
+        let canOpenVPN = await MainActor.run { UIApplication.shared.canOpenURL(schemeURL) }
         guard canOpenVPN else {
             try await work()
             return
@@ -245,19 +373,35 @@ final class RefreshVPNController {
     /// không bật được). Lượt khác đang giữ VPN thì dùng chung lượt
     /// (không mở enable lần 2) — build 11.
     func beginVPNForInstall(owner: String = "cài đặt") async -> Bool {
-        guard UserDefaults.standard.nvdVPNOnlyDuringRefresh else { return false }
-        guard ConnectionConfig.shared.useLocalVPN else { return false }
-        guard !UserDefaults.standard.enableEMPforWireguard else { return false }
-        if await isTunnelReadyForCurrentNetwork() { return false }
-        let canOpenVPN = await MainActor.run { UIApplication.shared.canOpenURL(Self.vpnSchemeURL) }
-        guard canOpenVPN else { return false }
-
         do {
-            try await acquireVPN(owner: owner)
-            return true
+            return try await beginVPNOrThrow(owner: owner)
         } catch {
             return false
         }
+    }
+
+    /// Build 33: ban nem loi cua beginVPNForInstall cho Gia han tat
+    /// ca — truoc day loi bat ham bi nuot (tra false) roi gia han
+    /// van chay khong ham va treo song Siri. Tra true khi dang giu
+    /// 1 luot so huu, false khi khong can giu (da san sang/remote/
+    /// EMProxy/WireGuard), nem loi ro rang khi bat ham that bai.
+    func beginVPNOrThrow(owner: String = "cài đặt") async throws -> Bool {
+        guard UserDefaults.standard.nvdVPNOnlyDuringRefresh else { return false }
+        guard ConnectionConfig.shared.useLocalVPN else { return false }
+        // Build 29: WireGuard — khoi dong EMProxy, khong giu luot so huu.
+        if Self.currentProvider == .wireGuard {
+            UserDefaults.standard.enableEMPforWireguard = true
+            try? await startEMProxy()
+            return false
+        }
+        guard !UserDefaults.standard.enableEMPforWireguard else { return false }
+        if await isTunnelReadyForCurrentNetwork() { return false }
+        let schemeURL = Self.currentProvider.schemeURL
+        let canOpenVPN = await MainActor.run { UIApplication.shared.canOpenURL(schemeURL) }
+        guard canOpenVPN else { return false }
+
+        try await acquireVPN(owner: owner)
+        return true
     }
 
     /// Tắt VPN sau khi cài xong — chỉ nhả lượt sở hữu của lần cài này;
@@ -304,7 +448,7 @@ final class RefreshVPNController {
         }
         UserDefaults.standard.nvdVPNEnabledByShortcutAt = 0
         debugLog("[VPN] Tắt VPN do phím tắt đã bật (dọn dẹp)")
-        _ = await MainActor.run { UIApplication.shared.open(Self.vpnDisableURL) }
+        _ = await MainActor.run { Self.openDisableURL() }
     }
 
     /// Tat VPN chi khi chinh wrapper nay da bat no. Goi sau moi lan gia
@@ -322,7 +466,7 @@ final class RefreshVPNController {
         }
         debugLog("[VPN] Tắt VPN lúc mở app (dọn dẹp phiên trước)")
         vpnEnabledByRefresh = false
-        _ = await MainActor.run { UIApplication.shared.open(Self.vpnDisableURL) }
+        _ = await MainActor.run { Self.openDisableURL() }
     }
 
     /// Goi tu AppBootManager.performBootSequence(): neu app bi tat giua

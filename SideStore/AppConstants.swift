@@ -160,13 +160,13 @@ public enum AppConstants {
     }
 
     public enum Shortcuts {
-        public static let defaultTurnOffDataShortcutName = "TurnOffData"
-        public static let defaultTurnOnDataShortcutName  = "TurnOnData"
+        public static let defaultTurnOffDataShortcutName = "Tắt 5G"
+        public static let defaultTurnOnDataShortcutName  = "Bật 5G"
         public static let defaultTurnOffDataBaseDelay: TimeInterval = 1.0
         public static let defaultTurnOnDataBaseDelay: TimeInterval  = 1.0
 
-        public static let turnOffDataURL = URL(string: "shortcuts://run-shortcut?name=TurnOffData")!
-        public static let turnOnDataURL  = URL(string: "shortcuts://run-shortcut?name=TurnOnData")!
+        public static let turnOffDataURL = URL(string: "shortcuts://run-shortcut?name=T%E1%BA%AFt%205G")!
+        public static let turnOnDataURL  = URL(string: "shortcuts://run-shortcut?name=B%E1%BA%ADt%205G")!
     }
 
     public enum Installation {

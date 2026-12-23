@@ -907,7 +907,21 @@ private extension MyAppsViewController
             // beginVPNForInstall chi tra true khi tunnel
             // da san sang; tra false thi gia han chay y nhu cu.
             // (Bo donate intent Siri o day — anh bao khong dung Siri.)
-            let vpnTurnedOn = await RefreshVPNController.shared.beginVPNForInstall(owner: "gia hạn tất cả")
+            // Build 33: bat ham that bai thi dung ngay + bao loi ro
+            // rang, khong chay gia han khong ham roi treo song Siri.
+            let vpnTurnedOn: Bool
+            do {
+                vpnTurnedOn = try await RefreshVPNController.shared.beginVPNOrThrow(owner: "gia hạn tất cả")
+            } catch {
+                self.isRefreshingAllApps = false
+                if let activeAppsHeader = self.collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: Section.activeApps.rawValue)) as? InstalledAppsCollectionHeaderView {
+                    activeAppsHeader.setRefreshingAllApps(false)
+                    activeAppsHeader.button.accessibilityLabel = nil
+                }
+                self.reconfigureVisibleCells()
+                ToastView(error: error, opensLog: true).show(in: self)
+                return
+            }
 
             self.refresh(installedApps) { (result) in
                 DispatchQueue.main.async {

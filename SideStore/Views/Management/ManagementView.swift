@@ -59,6 +59,38 @@ struct ManagementView: View
     @State private var certificatesSummaryText: String = NSLocalizedString("Manage the signing certificates of your Apple ID.", comment: "")
     // NVD Sideload 1.0 build 9: hang dia chi VPN loopback (chi hien thi).
     @State private var loopbackAddressText: String = AppConstants.Connection.defaultRemoteServerIP
+    // NVD 1.2 build 29 (ban thu VPN du phong): duong VPN vong lap dang
+    // chon + tep ho so dang chia se (Clash Mi YAML / WireGuard .conf).
+    @State private var vpnProvider: String = UserDefaults.standard.nvdVPNProvider
+    // NVD 1.2 build 29 (ban thu): ten phim tat du lieu di dong,
+    // mac dinh "Tat 5G" / "Bat 5G", sua duoc trong tab Quan ly.
+    // Gia tri cu "TurnOffData"/"TurnOnData" da luu tren may duoc
+    // doi sang ten moi ngay khi mo tab (chi doi dung 2 ten cu).
+    @State private var turnOffShortcutName: String = ManagementView.migratedShortcutName(
+        current: UserDefaults.standard.turnOffDataShortcutName, old: "TurnOffData", new: "Tắt 5G")
+    @State private var turnOnShortcutName: String = ManagementView.migratedShortcutName(
+        current: UserDefaults.standard.turnOnDataShortcutName, old: "TurnOnData", new: "Bật 5G")
+
+    private static func migratedShortcutName(current: String, old: String, new: String) -> String
+    {
+        return current == old ? new : current
+    }
+    // Build 31: ten VPN dang chon de tieu de/mo ta muc cai dat doi
+    // theo lua chon (Clash Mi / WireGuard / LocalDevVPN).
+    private var vpnProviderDisplayName: String
+    {
+        switch vpnProvider {
+        case "clashmi": return "Clash Mi"
+        case "wireguard": return "WireGuard"
+        default: return "LocalDevVPN"
+        }
+    }
+    // Build 30: trang thai focus o nhap ten phim tat — khong tu focus
+    // khi mo man hinh, cham ngoai / nut Xong thi an ban phim.
+    private enum ShortcutNameField { case turnOff, turnOn }
+    @FocusState private var focusedShortcutField: ShortcutNameField?
+    @State private var shareFileURL: URL?
+    @State private var showingShareFile = false
 
     private let vpnSchemeURL = URL(string: "localdevvpn://")!
     private let vpnConnectURL = URL(string: "localdevvpn://enable?scheme=nvdsideload")!
@@ -156,10 +188,10 @@ struct ManagementView: View
                 .nvdBeamBorder(shape: .rounded(16), style: .small)
 
                 // (3) Nhom Ket noi VPN — cong tac lon.
-                dashboardGroup(title: NSLocalizedString("LocalDevVPN", comment: ""), icon: "network") {
+                dashboardGroup(title: vpnProviderDisplayName, icon: "network") {
                     bigToggle(
                         icon: "power",
-                        title: NSLocalizedString("Auto-enable LocalDevVPN", comment: ""),
+                        title: String(format: NSLocalizedString("Auto-enable %@", comment: ""), vpnProviderDisplayName),
                         subtitle: NSLocalizedString("NVD Sideload connects to the device through a local loopback VPN. When this is off, the app uses a remote server instead.", comment: ""),
                         isOn: Binding(
                             get: { useLocalVPN },
@@ -173,7 +205,7 @@ struct ManagementView: View
                     bigToggle(
                         icon: "timer",
                         title: NSLocalizedString("Only enable VPN during refresh", comment: ""),
-                        subtitle: NSLocalizedString("When \"Only enable VPN during refresh\" is on, the VPN is switched on for the refresh and off again afterwards. It only applies when the connection mode is LocalDevVPN (not EMProxy/WireGuard, not a remote server).", comment: ""),
+                        subtitle: String(format: NSLocalizedString("When \"Only enable VPN during refresh\" is on, %@ is switched on for the refresh and off again afterwards. It only applies to the loopback VPN connection mode, not a remote server.", comment: ""), vpnProviderDisplayName),
                         isOn: Binding(
                             get: { vpnOnlyDuringRefresh },
                             set: { newValue in
@@ -182,6 +214,73 @@ struct ManagementView: View
                             }
                         )
                     )
+                    // NVD 1.2 build 29 (ban thu): chon duong VPN vong
+                    // lap — Clash Mi / LocalDevVPN / WireGuard. Mac
+                    // dinh giu LocalDevVPN nhu cu; chi doi khi nguoi
+                    // dung cham chon o day.
+                    Divider()
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(NSLocalizedString("Loopback VPN Provider", comment: ""))
+                            .font(.headline)
+                        Text(NSLocalizedString("LocalDevVPN was removed from the App Store. Clash Mi and WireGuard are backup loopback VPNs; the current default stays until you switch here.", comment: ""))
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                        vpnProviderRow(
+                            id: "clashmi",
+                            title: "Clash Mi",
+                            subtitle: NSLocalizedString("Recommended backup. Works on Wi-Fi and mobile data; the app turns it on only during refresh and install.", comment: "")
+                        )
+                        vpnProviderRow(
+                            id: "localdevvpn",
+                            title: "LocalDevVPN",
+                            subtitle: NSLocalizedString("Current default. Works on Wi-Fi and mobile data if already installed; no longer on the App Store.", comment: "")
+                        )
+                        vpnProviderRow(
+                            id: "wireguard",
+                            title: "WireGuard",
+                            subtitle: NSLocalizedString("Wi-Fi only. Turn it on manually or with On-Demand in WireGuard; it does not work on mobile data.", comment: "")
+                        )
+                    }
+                    if vpnProvider == "clashmi"
+                    {
+                        Divider()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(NSLocalizedString("Clash Mi setup: 1) Install Clash Mi from the App Store. 2) Add the loopback profile below. 3) Allow the VPN configuration when iOS asks. Then refresh as usual; the app switches Clash Mi on and off by itself.", comment: ""))
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                            vpnActionButton(title: NSLocalizedString("Add Clash Mi Loopback Profile", comment: "")) {
+                                shareClashProfile()
+                            }
+                            vpnActionButton(title: isVPNConnected ? NSLocalizedString("Disable Clash Mi", comment: "") : NSLocalizedString("Enable Clash Mi", comment: "")) {
+                                UIApplication.shared.open(URL(string: isVPNConnected ? "clash://disconnect?background=true" : "clash://connect?background=true")!)
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { checkVPNStatus() }
+                            }
+                            if !UIApplication.shared.canOpenURL(URL(string: "clash://")!)
+                            {
+                                vpnActionButton(title: NSLocalizedString("Get Clash Mi on App Store", comment: "")) {
+                                    UIApplication.shared.open(URL(string: "https://apps.apple.com/search?term=Clash%20Mi")!)
+                                }
+                            }
+                        }
+                    }
+                    if vpnProvider == "wireguard"
+                    {
+                        Divider()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(NSLocalizedString("WireGuard setup: 1) Install WireGuard from the App Store. 2) Share the tunnel profile below into WireGuard. 3) Turn the tunnel on manually, or enable On-Demand for Wi-Fi. Wi-Fi only; mobile data does not work on this path.", comment: ""))
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                            vpnActionButton(title: NSLocalizedString("Share WireGuard Tunnel Profile", comment: "")) {
+                                shareWireGuardProfile()
+                            }
+                            if !UIApplication.shared.canOpenURL(URL(string: "wireguard://")!)
+                            {
+                                vpnActionButton(title: NSLocalizedString("Get WireGuard on App Store", comment: "")) {
+                                    UIApplication.shared.open(URL(string: "https://apps.apple.com/search?term=WireGuard")!)
+                                }
+                            }
+                        }
+                    }
                     // NVD Sideload 1.0 build 9: hang dia chi VPN loopback
                     // (chi hien thi; hoc ∞Sideload) — dia chi override
                     // neu co, khong thi mac dinh 10.7.0.1.
@@ -191,8 +290,54 @@ struct ManagementView: View
                         value: loopbackAddressText,
                         valueColor: .secondary
                     )
+                    // NVD 1.2 build 29 (ban thu): o nhap ten phim tat
+                    // tat/bat du lieu di dong. Luu ngay khi sua vao
+                    // UserDefaults turnOff/turnOnDataShortcutName;
+                    // CellularRefreshManager doc ten nay va ma hoa
+                    // URL shortcuts://run-shortcut bang URLComponents
+                    // (dau tieng Viet + khoang trang duoc ma hoa dung).
                     Divider()
-                    if isVPNInstalledState
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(NSLocalizedString("Mobile Data Shortcut Names", comment: ""))
+                            .font(.headline)
+                        Text(NSLocalizedString("Names of the Shortcuts that turn mobile data off and on during refresh. Rename the shortcuts in the Shortcuts app to match, or edit the names here.", comment: ""))
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                        HStack(spacing: 8) {
+                            Text(NSLocalizedString("Turn data off", comment: ""))
+                                .font(.subheadline)
+                            TextField("Tắt 5G", text: $turnOffShortcutName)
+                                .focused($focusedShortcutField, equals: .turnOff)
+                                .submitLabel(.done)
+                                .onSubmit { focusedShortcutField = nil }
+                                .textFieldStyle(.roundedBorder)
+                                .autocorrectionDisabled(true)
+                                .onChange(of: turnOffShortcutName) { newValue in
+                                    UserDefaults.standard.turnOffDataShortcutName = newValue
+                                }
+                        }
+                        HStack(spacing: 8) {
+                            Text(NSLocalizedString("Turn data on", comment: ""))
+                                .font(.subheadline)
+                            TextField("Bật 5G", text: $turnOnShortcutName)
+                                .focused($focusedShortcutField, equals: .turnOn)
+                                .submitLabel(.done)
+                                .onSubmit { focusedShortcutField = nil }
+                                .textFieldStyle(.roundedBorder)
+                                .autocorrectionDisabled(true)
+                                .onChange(of: turnOnShortcutName) { newValue in
+                                    UserDefaults.standard.turnOnDataShortcutName = newValue
+                                }
+                        }
+                    }
+                    .onAppear {
+                        // Ghi ten da doi (neu con ten cu) xuong
+                        // UserDefaults de lan gia han sau dung ten moi.
+                        UserDefaults.standard.turnOffDataShortcutName = turnOffShortcutName
+                        UserDefaults.standard.turnOnDataShortcutName = turnOnShortcutName
+                    }
+                    Divider()
+                    if vpnProvider == "localdevvpn" && isVPNInstalledState
                     {
                         // NVD Sideload 1.0 build 11: nut theo dung trang
                         // thai that (isVPNConnected) — dang bat thi hien
@@ -217,7 +362,7 @@ struct ManagementView: View
                         }
                         .buttonStyle(.plain)
                     }
-                    else
+                    else if vpnProvider == "localdevvpn"
                     {
                         SwiftUI.Button(action: {
                             UIApplication.shared.open(appStoreURL)
@@ -340,7 +485,32 @@ struct ManagementView: View
         .sheet(isPresented: $showingCertificates, onDismiss: { refreshCertificatesSummary() }) {
             NVDCertificatesView()
         }
+        // Build 29: chia se tep ho so VPN (Clash Mi / WireGuard).
+        .sheet(isPresented: $showingShareFile) {
+            if let shareFileURL
+            {
+                ActivityViewController(items: [shareFileURL])
+            }
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .background {
+            // Cham vung trong ngoai o nhap thi an ban phim; cham vao
+            // o nhap/nut bam thi view con xu ly truoc, khong bi an.
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { focusedShortcutField = nil }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                SwiftUI.Button(NSLocalizedString("Done", comment: "")) {
+                    focusedShortcutField = nil
+                }
+            }
+        }
         .onAppear {
+            // Build 30: khong de ban phim tu bat khi mo tab Quan ly.
+            focusedShortcutField = nil
             // NVD 1.2 build 3 (muc 3): mo app luc chua ghep doi tren
             // iOS 27, hop de nghi tu ghep doi da mo san man nay khi
             // sang tab Quan ly.
@@ -351,6 +521,123 @@ struct ManagementView: View
         }
     }
 
+
+    // Build 29: hang chon duong VPN + nut hanh dong + chia se ho so.
+    private func vpnProviderRow(id: String, title: String, subtitle: String) -> some View
+    {
+        SwiftUI.Button(action: {
+            vpnProvider = id
+            UserDefaults.standard.nvdVPNProvider = id
+            // WireGuard can EMProxy lam may chu vong lap; hai duong kia
+            // tu dao goi tin nen tat EMProxy de khong tranh cong 51820.
+            UserDefaults.standard.enableEMPforWireguard = (id == "wireguard")
+            if id == "wireguard"
+            {
+                Task { try? await startEMProxy() }
+            }
+            checkVPNStatus()
+        }) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: vpnProvider == id ? "checkmark.circle.fill" : "circle")
+                    .foregroundColor(Color.nvdDoomAccent)
+                    .font(.title3)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    Text(subtitle)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func vpnActionButton(title: String, action: @escaping () -> Void) -> some View
+    {
+        SwiftUI.Button(action: action) {
+            Text(title)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .nvdGlass(tint: Color.nvdDoomAccent.opacity(0.15), shape: Capsule())
+                .nvdBeamBorder(shape: .capsule, style: .small)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func shareClashProfile()
+    {
+        // Ho so vong lap Clash Mi: chi 10.7.0.1/32 di qua tun va duoc
+        // dao ve chinh may; ghi ca route-address lan
+        // inet4-route-address de Clash Mi khong lay tuyen mac dinh
+        // (thanh VPN toan ham) tren iOS 27.
+        let yaml = """
+        mode: rule
+        ipv6: false
+        proxies:
+          - name: TrucTiep
+            type: direct
+        proxy-groups:
+          - name: NVD
+            type: select
+            proxies:
+              - TrucTiep
+        rules:
+          - MATCH,DIRECT
+        dns:
+          enable: true
+          ipv6: false
+          enhanced-mode: redir-host
+          fake-ip-range: 10.7.1.1/16
+          nameserver:
+            - 1.1.1.1
+            - 8.8.8.8
+            - 9.9.9.9
+            - tls://1.1.1.1
+            - tls://8.8.8.8
+        tun:
+          enable: true
+          stack: gvisor
+          mtu: 1280
+          auto-route: true
+          dns-hijack:
+            - any:53
+          loopback-address:
+            - 10.7.0.1
+          route-address:
+            - 10.7.0.0/16
+            - 172.19.0.0/16
+            - fdfe:dcbe:9876::/126
+          route-exclude-address:
+            - 0.0.0.0/0
+          inet4-route-address:
+            - 10.7.0.0/16
+            - 172.19.0.0/16
+          inet6-route-address:
+            - fdfe:dcbe:9876::/126
+          inet4-route-exclude-address:
+            - 0.0.0.0/0
+        """
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("NVD-Loopback.yaml")
+        try? yaml.write(to: url, atomically: true, encoding: .utf8)
+        shareFileURL = url
+        showingShareFile = true
+    }
+
+    private func shareWireGuardProfile()
+    {
+        // Cau hinh duong ham vong lap san co trong bundle
+        // (NVDSideload.conf). Khong ghi noi dung tep ra log.
+        if let bundled = Bundle.main.url(forResource: "NVDSideload", withExtension: "conf")
+        {
+            shareFileURL = bundled
+            showingShareFile = true
+        }
+    }
 
     private func statusRow(title: String, value: String, valueColor: Color) -> some View
     {
@@ -408,7 +695,7 @@ struct ManagementView: View
         // LocalDevVPN" (nut Tai/Bat/Tat doc @State nay — xem tren).
         isVPNInstalledState = UIApplication.shared.canOpenURL(vpnSchemeURL)
         let interfaces = Minimuxer.shared.network.activeInterfaces
-        if interfaces.contains(where: { $0.name.lowercased().hasPrefix("utun") && $0.ip.hasPrefix("10.7.") })
+        if interfaces.contains(where: { $0.name.lowercased().hasPrefix("utun") && (vpnProvider == "clashmi" || $0.ip.hasPrefix("10.7.")) })
         {
             isVPNConnected = true
             return
@@ -794,7 +1081,7 @@ struct NVDSelfPairView: View
                                     .font(.footnote)
                                     .foregroundColor(.secondary)
                             case .failed:
-                                Text(NSLocalizedString("Could not load the pairing file into the connection (usually because the VPN is off). The file is saved — turn on LocalDevVPN, then tap “Check Connection” in the Manage tab.", comment: ""))
+                                Text(String(format: NSLocalizedString("Could not load the pairing file into the connection (usually because the VPN is off). The file is saved — turn on %@, then tap “Check Connection” in the Manage tab.", comment: ""), RefreshVPNController.currentProvider.displayName))
                                     .font(.footnote)
                                     .foregroundColor(.secondary)
                             }

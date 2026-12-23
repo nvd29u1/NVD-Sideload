@@ -16,12 +16,12 @@ import UIKit
 struct DisableVPNIntent: AppIntent
 {
     static var title: LocalizedStringResource = "Tắt VPN"
-    static var description = IntentDescription("Tắt LocalDevVPN sau khi NVD Sideload đã gia hạn xong, để tiết kiệm pin.")
+    static var description = IntentDescription("Tắt VPN vòng lặp sau khi NVD Sideload đã gia hạn xong, để tiết kiệm pin.")
     static var openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & OpensIntent
     {
         RefreshVPNController.shared.clearVPNEnabledByShortcut()
-        return .result(opensIntent: OpenURLIntent(RefreshVPNController.vpnDisableURL))
+        return .result(opensIntent: OpenURLIntent(RefreshVPNController.currentProvider.disableURL ?? RefreshVPNController.vpnDisableURL))
     }
 }

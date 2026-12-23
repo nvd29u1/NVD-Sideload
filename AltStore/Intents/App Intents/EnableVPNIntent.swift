@@ -18,7 +18,7 @@ import UIKit
 struct EnableVPNIntent: AppIntent
 {
     static var title: LocalizedStringResource = "Bật VPN"
-    static var description = IntentDescription("Bật LocalDevVPN để NVD Sideload kết nối với thiết bị và gia hạn ứng dụng.")
+    static var description = IntentDescription("Bật VPN vòng lặp để NVD Sideload kết nối với thiết bị và gia hạn ứng dụng.")
     static var openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & OpensIntent
@@ -26,6 +26,6 @@ struct EnableVPNIntent: AppIntent
         // Ghi dau: VPN do tu dong hoa bat — luot gia han sau do se tat
         // (xem RefreshVPNController.endVPNIfEnabledByShortcut).
         RefreshVPNController.shared.noteVPNEnabledByShortcut()
-        return .result(opensIntent: OpenURLIntent(RefreshVPNController.vpnEnableURL))
+        return .result(opensIntent: OpenURLIntent(RefreshVPNController.currentProvider.enableURL ?? RefreshVPNController.vpnEnableURL))
     }
 }

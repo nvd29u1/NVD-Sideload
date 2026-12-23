@@ -97,7 +97,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .invalidResponse(let reason):
             return "Invalid server response: \(reason)"
         case .invalidVPN(let reason):
-            return "VPN Connection Error:\n\(reason)\n\nPlease make sure LocalDevVPN is connected and running properly."
+            return "VPN Connection Error:\n\(reason)\n\nPlease make sure \(RefreshVPNController.currentProvider.displayName) is connected and running properly."
         case .minimuxerNotStarted(let reason):
             return "Minimuxer has not been started yet: \(reason)\n\nPlease complete pairing or start minimuxer before performing operations."
         case .missingAppBundle(let reason):
@@ -115,7 +115,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .noDevice(let reason):
             return "Không tới được máy:\n\(reason)\n\nKiểm tra lại mục Cấu hình kết nối trong Cài đặt."
         case .noVPN(let reason):
-            return "Lỗi kết nối VPN:\n\(reason)\n\nKiểm tra lại LocalDevVPN đã kết nối chưa, hoặc bật đồng bộ qua Wi-Fi cho máy này rồi thử lại."
+            return "Lỗi kết nối VPN:\n\(reason)\n\nKiểm tra lại \(RefreshVPNController.currentProvider.displayName) đã kết nối chưa, hoặc bật đồng bộ qua Wi-Fi cho máy này rồi thử lại."
         case .notReachable(let reason):
             return reason.isEmpty ? "Device is not reachable at the specified IP or Endpoint." : reason
         case .openAppFailed(let name):
@@ -161,7 +161,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
         case .invalidPairingFile:
             return NSLocalizedString("Pair this iPhone on the device.", comment: "")
         case .invalidVPN, .noVPN:
-            return NSLocalizedString("Make sure LocalDevVPN is connected and running!", comment: "")
+            return String(format: NSLocalizedString("Make sure %@ is connected and running!", comment: ""), RefreshVPNController.currentProvider.displayName)
         case .noConnection:
             return NSLocalizedString("Connect to a Wi-Fi network, Bridge or a Wired network connection!", comment: "")
         case .anisetteServerUnavailable:

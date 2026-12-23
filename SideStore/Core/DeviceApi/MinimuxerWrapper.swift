@@ -166,7 +166,16 @@ func applyLocalDevVPNPeerFallbackIfNeeded() async -> Bool {
     // peer do duoc — tren LocalDevVPN /32 10.7.0.1 khong toi duoc nen
     // fetchUDID hong vinh vien. Gio chi dat 10.7.0.1 khi probe that su
     // toi duoc cong lockdownd.
-    if currentOverride.isEmpty && ConnectionConfig.shared.tunnelPeerReachable == false {
+    // NVD 1.2 build 31: chon Clash Mi thi dich bat tay luon la
+    // 10.7.0.1 (loopback-address trong ho so). Khong ghim thi
+    // minimuxer tu do peer tu bang tuyen cua ham Clash Mi
+    // (utun 172.19.0.1, tuyen 10.7.0.0/16 + 172.19.0.0/16) roi roi
+    // xuong IP Wi-Fi cua chinh may: cong 49152 mo TCP duoc nhung
+    // remotepairingd dong bat tay ngay (early EOF, anh test
+    // 22/12 22:26). Zeus/iLoader X ket noi thang 10.7.0.1.
+    // Van probe-gated va khong dung override nguoi dung tu dat.
+    let isClashMi = RefreshVPNController.currentProvider == .clashMi
+    if currentOverride.isEmpty && (isClashMi || ConnectionConfig.shared.tunnelPeerReachable == false) {
         if NetworkUtils.testTCP(ip: "10.7.0.1", port: port, timeoutMs: timeout) {
             debugLog("[NVDSideload] No reachable tunnel peer discovered; default peer 10.7.0.1 answers, using it as override")
             ConnectionConfig.shared.overrideTunnelPeerIp = "10.7.0.1"
@@ -199,13 +208,20 @@ func applyLocalDevVPNPeerFallbackIfNeeded() async -> Bool {
     if changed {
         // Re-bind so minimuxer re-reads the override and refreshes the endpoint.
         await bindConnectionConfig()
+        await minimuxer.network.refreshEndpoint()
     }
     return changed
 }
 
 /// NVD 1.2 build 11: LocalDevVPN dang bat (co utun 10.7.x).
+/// Build 31: ham Clash Mi mang dia chi khac (172.19.0.1, dich
+/// loopback 10.7.0.1 nam trong ho so) nen chon Clash Mi thi chi
+/// can co utun; WireGuard/LocalDevVPN giu nguyen dau 10.7.x.
 func isLocalDevVPNTunnelUp() -> Bool {
-    Minimuxer.shared.network.activeInterfaces.contains(where: { $0.name.lowercased().hasPrefix("utun") && $0.ip.hasPrefix("10.7.") })
+    let clashMi = RefreshVPNController.currentProvider == .clashMi
+    return Minimuxer.shared.network.activeInterfaces.contains(where: {
+        $0.name.lowercased().hasPrefix("utun") && (clashMi || $0.ip.hasPrefix("10.7."))
+    })
 }
 
 /// NVD 1.2 build 11: cho minimuxer san sang sau khi phim tat vua bat
@@ -219,8 +235,7 @@ func waitForMinimuxerTunnelReady(attempts: Int) async -> Bool {
         if case .success(true) = await isMinimuxerReady() { return true }
         // NVD 1.2 build 14: 4G/LTE — lockdownd chi tra loi sau khi tat du
         // lieu di dong (buoc cua tung operation), nen tunnel 10.7.x len la du.
-        if CellularRefreshManager.shared.isCellularMode,
-           Minimuxer.shared.network.activeInterfaces.contains(where: { $0.name.lowercased().hasPrefix("utun") && $0.ip.hasPrefix("10.7.") }) {
+        if CellularRefreshManager.shared.isCellularMode, isLocalDevVPNTunnelUp() {
             return true
         }
         if i < attempts - 1 { try? await Task.sleep(nanoseconds: 1_000_000_000) }
@@ -328,7 +343,7 @@ public func isMinimuxerReady() async -> Result<Bool, MinimuxerError> {
     // LocalDevVPN dang mo — hotspot/airplane-mode loopback van toi duoc
     // thiet bi khi khong co Wi-Fi. Chi thay doi bao cao readiness, khong
     // cham discovery/peer (khong sua FetchUDID).
-    let isTunnelUp = Minimuxer.shared.network.activeInterfaces.contains(where: { $0.name.lowercased().hasPrefix("utun") && $0.ip.hasPrefix("10.7.") })
+    let isTunnelUp = isLocalDevVPNTunnelUp()
     return await minimuxer.core.isReady(withNetworkCheck: !isEnabled && !isTunnelUp)
 }
 
@@ -351,6 +366,13 @@ func nvdClearSelfWifiOverrideIfNeeded() async -> Bool {
 
 public func ensureMinimuxerReady() async throws {
     await nvdClearSelfWifiOverrideIfNeeded()
+    // Build 31: ghim dich 10.7.0.1 cho Clash Mi TRUOC kiem tra san
+    // sang, vi isReady tu fetchUDID o endpoint hien tai — endpoint
+    // sai (IP Wi-Fi chinh may) thi bat tay chet early EOF truoc khi
+    // fallback sau loi kip chay.
+    if RefreshVPNController.currentProvider == .clashMi {
+        _ = await applyLocalDevVPNPeerFallbackIfNeeded()
+    }
     if CellularRefreshManager.shared.isEnabled && UserDefaults.standard.enableEMPforWireguard {
         throw OperationError.invalidVPN(
             reason: "WireGuard VPN is not supported with Cellular Refresh because iOS pauses the WireGuard tunnel when cellular data is toggled off."
@@ -364,11 +386,9 @@ public func ensureMinimuxerReady() async throws {
     // doi may san sang (CellularRefreshManager.turnOffDataIfNeeded).
     // Neu ben goi da tat du lieu roi (vd lay UDID) thi kiem tra nhu thuong.
     if CellularRefreshManager.shared.isCellularMode && !CellularRefreshManager.shared.isDataTurnedOff {
-        let tunnelUp = Minimuxer.shared.network.activeInterfaces.contains {
-            $0.name.lowercased().hasPrefix("utun") && $0.ip.hasPrefix("10.7.")
-        }
-        guard tunnelUp else {
-            throw OperationError.noVPN(reason: "Đang dùng 4G/LTE nhưng LocalDevVPN chưa kết nối. Mở LocalDevVPN, bấm Connect rồi thử lại.")
+        guard isLocalDevVPNTunnelUp() else {
+            let provider = RefreshVPNController.currentProvider.displayName
+            throw OperationError.noVPN(reason: "Đang dùng 4G/LTE nhưng \(provider) chưa kết nối. Mở \(provider), bấm Connect rồi thử lại.")
         }
         debugLog("[NVDSideload] Cellular mode: tunnel 10.7.x up, deferring device readiness until cellular data is turned off")
         return
@@ -845,6 +865,7 @@ func nvdConnectionDiagnostics() -> String {
     var lines: [String] = []
     lines.append("Tệp ghép nối: \(minimuxer.gateway.pairingFileType.rawValue), cổng \(port)")
     lines.append("LocalVPN: \(ConnectionConfig.shared.useLocalVPN ? "bật" : "tắt"), override: \(override.isEmpty ? "-" : override)")
+    lines.append("Đường VPN: \(RefreshVPNController.currentProvider.displayName), peer dò được: \(ConnectionConfig.shared.tunnelPeerIp ?? "-")")
     lines.append("Giao diện: \(ifaces.isEmpty ? "-" : ifaces)")
     lines.append("Dò 10.7.0.1:\(port): \(probe10701 ? "OK" : "không tới")")
     if !wifiIp.isEmpty { lines.append("Dò Wi-Fi \(wifiIp):\(port): \(probeWifi ? "OK" : "không tới")") }

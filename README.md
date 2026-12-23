@@ -14,20 +14,27 @@
 
 ## Cài đặt
 
-- Tải `NVDSideload-v1.ipa` ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases), cài lên máy bằng Apple ID của bạn.
-- Cài app LocalDevVPN (miễn phí trên App Store) để có tunnel VPN cục bộ.
+- Tải file IPA mới nhất ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases), cài lên máy bằng Apple ID của bạn.
+- Chọn một ứng dụng VPN vòng lặp ở tab Quản lý: Clash Mi, LocalDevVPN hoặc WireGuard. LocalDevVPN đã bị gỡ khỏi App Store, máy đã cài sẵn thì vẫn dùng được, máy mới nên dùng Clash Mi.
 - Mở NVD Sideload, đăng nhập Apple ID, ghép đôi máy một lần, rồi nhập file IPA để ký và cài.
+
+## Chọn VPN vòng lặp
+
+- **Clash Mi**: cài Clash Mi từ App Store, vào tab Quản lý chọn Clash Mi, bấm thêm hồ sơ vòng lặp rồi chọn Clash Mi trong bảng chia sẻ, cho phép cấu hình VPN khi iOS hỏi. Chạy cả Wi-Fi lẫn 4G, ứng dụng tự bật hầm khi gia hạn, xong tự tắt.
+- **LocalDevVPN**: chỉ dành cho máy đã cài sẵn, vì ứng dụng đã bị gỡ khỏi App Store. Chạy cả Wi-Fi lẫn 4G.
+- **WireGuard**: vào tab Quản lý chọn WireGuard, chia sẻ hồ sơ đường hầm vào WireGuard, bật thủ công hoặc đặt On-Demand. Chỉ chạy trên Wi-Fi, không chạy trên 4G.
 
 ## Gia hạn
 
 - Mở tab Ứng dụng của tôi, bấm "Gia hạn tất cả" để gia hạn các app đã ký.
 - Gia hạn chạy qua Wi-Fi, nếu Wi-Fi tắt thì dùng 4G.
-- Bật LocalDevVPN trong lúc gia hạn, gia hạn xong tắt VPN để tiết kiệm pin.
+- VPN vòng lặp được bật trong lúc gia hạn, gia hạn xong tự tắt để tiết kiệm pin.
+- Gia hạn bằng 4G cần hai phím tắt dữ liệu di động tên "Tắt 5G" và "Bật 5G". Đổi tên phím tắt trong ứng dụng Phím tắt cho khớp, hoặc sửa tên ở tab Quản lý.
 
 ## Tự động hoá
 
 - Dùng Phím tắt (Shortcuts) để tự động gia hạn vào giờ bạn chọn, ví dụ 23:55 mỗi ngày.
-- Trong phím tắt: bật LocalDevVPN, chờ 5 giây, chạy tác vụ "Gia hạn ngay" của NVD Sideload, chờ 5 giây, tắt LocalDevVPN.
+- Trong phím tắt: bật VPN vòng lặp đang chọn, chờ 5 giây, chạy tác vụ "Gia hạn ngay" của NVD Sideload, chờ 5 giây, tắt VPN.
 - Đặt giờ tự động hoá trong ứng dụng Phím tắt theo ý bạn. Trong app không có hẹn giờ sẵn.
 - Phím tắt mẫu:
   - [gia hạn NVDsideload](https://www.icloud.com/shortcuts/62f07e7b64224ca397f58e03f709064f)

@@ -218,11 +218,11 @@ public extension UserDefaults
         set { self.set(newValue, forKey: #function) }
     }
     @objc var turnOffDataShortcutName: String {
-        get { self.string(forKey: #function) ?? "TurnOffData" }
+        get { self.string(forKey: #function) ?? "Tắt 5G" }
         set { self.set(newValue, forKey: #function) }
     }
     @objc var turnOnDataShortcutName: String {
-        get { self.string(forKey: #function) ?? "TurnOnData" }
+        get { self.string(forKey: #function) ?? "Bật 5G" }
         set { self.set(newValue, forKey: #function) }
     }
     
@@ -491,6 +491,15 @@ public extension UserDefaults
 
     // NVD 1.2 build 1: co so huu VPN — chi RefreshVPNController set/xoa:
     // true nghia la chinh wrapper nay da bat VPN len de gia han.
+    // NVD 1.2 build 29 (ban thu VPN du phong): duong VPN vong lap
+    // nguoi dung chon thu cong — "localdevvpn" (mac dinh, giu nguyen
+    // hanh vi cu), "clashmi", "wireguard". Chi doi khi nguoi dung
+    // chon trong tab Quan ly; khong tu chuyen mac dinh.
+    @objc var nvdVPNProvider: String {
+        get { self.string(forKey: #function) ?? "localdevvpn" }
+        set { self.set(newValue, forKey: #function) }
+    }
+
     @objc var nvdVPNEnabledByRefresh: Bool {
         get { self.bool(forKey: #function) }
         set { self.set(newValue, forKey: #function) }
@@ -555,6 +564,7 @@ public extension UserDefaults
             #keyPath(UserDefaults.useOnDeviceAnisette): true,
             #keyPath(UserDefaults.useLocalVPN): true,
             #keyPath(UserDefaults.nvdVPNOnlyDuringRefresh): true,
+            #keyPath(UserDefaults.nvdVPNProvider): "localdevvpn",
             #keyPath(UserDefaults.nvdVPNEnabledByRefresh): false,
             #keyPath(UserDefaults.nvdVPNEnabledByShortcutAt): 0,
             #keyPath(UserDefaults.nvdPrivateDatabaseNoticeShown): false,
@@ -592,8 +602,8 @@ public extension UserDefaults
             // (MaintenanceManager) bat lai gia tri nay. Wi-Fi van
             // truoc, 4G du phong — CellularRefreshManager khong doi.
             #keyPath(UserDefaults.isCellularRefreshEnabled): true,
-            #keyPath(UserDefaults.turnOffDataShortcutName): "TurnOffData",
-            #keyPath(UserDefaults.turnOnDataShortcutName): "TurnOnData",
+            #keyPath(UserDefaults.turnOffDataShortcutName): "Tắt 5G",
+            #keyPath(UserDefaults.turnOnDataShortcutName): "Bật 5G",
             #keyPath(UserDefaults.isPairingReset): true,
             #keyPath(UserDefaults.isDebugModeEnabled): false,
             #keyPath(UserDefaults.isDeviceRegistered): false,
