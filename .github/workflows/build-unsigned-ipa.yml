@@ -36,6 +36,25 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Va SideSign GrandSlam khai danh tinh app (build 41)
+        run: |
+          set -euo pipefail
+          # Apple siet GrandSlam tu 25/12/2026: yeu cau xac thuc dau tien
+          # phai khai danh tinh app (capp + header), thieu bi -20970.
+          # SideSign la submodule nen va sau checkout bang patch trong repo.
+          cd Dependencies/SideSign
+          git apply ../../patches/sidesign-grandslam.patch
+          grep -q '"capp"' Sources/DeveloperPortal/Authentication.swift
+          grep -q 'X-Apple-Client-App-Name' Sources/DeveloperPortal/Authentication.swift
+
+      - name: Tai OpenSSL cong khai cho ZSign (build 35)
+        run: |
+          set -euo pipefail
+          rm -rf OpenSSL
+          git clone --depth 1 https://github.com/krzyzanowskim/OpenSSL.git OpenSSL
+          test -d OpenSSL/Frameworks/OpenSSL.xcframework
+          test -d OpenSSL/Frameworks/iphoneos/OpenSSL.framework
+
       - name: Select newest non-beta Xcode
         run: |
           set -euo pipefail
@@ -95,12 +114,18 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "33"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "41"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "27.0"
+          # NVD 1.2 build 40: extension da nhiem LiveProcess phai co trong PlugIns
+          test -d "$APP/PlugIns/LiveProcess.appex"
+          # LiveProcess phai export UIApplicationMain, thieu la da nhiem vang (build 41)
+          nm -gU "$APP/PlugIns/LiveProcess.appex/LiveProcess" | grep -q " _UIApplicationMain$"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "com.NVD.sideload.LiveProcess"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "41"
 
       - name: Fake-sign nested SideloadBackup (giữ App Group)
         run: |
@@ -169,10 +194,12 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "33"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "41"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
+          test -d verify/Payload/NVDSideload.app/PlugIns/LiveProcess.appex
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/PlugIns/LiveProcess.appex/Info.plist)" = "com.NVD.sideload.LiveProcess"
           codesign -dvvv verify/Payload/NVDSideload.app 2>&1 | tail -5
           codesign -d --entitlements :- verify/Payload/NVDSideload.app 2>/dev/null | grep -A2 application-groups
           test -z "$(unzip -l NVDSideload-v1.ipa | grep '\.part' || true)"

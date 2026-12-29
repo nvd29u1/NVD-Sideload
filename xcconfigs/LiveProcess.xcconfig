@@ -1,0 +1,17 @@
+#include "../Build.xcconfig"
+
+// NVD Sideload build 37: extension da nhiem LiveContainer.
+// Release: com.NVD.sideload.LiveProcess (Debug kem team nhu AltWidget).
+PRODUCT_BUNDLE_IDENTIFIER = $(MAIN_BUNDLE_IDENTIFIER).LiveProcess
+CODE_SIGN_ENTITLEMENTS = LiveProcess/LiveProcess.entitlements
+
+// Build 41: LiveProcess khai UIApplicationMain gia, _xpc_objc_uimain tim bang dlsym.
+// Thieu export la extension chet ngay sau buoc 1 (chan doan build 40).
+LD_EXPORT_SYMBOLS = YES
+// LD_EXPORT_SYMBOLS chi bo -no_exported_symbols, chua du: LTO cua project
+// AltStore noi bo hoa UIApplicationMain khong ai tham chieu (CI build 41
+// assert nm that bai, binary khong con chuoi symbol). export_dynamic buoc
+// linker giu va xuat symbol cho _xpc_objc_uimain tim bang dlsym.
+OTHER_LDFLAGS = $(inherited) -Wl,-export_dynamic
+
+#include? "../local.xcconfig"

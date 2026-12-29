@@ -1,0 +1,118 @@
+--- a/Sources/Constants.swift
++++ b/Sources/Constants.swift
+@@ -14,6 +14,11 @@
+         public static let service        = "iCloud"
+         public static let headerVersion  = "1.0.1"
+         public static let authApp        = "com.apple.gs.xcode.auth"
++        // GrandSlam requires the client app identity on the first auth
++        // request since 25/12/2026 (-20970 otherwise); identity matches
++        // the Xcode/AuthKit client info already sent.
++        public static let clientAppName  = "Xcode"
++        public static let clientBundleID = "com.apple.dt.Xcode"
+         public static let userAgent      = "akd/1.0 CFNetwork/3896.200.31 Darwin/27.0.0"
+     }
+ 
+--- a/Sources/DeveloperPortal/Authentication.swift
++++ b/Sources/DeveloperPortal/Authentication.swift
+@@ -496,12 +496,15 @@
+         let trimmedRinfo = anisetteData.routingInfo.trimmingCharacters(in: .whitespacesAndNewlines)
+         let rinfoValue: any Sendable = Int64(trimmedRinfo) ?? anisetteData.routingInfo
+         let safeClientInfo = sanitizeHTTPHeaderValue(anisetteData.clientInfo)
++        let trimmedSerial = anisetteData.serialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
++        let safeSerial = (trimmedSerial.isEmpty || trimmedSerial == "0") ? "C02XL0ABJ1H0" : trimmedSerial
+         return [
+             "bootstrap": true,
+             "icscrec": true,
+             "pbe": false,
+             "prkgen": true,
+             "svct": customHeaders.grandSlam.service,
++            "capp": customHeaders.grandSlam.clientAppName,
+             "loc": anisetteData.locale,
+             "X-Apple-Locale": anisetteData.locale,
+             "X-Apple-I-Locale": anisetteData.locale,
+@@ -510,7 +513,7 @@
+             "X-Mme-Device-Id": anisetteData.deviceID,
+             "X-Apple-I-MD-LU": anisetteData.localUserID,
+             "X-Apple-I-MD-RINFO": rinfoValue,
+-            "X-Apple-I-SRL-NO": anisetteData.serialNumber,
++            "X-Apple-I-SRL-NO": safeSerial,
+             "X-Apple-I-Client-Time": anisetteData.clientTime,
+             "X-Apple-I-TimeZone": anisetteData.timeZone,
+             "X-MMe-Client-Info": safeClientInfo
+@@ -536,7 +539,6 @@
+         request.httpMethod = "POST"
+         request.httpBody = plistData
+ 
+-        let isAppTokens = (requestParameters["o"] as? String) == "apptokens"
+         let ua = sanitizeHTTPHeaderValue(anisetteData.userAgent)
+         let gsUserAgent = !ua.isEmpty ? ua : AnisetteConstants.defaultUserAgent
+ 
+@@ -547,12 +549,14 @@
+             "X-Apple-I-MD-M": anisetteData.machineID,
+             "X-Mme-Device-Id": anisetteData.deviceID,
+             "User-Agent": gsUserAgent,
+-            "Connection": "close"
++            "Connection": "close",
++            // App identity on every auth request, including init/complete:
++            // GrandSlam rejects the first request without it (-20970).
++            "X-Apple-App-Info": h.grandSlam.authApp,
++            "X-Apple-Client-App-Name": h.grandSlam.clientAppName,
++            "X-Apple-I-Client-Bundle-Id": h.grandSlam.clientBundleID,
++            "X-Xcode-Version": xcodeVersion ?? "27.0 (27A5218g)"
+         ]
+-        if isAppTokens {
+-            headers["X-Apple-App-Info"] = h.grandSlam.authApp
+-            headers["X-Xcode-Version"] = xcodeVersion ?? "27.0 (27A5218g)"
+-        }
+         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+ 
+         if let allHeaders = request.allHTTPHeaderFields {
+@@ -1223,6 +1227,8 @@
+             "Content-Type": "application/x-plist",
+             "User-Agent": gsUA,
+             "X-Apple-App-Info": h.grandSlam.authApp,
++            "X-Apple-Client-App-Name": h.grandSlam.clientAppName,
++            "X-Apple-I-Client-Bundle-Id": h.grandSlam.clientBundleID,
+             "X-Xcode-Version": context.xcodeVersion,
+             "X-Apple-Identity-Token": encodedIdentityToken,
+             "X-Apple-I-DSID": context.dsid,
+--- a/Sources/SideSignHeaders.swift
++++ b/Sources/SideSignHeaders.swift
+@@ -27,19 +27,37 @@
+         public var service: String
+         public var headerVersion: String
+         public var authApp: String
++        public var clientAppName: String
++        public var clientBundleID: String
+         public var userAgent: String
+ 
+         public init(
+             service: String = Constants.GrandSlam.service,
+             headerVersion: String = Constants.GrandSlam.headerVersion,
+             authApp: String = Constants.GrandSlam.authApp,
++            clientAppName: String = Constants.GrandSlam.clientAppName,
++            clientBundleID: String = Constants.GrandSlam.clientBundleID,
+             userAgent: String = Constants.GrandSlam.userAgent
+         ) {
+             self.service = service
+             self.headerVersion = headerVersion
+             self.authApp = authApp
++            self.clientAppName = clientAppName
++            self.clientBundleID = clientBundleID
+             self.userAgent = userAgent
+         }
++
++        // Header config saved by older builds lacks the identity fields;
++        // decodeIfPresent keeps those installs from breaking on upgrade.
++        public init(from decoder: Decoder) throws {
++            let container = try decoder.container(keyedBy: CodingKeys.self)
++            self.service = try container.decodeIfPresent(String.self, forKey: .service) ?? Constants.GrandSlam.service
++            self.headerVersion = try container.decodeIfPresent(String.self, forKey: .headerVersion) ?? Constants.GrandSlam.headerVersion
++            self.authApp = try container.decodeIfPresent(String.self, forKey: .authApp) ?? Constants.GrandSlam.authApp
++            self.clientAppName = try container.decodeIfPresent(String.self, forKey: .clientAppName) ?? Constants.GrandSlam.clientAppName
++            self.clientBundleID = try container.decodeIfPresent(String.self, forKey: .clientBundleID) ?? Constants.GrandSlam.clientBundleID
++            self.userAgent = try container.decodeIfPresent(String.self, forKey: .userAgent) ?? Constants.GrandSlam.userAgent
++        }
+     }
+ 
+     public struct AppleAuth: Codable, Sendable, Equatable {

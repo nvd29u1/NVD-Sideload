@@ -23,12 +23,17 @@
 
 @preconcurrency import UIKit
 import SwiftUI
+import LiveContainerSwiftUI
 
 extension Notification.Name
 {
     /// NVD Sideload 1.0 build 9: tab Quan ly yeu cau mo man Cai dat
     /// (day SettingsViewController len stack cua tab Quan ly).
     static let nvdManageShowSettings = Notification.Name("NVDManageShowSettings")
+
+    /// NVD Sideload build 35: deep link container (livecontainer://...)
+    /// yeu cau mo tab Container va chuyen URL vao LiveContainer.
+    static let nvdContainerDeepLink = Notification.Name("NVDContainerDeepLink")
 }
 
 extension TabBarController
@@ -37,6 +42,7 @@ extension TabBarController
     {
         case myApps
         case manage
+        case container
     }
 }
 
@@ -53,6 +59,7 @@ final class TabBarController: UITabBarController
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.importApp(_:)), name: AppDelegate.importAppDeepLinkNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.openErrorLog(_:)), name: ToastView.openErrorLogNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.showSettings(_:)), name: .nvdManageShowSettings, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.openContainerDeepLink(_:)), name: .nvdContainerDeepLink, object: nil)
     }
     
     override func viewDidLoad() 
@@ -81,18 +88,77 @@ final class TabBarController: UITabBarController
         )
         
         myAppsNavigationController.tabBarItem.title = NSLocalizedString("My Apps", comment: "")
-        
+
+        // NVD Sideload build 35: tab Container (LiveContainer) them cuoi,
+        // khong doi index cua hai tab cu. Dong bo chung chi JITLess truoc
+        // khi tab hien de app khach ky duoc ngay.
+        Self.syncContainerCertificate()
+        let containerViewController = UIHostingController(rootView: LCContainerRootView())
+        containerViewController.view.tintColor = UIColor(red: 0.25, green: 0.85, blue: 0.45, alpha: 1)
+        containerViewController.tabBarItem = UITabBarItem(
+            title: "Container",
+            image: UIImage(systemName: "shippingbox.fill"),
+            tag: Tab.container.rawValue
+        )
+
         // NVD Sideload 1.0 build 9: tab "Ung dung cua toi" lam trang chu.
-        self.viewControllers = [myAppsNavigationController, manageNavigationController]
+        self.viewControllers = [myAppsNavigationController, manageNavigationController, containerViewController]
         self.selectedIndex = Tab.myApps.rawValue
+
+        // Deep link container den luc app chua dung xong tab (mo nguoi).
+        if let pending = UserDefaults.standard.string(forKey: "NVDContainerPendingDeepLink"),
+           let url = URL(string: pending)
+        {
+            UserDefaults.standard.removeObject(forKey: "NVDContainerPendingDeepLink")
+            DispatchQueue.main.async { [weak self] in
+                self?.openContainerDeepLink(Notification(name: .nvdContainerDeepLink, object: url))
+            }
+        }
     }
     
+    /// Dong bo chung chi ky hien co sang App Group cho LiveContainer
+    /// dung che do JITLess (keys LCCertificateData/LCCertificatePassword).
+    /// Khong ghi log gia tri chung chi/mat khau.
+    static func syncContainerCertificate()
+    {
+        _ = try? CertificateManager.shared.loadActiveCertificate()
+        guard let active = CertificateManager.shared.activeCertificate else { return }
+        guard let suite = UserDefaults(suiteName: Bundle.main.altstoreAppGroup ?? "group.com.NVD.sideload") else { return }
+        suite.set(active.p12Data, forKey: "LCCertificateData")
+        suite.set(active.password ?? "", forKey: "LCCertificatePassword")
+        suite.set(Date(), forKey: "LCCertificateUpdateDate")
+        UserDefaults.standard.set(active.password ?? "", forKey: "LCCertificatePassword")
+        debugLog("[TabBarController] Da dong bo chung chi JITLess cho Container")
+    }
+
+    override func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem)
+    {
+        if item.tag == Tab.container.rawValue
+        {
+            Self.syncContainerCertificate()
+        }
+    }
+
     override func viewDidAppear(_ animated: Bool)
     {
         super.viewDidAppear(animated)
         debugLog("[TabBarController] viewDidAppear() — TabBarController is now visible")
         
         _viewDidAppear = true
+        
+        // NVD: LiveContainerMain ghi loi mo app khach vao khoa "error" roi thoat.
+        // LCTabView (noi hien loi cua LiveContainer) khong duoc dung o day nen phai tu hien.
+        // Chi hien khi khong co segue/man hinh nao dang cho trinh bay, tranh xung dot;
+        // neu dang ban thi giu khoa lai, lan viewDidAppear sau se hien.
+        if self.initialSegue == nil, self.presentedViewController == nil,
+           let error = UserDefaults.standard.string(forKey: "error")
+        {
+            UserDefaults.standard.removeObject(forKey: "error")
+            let alert = UIAlertController(title: "Không mở được app trong Container", message: error, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Sao chép", style: .default) { _ in UIPasteboard.general.string = error })
+            alert.addAction(UIAlertAction(title: "Đóng", style: .cancel))
+            self.present(alert, animated: true)
+        }
         
         if let (identifier, sender) = self.initialSegue
         {
@@ -162,5 +228,16 @@ private extension TabBarController
     {
         self.selectedIndex = Tab.manage.rawValue
         _ = self.pushSettingsViewController()
+    }
+
+    @objc func openContainerDeepLink(_ notification: Notification)
+    {
+        UserDefaults.standard.removeObject(forKey: "NVDContainerPendingDeepLink")
+        Self.syncContainerCertificate()
+        self.selectedIndex = Tab.container.rawValue
+        if let url = notification.object as? URL
+        {
+            LCContainerRootView.handleDeepLink(url)
+        }
     }
 }

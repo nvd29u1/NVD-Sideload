@@ -19,6 +19,16 @@ class URLHandler {
         if url.isFileURL {
             return FileImportHandler.shared.handle(fileURL: url)
         }
+        // NVD Sideload build 35: deep link LiveContainer (scheme
+        // livecontainer hoac host container) chuyen sang tab Container.
+        let containerHosts: Set<String> = ["livecontainer-launch", "open-web-page", "open-url"]
+        if url.scheme?.lowercased() == "livecontainer"
+            || containerHosts.contains(url.host?.lowercased() ?? "")
+        {
+            UserDefaults.standard.set(url.absoluteString, forKey: "NVDContainerPendingDeepLink")
+            NotificationCenter.default.post(name: .nvdContainerDeepLink, object: url)
+            return true
+        }
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             debugLog("[URLHandler] Failed to parse URLComponents for \(url)")
             return false

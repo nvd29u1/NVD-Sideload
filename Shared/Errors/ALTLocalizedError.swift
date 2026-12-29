@@ -173,6 +173,11 @@ public prefix func ~<Code: ALTErrorCode>(expression: Code) -> NSError
 
 public func ~=(pattern: any Swift.Error, value: any Swift.Error) -> Bool
 {
+    // LiveContainerSwiftUI khai báo `extension String: Error`, nên `switch` trên String
+    // cũng chui vào đây. Mọi String có chung _domain/_code, nên phải so nội dung.
+    if let pattern = pattern as? String { return pattern == (value as? String) }
+    if value is String { return false }
+
     let isMatch = pattern._domain == value._domain && pattern._code == value._code
     return isMatch
 }

@@ -56,7 +56,8 @@ extension AppDelegate
     }
 }
 
-@UIApplicationMain
+// NVD Sideload build 35: bo @UIApplicationMain, diem vao o AltStore/main.m
+// (kiem tra app khach LiveContainer truoc khi mo giao dien NVD).
 final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
@@ -489,6 +490,11 @@ private extension AppDelegate {
             """
             
             debugLog(message)
+            
+            // NVD: luu ly do vang vao Documents de lay bang ung dung Tep (file .ips khong co ly do).
+            if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                try? message.write(to: docs.appendingPathComponent("last-exception.txt"), atomically: true, encoding: .utf8)
+            }
             
             // Write directly to stderr to bypass Swift formatting/logger abstractions
             fputs(message, stderr)

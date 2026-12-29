@@ -70,8 +70,16 @@ enum NVDAnisetteSettings
     /// - NVD 1.2 build 24: bo 2 server cua du an goc (IPA khong chua ten
     ///   du an goc).
     /// Mac dinh van mac-ani.jkcoxson.com (anh da chot jcoxson).
+    /// - NVD 1.2 build 34: them ani.zeejb.com (mang ZeeNode, Anisette
+    ///   tren Mac that) o vi tri thu hai sau mac dinh. Kiem chung
+    ///   27/12/2026: GET https://ani.zeejb.com/ tra 200 JSON header
+    ///   Anisette cung dang mac-ani (X-Apple-I-MD, X-Mme-Device-Id...),
+    ///   http chuyen huong sang https. Luc kiem chung backend bao
+    ///   fallback-iloader, chua co bang chung tot hon mac-ani nen
+    ///   khong doi mac dinh.
     static let fallbackServers: [AnisetteServerItem] = [
         AnisetteServerItem(name: "Mac Anisette (mặc định)", address: "https://mac-ani.jkcoxson.com"),
+        AnisetteServerItem(name: "Anisette ZeeNode (Mac thật)", address: "https://ani.zeejb.com"),
         AnisetteServerItem(name: "Anisette jkcoxson", address: "https://ani.jkcoxson.com"),
         AnisetteServerItem(name: "Anisette lillq", address: "https://anisette.lillq.me"),
         AnisetteServerItem(name: "Anisette npeg", address: "https://ani.npeg.us"),
@@ -126,7 +134,13 @@ enum NVDAnisetteSettings
         }
         guard !missing.isEmpty else { return }
         let currentURL = UserDefaults.standard.menuAnisetteURL
-        items.insert(contentsOf: missing, at: 0)
+        // Giu dung thu tu du phong da dinh (build 34: ZeeNode thu hai
+        // sau mac dinh) thay vi chen may chu moi len dau danh sach;
+        // may chu tuy chinh cua nguoi dung giu o cuoi.
+        let custom = items.filter { item in
+            !fallbackServers.contains(where: { $0.address == item.address })
+        }
+        items = fallbackServers + custom
         await AnisetteServersManager.shared.saveLocalServers(items)
         UserDefaults.standard.menuAnisetteURL = currentURL
     }

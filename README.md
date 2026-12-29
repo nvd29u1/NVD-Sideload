@@ -40,3 +40,13 @@
   - [gia hạn NVDsideload](https://www.icloud.com/shortcuts/62f07e7b64224ca397f58e03f709064f)
   - [TurnOffData](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
   - [TurnOnData](https://www.icloud.com/shortcuts/3ac9fe09712f468fb97cee4ed1cf132e)
+
+## Container đa nhiệm
+
+- Tab Container chạy thêm ứng dụng khách ngay trong NVD Sideload, không tốn lượt ký Apple ID.
+- Mở đa nhiệm để chạy nhiều ứng dụng khách cùng lúc trong cửa sổ nổi, phóng to, thu nhỏ và kéo thả được, cửa sổ vẫn nổi khi chuyển tab.
+- Ứng dụng cần chạy ổn định lâu dài nên cài thẳng qua gia hạn như trước; Container hợp để thử nhiều ứng dụng.
+
+## Đăng nhập Apple ID
+
+- Đã sửa lỗi đăng nhập GrandSlam -20970 do Apple siết xác thực từ cuối tháng 12/2026: ứng dụng khai danh tính ngay từ yêu cầu xác thực đầu tiên.

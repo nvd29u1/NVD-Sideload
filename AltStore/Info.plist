@@ -69,6 +69,16 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
+			<string>com.NVD.sideload.container</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>livecontainer</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
 			<string>NVD Sideload Backup</string>
 			<key>CFBundleURLSchemes</key>
 			<array>

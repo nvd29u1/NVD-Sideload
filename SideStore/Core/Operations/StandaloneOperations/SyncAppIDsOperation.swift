@@ -70,7 +70,14 @@ final class SyncAppIDsOperation: BaseStandaloneOperation<StandaloneOperationCont
                                                       #keyPath(AppID.team), team,
                                                       #keyPath(AppID.identifier), fetchedIdentifiers)
         let existingAppIDs = try dbContext.fetch(existingAppIDsRequest)
-        let existingAppIDsByIdentifier = Dictionary(uniqueKeysWithValues: existingAppIDs.map { ($0.identifier, $0) })
+        // Build 38: hai lan sync song song co the chen trung identifier
+        // (App ID LiveProcess moi), Dictionary(uniqueKeysWithValues:) se vang.
+        // Giu ban dau, xoa ban trung thua.
+        var seenExistingIdentifiers = Set<String>()
+        for appID in existingAppIDs where !seenExistingIdentifiers.insert(appID.identifier).inserted {
+            dbContext.delete(appID)
+        }
+        let existingAppIDsByIdentifier = Dictionary(existingAppIDs.map { ($0.identifier, $0) }, uniquingKeysWith: { first, _ in first })
         
         var appIDs = [AppID]()
         let startProgress = self.progress.completedUnitCount

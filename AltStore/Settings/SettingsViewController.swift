@@ -719,8 +719,21 @@ private extension SettingsViewController
 
             if let popoverController = alertController.popoverPresentationController
             {
-                popoverController.sourceView = self.view
-                popoverController.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
+                // NVD 1.2 build 36: neo bong bong vao hang Anisette,
+                // khong neo giua man hinh (mui ten chi sai len the
+                // Tai khoan phia tren).
+                let indexPath = IndexPath(row: 0, section: Section.anisette.rawValue)
+                if let cell = self.tableView.cellForRow(at: indexPath)
+                {
+                    popoverController.sourceView = self.tableView
+                    popoverController.sourceRect = cell.frame
+                }
+                else
+                {
+                    popoverController.sourceView = self.view
+                    popoverController.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
+                    popoverController.permittedArrowDirections = []
+                }
             }
             self.present(alertController, animated: true)
         }

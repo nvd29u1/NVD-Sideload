@@ -46,6 +46,10 @@ final class AppIDsViewController: UICollectionViewController
         self.navigationController?.additionalSafeAreaInsets.top = 20
         self.doneBarButtonItem = self.navigationItem.rightBarButtonItem
         
+        // Dang ky header/footer bang code, khong dung prototype trong storyboard (vang tren iOS 27).
+        self.collectionView.register(AppIDsTextView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "AppIDsHeader")
+        self.collectionView.register(AppIDsTextView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "AppIDsFooter")
+        
         self.collectionView.dataSource = self.dataSource
         self.dataSource.contentView = self.collectionView
         self.dataSource.fetchedResultsController.delegate = self
@@ -294,7 +298,7 @@ extension AppIDsViewController: UICollectionViewDelegateFlowLayout
         switch kind
         {
         case UICollectionView.elementKindSectionHeader:
-            let headerView = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "Header", for: indexPath) as! TextCollectionReusableView
+            let headerView = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "AppIDsHeader", for: indexPath) as! TextCollectionReusableView
             headerView.layoutMargins.left = self.view.layoutMargins.left
             headerView.layoutMargins.right = self.view.layoutMargins.right
             
@@ -321,8 +325,9 @@ extension AppIDsViewController: UICollectionViewDelegateFlowLayout
             return headerView
             
         case UICollectionView.elementKindSectionFooter:
-            let footerView = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "Footer", for: indexPath) as! TextCollectionReusableView
+            let footerView = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "AppIDsFooter", for: indexPath) as! TextCollectionReusableView
             self.footerView = footerView  // keep direct reference for live updates
+            footerView.textLabel.textAlignment = .center
             footerView.textLabel.text = self.footerText()
             return footerView
             
@@ -335,29 +340,46 @@ extension AppIDsViewController: UICollectionViewDelegateFlowLayout
 // MARK: - NSFetchedResultsControllerDelegate (proxy)
 extension AppIDsViewController: NSFetchedResultsControllerDelegate
 {
-    func controllerWillChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>)
-    {
-        self.dataSource.controllerWillChangeContent(controller)
-    }
-    
-    func controller(_ controller: NSFetchedResultsController<NSFetchRequestResult>, didChange sectionInfo: NSFetchedResultsSectionInfo, atSectionIndex sectionIndex: Int, for type: NSFetchedResultsChangeType)
-    {
-        self.dataSource.controller(controller, didChange: sectionInfo, atSectionIndex: sectionIndex, for: type)
-    }
-    
-    func controller(_ controller: NSFetchedResultsController<NSFetchRequestResult>, didChange anObject: Any, at indexPath: IndexPath?, for type: NSFetchedResultsChangeType, newIndexPath: IndexPath?)
-    {
-        self.dataSource.controller(controller, didChange: anObject, at: indexPath, for: type, newIndexPath: newIndexPath)
-    }
-    
+    // Build 38: syncAppIDs chen/xoa App ID moi (LiveProcess) trong luc man hinh
+    // dang mo, cap nhat batch cua collection view de vang khi so luong khong khop.
+    // Danh sach App ID ngan nen nap lai toan bo khi co thay doi la du va an toan.
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>)
     {
-        // Forward to the data source first so it performs animated cell batch updates
-        self.dataSource.controllerDidChangeContent(controller)
-        
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.collectionView.reloadData()
             self.refreshFooter()
         }
     }
 }
 
+
+private final class AppIDsTextView: TextCollectionReusableView
+{
+    override init(frame: CGRect)
+    {
+        super.init(frame: frame)
+        
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.font = .preferredFont(forTextStyle: .callout)
+        label.textColor = .secondaryLabel
+        label.translatesAutoresizingMaskIntoConstraints = false
+        self.addSubview(label)
+        
+        let bottom = label.bottomAnchor.constraint(lessThanOrEqualTo: self.bottomAnchor, constant: -8)
+        bottom.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: self.topAnchor, constant: 8),
+            label.leadingAnchor.constraint(equalTo: self.layoutMarginsGuide.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: self.layoutMarginsGuide.trailingAnchor),
+            bottom
+        ])
+        self.textLabel = label
+    }
+    
+    required init?(coder: NSCoder)
+    {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
