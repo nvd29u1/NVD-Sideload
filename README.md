@@ -38,8 +38,8 @@
 - Đặt giờ tự động hoá trong ứng dụng Phím tắt theo ý bạn. Trong app không có hẹn giờ sẵn.
 - Phím tắt mẫu:
   - [gia hạn NVDsideload](https://www.icloud.com/shortcuts/62f07e7b64224ca397f58e03f709064f)
-  - [TurnOffData](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
-  - [TurnOnData](https://www.icloud.com/shortcuts/3ac9fe09712f468fb97cee4ed1cf132e)
+  - [Tắt 5G](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
+  - [Bật 5G](https://www.icloud.com/shortcuts/3ac9fe09712f468fb97cee4ed1cf132e)
 
 ## Container đa nhiệm
 
