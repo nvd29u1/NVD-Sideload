@@ -85,7 +85,13 @@ public final class AppBootManager {
         // NVD 1.2 build 20: chi iOS 27 — tu ghep doi la duong duy
         // nhat, khong con nhap tep ghep noi (PairingViewController
         // da xoa).
-        await presentSelfPairOffer(on: vc)
+        if #available(iOS 27.0, *) {
+            await presentSelfPairOffer(on: vc)
+        } else {
+            // Ban iOS 18: khong tu ghep doi tren may duoc. Huong dan
+            // sang tab Quan ly nhap tep ghep noi tao tu may tinh.
+            await presentPairingFileImportOffer(on: vc)
+        }
     }
     
     @MainActor
@@ -106,6 +112,27 @@ public final class AppBootManager {
             })
             alert.addAction(UIAlertAction(title: NSLocalizedString("Do It Later", comment: ""), style: .cancel) { _ in
                 debugLog("[AppBootManager] presentSelfPairOffer: user skipped self-pairing")
+                continuation.resume()
+            })
+            vc.present(alert, animated: true)
+        }
+    }
+
+    @MainActor
+    private func presentPairingFileImportOffer(on vc: UIViewController) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let alert = UIAlertController(
+                title: "Chưa ghép đôi",
+                message: "iPhone này chưa ghép đôi với NVD Sideload. Trên iOS 18, hãy nhập tệp ghép nối tạo từ máy tính ở tab Quản lý, đồng thời bật Chế độ nhà phát triển và gỡ lỗi Wi-Fi.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "Mở tab Quản lý", style: .default) { _ in
+                if let tabBar = vc.children.first(where: { $0 is UITabBarController }) as? UITabBarController {
+                    tabBar.selectedIndex = 1
+                }
+                continuation.resume()
+            })
+            alert.addAction(UIAlertAction(title: NSLocalizedString("Do It Later", comment: ""), style: .cancel) { _ in
                 continuation.resume()
             })
             vc.present(alert, animated: true)

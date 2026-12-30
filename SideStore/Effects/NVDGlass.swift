@@ -17,7 +17,13 @@ extension View {
     /// Kính sau nội dung: glassEffect native (iOS 26+).
     @ViewBuilder func nvdGlass<S: Shape>(tint: Color = .clear, shape: S) -> some View {
         #if compiler(>=6.2)
-        self.glassEffect(.regular.tint(tint), in: shape)
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.tint(tint), in: shape)
+        } else {
+            // Ban iOS 18: glassEffect khong co tren iOS < 26, dung
+            // fallback blur + tint + vien sang.
+            self.nvdGlassFallback(tint: tint, shape: shape)
+        }
         #else
         self.nvdGlassFallback(tint: tint, shape: shape)
         #endif

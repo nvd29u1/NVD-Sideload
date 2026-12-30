@@ -47,6 +47,15 @@ jobs:
           grep -q '"capp"' Sources/DeveloperPortal/Authentication.swift
           grep -q 'X-Apple-Client-App-Name' Sources/DeveloperPortal/Authentication.swift
 
+      - name: Va minimuxer heartbeat lockdown (build 47)
+        run: |
+          set -euo pipefail
+          # Lockdown qua mang can heartbeat Marco/Polo, khong thi may cat
+          # dich vu AFC sau ~0,1 giay (UnexpectedEof khi tu cai iOS 18).
+          cd Dependencies/minimuxer
+          git apply ../../patches/minimuxer-heartbeat.patch
+          grep -q 'heartbeat.start()' Sources/MinimuxerImpl.swift
+          grep -q 'ensureHeartbeat' Sources/MinimuxerImpl.swift
 
       - name: Tai OpenSSL cong khai cho ZSign (build 35)
         run: |
@@ -115,18 +124,18 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "46"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "47"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" = "NVDSideload"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "27.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "18.0"
           # NVD 1.2 build 40: extension da nhiem LiveProcess phai co trong PlugIns
           test -d "$APP/PlugIns/LiveProcess.appex"
           # LiveProcess phai export UIApplicationMain, thieu la da nhiem vang (build 41)
           nm -gU "$APP/PlugIns/LiveProcess.appex/LiveProcess" | grep -q " _UIApplicationMain$"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "com.NVD.sideload.LiveProcess"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "46"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "47"
 
       - name: Fake-sign nested SideloadBackup (giữ App Group)
         run: |
@@ -195,10 +204,10 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "46"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "47"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "18.0"
           test -d verify/Payload/NVDSideload.app/PlugIns/LiveProcess.appex
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/PlugIns/LiveProcess.appex/Info.plist)" = "com.NVD.sideload.LiveProcess"
           codesign -dvvv verify/Payload/NVDSideload.app 2>&1 | tail -5
