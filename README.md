@@ -4,19 +4,19 @@
 
 # NVD Sideload
 
-[![Platform](https://img.shields.io/badge/Platform-iOS%2027-blue?style=flat-square)](https://github.com/nvd29u1/NVD-Sideload)
+[![Platform](https://img.shields.io/badge/Platform-iOS%2018%20%7C%20iOS%2027-blue?style=flat-square)](https://github.com/nvd29u1/NVD-Sideload)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green?style=flat-square)](LICENSE)
 [![Swift](https://img.shields.io/badge/Swift-5.0-orange?style=flat-square)](https://swift.org)
 
-**Chỉ hỗ trợ iOS 27 — máy iOS thấp hơn không cài được bản này.**
+**Hỗ trợ cả iOS 18 và iOS 27 — tải đúng bản IPA cho phiên bản iOS của máy.**
 
 Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt.
 
 ## Cài đặt
 
-- Tải file IPA mới nhất ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases), cài lên máy bằng Apple ID của bạn.
+- Tải file IPA ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases): máy iOS 27 dùng bản build 46, máy iOS 18 dùng bản build 47 có hậu tố `ios18`; cài lên máy bằng Apple ID của bạn.
 - Chọn một ứng dụng VPN vòng lặp ở tab Quản lý: Clash Mi, LocalDevVPN hoặc WireGuard. LocalDevVPN đã bị gỡ khỏi App Store, máy đã cài sẵn thì vẫn dùng được, máy mới nên dùng Clash Mi.
-- Mở NVD Sideload, đăng nhập Apple ID, ghép đôi máy một lần, rồi nhập file IPA để ký và cài.
+- Mở NVD Sideload, đăng nhập Apple ID, ghép đôi máy một lần (iOS 18 nhập tệp ghép nối từ máy tính), rồi nhập file IPA để ký và cài.
 
 ## Chọn VPN vòng lặp
 
