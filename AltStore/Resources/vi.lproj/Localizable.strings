@@ -1685,7 +1685,7 @@
 "lc.tabView.sources" = "Nguồn";
 "lc.tabView.tweaks" = "Tweak";
 "lc.tweakView.appFolderDesc" = "Đây là thư mục riêng cho một app. Đặt thư mục tweak và app sẽ tải từ ngoài vào trong.";
-"lc.tweakView.globalFolderDesc" = "Đây là thư mục công cộng. Tất cả tweak để ở đây sẽ được inject vào tất cả app. Tạo thư mục mới nếu bạn dùng tweak dành riêng cho app nào đó.";
+"lc.tweakView.globalFolderDesc" = "Đây là thư mục công cộng. Tất cả tweak để ở đây sẽ được nạp vào mọi ứng dụng. Tạo thư mục mới nếu bạn dùng tweak dành riêng cho app nào đó.";
 "lc.tweakView.importTweak" = "Nhập Tweak";
 "lc.tweakView.newFolder" = "Thư mục mới";
 "lc.tweakView.notFileError %@" = "%@ không phải là file.";

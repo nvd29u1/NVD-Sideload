@@ -33,14 +33,31 @@ final class SendAppOperation: BasePipelineOperation<InstallAppOperationContext, 
 
         do {
             await CellularRefreshManager.shared.turnOffDataIfNeeded()
-            
-            if UserDefaults.standard.preferResignedIPA, let ipaURL = self.context.ipaURL {
-                debugLog("[SendAppOperation] Sending IPA at \(ipaURL.path) via AFC...")
-                let rawBytes = try Data(contentsOf: ipaURL, options: .mappedIfSafe)
-                try await sendIpaAfc(bundleIdentifier, rawBytes)
-            } else {
-                debugLog("[SendAppOperation] Sending App Bundle at \(appURL.path) via AFC...")
-                try await sendAppBundleAfc(bundleIdentifier, at: appURL)
+
+            // 29/12 XS Max iOS 18.7.9: gia han (cai profile) ngon nhung
+            // tu cai lai chinh no lai InvalidVPN AFC UnexpectedEof.
+            // ensureMinimuxerReady chi chay dau pipeline, truoc buoc ky
+            // (cham Apple/Anisette, keo dai); toi luc chuyen file qua
+            // AFC duong ham Lockdown iOS 18 da nguoi/endpoint cu nen may
+            // dong TLS giua chung. Do lai ngay truoc AFC, dut thi
+            // ensure lai (nap lai tep ghep noi ben trong) + thu lai 1 lan.
+            func sendViaAfc() async throws {
+                if UserDefaults.standard.preferResignedIPA, let ipaURL = self.context.ipaURL {
+                    debugLog("[SendAppOperation] Sending IPA at \(ipaURL.path) via AFC...")
+                    let rawBytes = try Data(contentsOf: ipaURL, options: .mappedIfSafe)
+                    try await sendIpaAfc(bundleIdentifier, rawBytes)
+                } else {
+                    debugLog("[SendAppOperation] Sending App Bundle at \(appURL.path) via AFC...")
+                    try await sendAppBundleAfc(bundleIdentifier, at: appURL)
+                }
+            }
+            try await ensureMinimuxerReady()
+            do {
+                try await sendViaAfc()
+            } catch where isDeviceUnreachableError(error) {
+                debugLog("[SendAppOperation] AFC send failed (\(error)); re-ensuring tunnel and retrying once")
+                try await ensureMinimuxerReady()
+                try await sendViaAfc()
             }
             self.setProgress(100)
         } catch {

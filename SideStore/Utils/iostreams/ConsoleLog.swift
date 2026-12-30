@@ -33,6 +33,10 @@ class ConsoleLog {
     private static let CONSOLE_LOGS_DIRECTORY = "ConsoleLogs"
     private static let CONSOLE_LOG_NAME_PREFIX = "console"
     private static let CONSOLE_LOG_EXTN = ".log"
+    /// Chỉ giữ tối đa 5 file nhật ký gần nhất, mỗi file tối đa 10 MB, cũ hơn 7 ngày thì xoá.
+    private static let MAX_LOG_FILES = 5
+    private static let MAX_LOG_FILE_SIZE: Int64 = 10 * 1024 * 1024
+    private static let MAX_LOG_AGE: TimeInterval = 7 * 24 * 60 * 60
     
     private var configuredBaseName: String = ConsoleLog.CONSOLE_LOG_NAME_PREFIX
     private var configuredSuffixFormat: SuffixFormat = .timestamp
@@ -92,7 +96,36 @@ class ConsoleLog {
         }
     }
     
+    /// Xoá nhật ký cũ: quá số lượng giữ lại, quá dung lượng, hoặc quá 7 ngày.
+    /// File đang ghi không bị đụng tới.
+    private func pruneOldLogs() {
+        let fm = FileManager.default
+        guard let entries = try? fm.contentsOfDirectory(
+            at: consoleLogsDir,
+            includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else { return }
+
+        let activeName = activeLogInfo?.fileName
+        let now = Date()
+        var logs: [(url: URL, size: Int64, modified: Date)] = []
+        for url in entries where url.pathExtension == "log" && url.lastPathComponent != activeName {
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+            logs.append((url, Int64(values?.fileSize ?? 0), values?.contentModificationDate ?? .distantPast))
+        }
+        logs.sort { $0.modified > $1.modified }
+
+        for (index, log) in logs.enumerated() {
+            if index >= ConsoleLog.MAX_LOG_FILES - 1
+                || log.size > ConsoleLog.MAX_LOG_FILE_SIZE
+                || now.timeIntervalSince(log.modified) > ConsoleLog.MAX_LOG_AGE {
+                try? fm.removeItem(at: log.url)
+            }
+        }
+    }
+
     private func createLogFileHandle() -> FileHandle? {
+        pruneOldLogs()
         let isRecreation = (activeLogInfo != nil)
         
         if activeLogInfo == nil {

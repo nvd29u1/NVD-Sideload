@@ -273,6 +273,9 @@ final class LCAppBannerViewController: UIViewController, UIContextMenuInteractio
             }
 
             let fileManager = FileManager.default
+            if shouldRemoveAppFolders {
+                LCUtils.cleanupSharedAppGroupData(bundlePath: bundlePath, bundleIdentifier: appInfo.bundleIdentifier())
+            }
             try fileManager.removeItem(atPath: bundlePath)
             delegate.removeApp(app: configuration.model)
 

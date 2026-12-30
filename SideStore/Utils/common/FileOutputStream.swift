@@ -13,12 +13,17 @@ public class FileOutputStream: OutputStream {
     public var fileHandleProvider: (() -> FileHandle?)?
     public var fileExistsProvider: (() -> Bool)?
     
+    /// Giới hạn dung lượng mỗi file nhật ký, vượt thì xoá phần cũ ghi lại từ đầu.
+    public var maxFileSize: UInt64 = 10 * 1024 * 1024
+
     private var fileHandle: FileHandle?
+    private var bytesWritten: UInt64 = 0
     private var lastFailureTime: Date?
     private var lastExistsCheckTime: Double = 0
     
     public init(fileHandle: FileHandle, fileHandleProvider: @escaping () -> FileHandle?, fileExistsProvider: @escaping () -> Bool) {
         self.fileHandle = fileHandle
+        self.bytesWritten = (try? fileHandle.offset()) ?? 0
         self.fileHandleProvider = fileHandleProvider
         self.fileExistsProvider = fileExistsProvider
     }
@@ -38,8 +43,21 @@ public class FileOutputStream: OutputStream {
             try self.ensureFileHandle()
             
             guard let fileHandle = self.fileHandle else { return }
-            
+
+            if bytesWritten + UInt64(data.count) > maxFileSize {
+                try fileHandle.truncate(atOffset: 0)
+                try fileHandle.seek(toOffset: 0)
+                let header = "[Nhật ký đã vượt giới hạn dung lượng, phần cũ đã bị xoá]\n"
+                if let headerData = header.data(using: .utf8) {
+                    try fileHandle.write(contentsOf: headerData)
+                    bytesWritten = UInt64(headerData.count)
+                } else {
+                    bytesWritten = 0
+                }
+            }
+
             try fileHandle.write(contentsOf: data)
+            bytesWritten += UInt64(data.count)
             
             // A successful write resets the failure cooldown
             lastFailureTime = nil
@@ -56,10 +74,12 @@ public class FileOutputStream: OutputStream {
             // Try to recreate exactly once
             if let provider = fileHandleProvider, let newHandle = provider() {
                 self.fileHandle = newHandle
+                self.bytesWritten = (try? newHandle.offset()) ?? 0
                 lastFailureTime = nil
-                
+
                 do {
                     try newHandle.write(contentsOf: data)
+                    self.bytesWritten += UInt64(data.count)
                 } catch {
                     self.fileHandle = nil
                     lastFailureTime = Date() // Record failing point
@@ -81,6 +101,7 @@ public class FileOutputStream: OutputStream {
             
             if let provider = fileHandleProvider, let newHandle = provider() {
                 self.fileHandle = newHandle
+                self.bytesWritten = (try? newHandle.offset()) ?? 0
                 lastFailureTime = nil
             } else {
                 lastFailureTime = Date()

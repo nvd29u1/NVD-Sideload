@@ -46,6 +46,9 @@
 - Tab Container chạy thêm ứng dụng khách ngay trong NVD Sideload, không tốn lượt ký Apple ID.
 - Mở đa nhiệm để chạy nhiều ứng dụng khách cùng lúc trong cửa sổ nổi, phóng to, thu nhỏ và kéo thả được, cửa sổ vẫn nổi khi chuyển tab.
 - Ứng dụng cần chạy ổn định lâu dài nên cài thẳng qua gia hạn như trước; Container hợp để thử nhiều ứng dụng.
+- Cài đặt Container có mục Tweak để nhập và bật/tắt tweak cho ứng dụng khách.
+- Xoá ứng dụng khách kèm dữ liệu sẽ dọn luôn dữ liệu của ứng dụng đó trong vùng chung.
+- Nhật ký ứng dụng tự giới hạn dung lượng và tự xoá file cũ, không phình bộ nhớ.
 
 ## Đăng nhập Apple ID
 

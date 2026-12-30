@@ -298,10 +298,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .sheet(isPresented: $containerSettingsPresent) {
-            NavigationView {
-                LCSettingsView()
-                    .environmentObject(sharedModel)
-            }
+            LCSettingsView()
+                .environmentObject(sharedModel)
         }
         .alert("lc.common.error".loc, isPresented: $errorShow){
             Button("lc.common.ok".loc, action: {

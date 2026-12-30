@@ -160,6 +160,16 @@ struct LCSettingsView: View {
                 }
                 
                 Section {
+                    NavigationLink {
+                        LCTweakFolderView(baseUrl: LCPath.tweakPath, isRoot: true)
+                    } label: {
+                        Text("lc.tabView.tweaks".loc)
+                    }
+                } footer: {
+                    Text("lc.tweakView.globalFolderDesc".loc)
+                }
+                
+                Section {
                     if JITEnabler == .SideJITServer || JITEnabler == .JITStreamerEBLegacy {
                         HStack {
                             Text("lc.settings.JitAddress".loc)
@@ -377,7 +387,7 @@ struct LCSettingsView: View {
                     }
                 }
             }
-            .navigationBarTitle("lc.tabView.settings".loc)
+            .navigationBarTitle("lc.tabView.settings".loc, displayMode: .inline)
             .alert("lc.common.error".loc, isPresented: $errorShow){
             } message: {
                 Text(errorInfo)

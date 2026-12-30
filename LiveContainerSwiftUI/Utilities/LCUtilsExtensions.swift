@@ -168,6 +168,56 @@ extension LCUtils {
         }
     }
     
+    // NVD: dọn dữ liệu app khách sót trong vùng chung App Group khi xoá app.
+    // App khách xin App Group riêng bị chuyển hướng vào Data/AppGroup/<groupID>;
+    // chỉ xoá đúng thư mục group của app đó và tệp Preferences mang tên app/group,
+    // không đụng App Group của NVD Sideload hay dữ liệu app khác.
+    public static func cleanupSharedAppGroupData(bundlePath: String, bundleIdentifier: String?) {
+        let fm = FileManager.default
+        let hostGroupID = LCSharedUtils.appGroupID()
+        var groupIDs: [String] = []
+        if let info = NSDictionary(contentsOfFile: (bundlePath as NSString).appendingPathComponent("Info.plist")),
+           let executable = info["CFBundleExecutable"] as? String {
+            let executablePath = (bundlePath as NSString).appendingPathComponent(executable)
+            if let entitlementXML = getExecutableEntitlementXML(executablePath),
+               let data = entitlementXML.data(using: .utf8),
+               let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+               let groups = dict["com.apple.security.application-groups"] as? [String] {
+                groupIDs = groups
+            }
+        }
+        let roots = [LCPath.lcGroupAppGroupPath, LCPath.appGroupPath]
+        for groupID in groupIDs {
+            // Bỏ qua group của chính NVD Sideload và tên không an toàn.
+            if groupID == hostGroupID || groupID.contains("com.NVD.sideload") { continue }
+            if groupID.isEmpty || groupID.contains("/") || groupID.contains("..") { continue }
+            for root in roots {
+                let target = root.appendingPathComponent(groupID)
+                if fm.fileExists(atPath: target.path) {
+                    try? fm.removeItem(at: target)
+                }
+            }
+        }
+        // Tệp Preferences trong vùng chung mang đúng tên bundle ID / group ID của app khách.
+        if let sharedRoot = LCSharedUtils.appGroupPath() {
+            let prefs = sharedRoot.appendingPathComponent("Library/Preferences")
+            var names: [String] = []
+            if let bundleIdentifier, !bundleIdentifier.isEmpty,
+               !bundleIdentifier.contains("/"), !bundleIdentifier.contains("com.NVD.sideload") {
+                names.append(bundleIdentifier + ".plist")
+            }
+            for groupID in groupIDs where groupID != hostGroupID && !groupID.contains("com.NVD.sideload") && !groupID.contains("/") {
+                names.append(groupID + ".plist")
+            }
+            for name in names {
+                let target = prefs.appendingPathComponent(name)
+                if fm.fileExists(atPath: target.path) {
+                    try? fm.removeItem(at: target)
+                }
+            }
+        }
+    }
+    
     public static func removeAppKeychain(dataUUID label: String) {
         [kSecClassGenericPassword, kSecClassInternetPassword, kSecClassCertificate, kSecClassKey, kSecClassIdentity].forEach {
           let status = SecItemDelete([
