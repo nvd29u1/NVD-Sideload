@@ -152,7 +152,7 @@ final class WiFiTransferServer: ObservableObject, @unchecked Sendable {
         <!DOCTYPE html>
         <html lang="vi"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>NVDAppleIDDownload — Chia sẻ qua Wi-Fi</title></head>
+        <title>NVD Sideload — Chia sẻ qua Wi-Fi</title></head>
         <body><h1>File IPA đã tải xong</h1>
         <p>Bấm vào tên app để tải file IPA về máy tính. File vẫn mã hoá FairPlay, gắn với Apple ID đã mua.</p>
         <ul>\(rows)</ul>

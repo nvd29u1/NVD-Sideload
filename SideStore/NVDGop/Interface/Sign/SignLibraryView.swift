@@ -75,7 +75,8 @@ struct LibraryView: View {
                 .padding(.bottom, 30)
             }
             .background(Color.nvdDoomBackground.ignoresSafeArea())
-            .navigationTitle("NVDAppleIDDownload")
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, prompt: L("Search apps"))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

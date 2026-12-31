@@ -22,8 +22,6 @@ struct SettingView: View {
     @State private var deviceIdDraft = ""
     @State private var showResetConfirmation = false
 
-    @State private var isCheckingAnisette = false
-    @State private var anisetteCheckResult: String?
 
     var body: some View {
         NavigationStack {
@@ -66,17 +64,6 @@ struct SettingView: View {
                 Text("Bật rồi mở màn chia sẻ: máy tính cùng Wi-Fi gõ địa chỉ IP:cổng hiện trên màn để tải file IPA đã tải xong. Máy chủ tắt ngay khi rời màn.")
             }
 
-            // Khoá app bằng Face ID / Touch ID / mật khẩu (đợt 3, build
-            // 8): dùng LocalAuthentication của hệ thống, app không lưu
-            // mật khẩu nào. Mở app lên là khoá; rời app thì khoá lại.
-            SwiftUI.Section {
-                Toggle("Khoá app bằng Face ID / Touch ID / mật khẩu", isOn: $vm.appLockEnabled)
-            } header: {
-                Text("Khoá app")
-            } footer: {
-                Text("Bật thì mỗi lần mở app đều phải mở khoá bằng Face ID / Touch ID hoặc mật khẩu thiết bị. Rời app (sang nền / đa nhiệm) thì khoá lại ngay nên màn hình đa nhiệm cũng chỉ thấy màn khoá. Thiết bị chưa đặt mật khẩu thì không khoá được.")
-            }
-
             // Tải xong tự cài đặt (đợt 4, build 9 — ý tưởng iPadn mục 8):
             // chỉ có tác dụng trên iOS, mặc định tắt.
             #if os(iOS)
@@ -116,38 +103,6 @@ struct SettingView: View {
                 Text("Install App")
             } footer: {
                 Text("Use this manifest server to install downloaded apps directly. Leave empty to use the built-in local server (requires installing and trusting the certificate).")
-            }
-
-            SwiftUI.Section {
-                HStack {
-                    Text("Máy chủ đang dùng")
-                    Spacer()
-                    Text(URL(string: vm.anisetteServerURL)?.host ?? vm.anisetteServerURL)
-                        .foregroundStyle(.secondary)
-                }
-                SwiftUI.Button("Kiểm tra") {
-                    isCheckingAnisette = true
-                    anisetteCheckResult = nil
-                    Task {
-                        let result = await AnisetteService.check(urlString: vm.anisetteServerURL)
-                        anisetteCheckResult = result
-                        isCheckingAnisette = false
-                    }
-                }
-                .disabled(isCheckingAnisette)
-                if isCheckingAnisette {
-                    Text("Đang kiểm tra máy chủ…")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else if let anisetteCheckResult {
-                    Text(anisetteCheckResult)
-                        .font(.footnote)
-                        .textSelection(.enabled)
-                }
-            } header: {
-                Text("Máy chủ Anisette")
-            } footer: {
-                Text("Dùng chung một máy chủ Anisette cho gia hạn, Ký .p12 và Tải IPA. Đổi máy chủ ở tab Quản lý, mục Máy chủ Anisette. Mật khẩu Apple ID không bao giờ được gửi tới máy chủ này.")
             }
 
             // Vùng tìm kiếm (đợt 2, build 7): độc lập với vùng tài khoản,

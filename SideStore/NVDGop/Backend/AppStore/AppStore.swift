@@ -165,24 +165,6 @@ class AppStore: ObservableObject {
         }
     }
 
-    /// Bật khoá app bằng Face ID / Touch ID / mật khẩu thiết bị (đợt 3,
-    /// build 8 — LocalAuthentication, không lưu mật khẩu nào trong app).
-    /// Mở app lên là khoá; rời app thì khoá lại ngay.
-    private var _appLockEnabled = Persist<Bool>(
-        key: "AppLockEnabled",
-        defaultValue: false,
-    )
-
-    var appLockEnabled: Bool {
-        get {
-            return _appLockEnabled.wrappedValue
-        }
-        set {
-            objectWillChange.send()
-            _appLockEnabled.wrappedValue = newValue
-        }
-    }
-
     /// Bật "Tải xong tự cài đặt" (đợt 4, build 9 — ý tưởng iPadn mục 8):
     /// tải xong thì tự mở đường cài đặt hiện có của iOS (Installer +
     /// itms-services qua máy chủ manifest trong Cài đặt). Mặc định TẮT

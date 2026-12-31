@@ -44,6 +44,8 @@ struct ManagementView: View
     // NVD Sideload 1.0 build 15: hang "Ghep doi tren may nay"
     // — tu ghep doi qua Cai dat, khong can may tinh (chi iOS 27).
     @State private var showingSelfPair = false
+    // Build 50: bang chon cua muc Ghep noi duy nhat.
+    @State private var showingPairingOptions = false
     // Ban iOS 18: nhap tep ghep noi tao tu may tinh (tu ghep doi
     // tren may chi co tu iOS 27).
     @State private var showingPairingImporter = false
@@ -180,26 +182,6 @@ struct ManagementView: View
                 }
 
 
-                // Build 49: chung chi .p12 vao chung nhom Chung chi,
-                // bam la sang tab Ky .p12 (chung chi Apple ID va .p12
-                // la hai loai khac nhau nen kho luu rieng, mot cho vao).
-                dashboardGroup(title: "Chứng chỉ .p12", icon: "signature") {
-                    SwiftUI.Button(action: { MainTabSelection.shared.tab = .sign }) {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Quản lý chứng chỉ .p12")
-                                    .font(.headline)
-                                Text("Nhập và chọn chứng chỉ ký ở tab Ký .p12.")
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
 
                 // Build 49: mot may chu Anisette duy nhat o Quan ly
                 // dung chung gia han / Ky .p12 / Tai IPA.
@@ -270,7 +252,7 @@ struct ManagementView: View
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Cài đặt tải IPA")
                                     .font(.headline)
-                                Text("Chia sẻ Wi-Fi, khoá app, vùng tìm kiếm và máy chủ.")
+                                Text("Chia sẻ Wi-Fi, vùng tìm kiếm và máy chủ.")
                                     .font(.footnote)
                                     .foregroundColor(.secondary)
                             }
@@ -280,10 +262,6 @@ struct ManagementView: View
                         }
                     }
                     .buttonStyle(.plain)
-                }
-
-                dashboardGroup(title: "Giới thiệu", icon: "info.circle") {
-                    NVDAboutContent()
                 }
 
                 // (2) The trang thai tong — hero card.
@@ -523,57 +501,34 @@ struct ManagementView: View
                     }
                     .buttonStyle(.plain)
                     .disabled(isCheckingConnection)
-                    // NVD Sideload 1.0 build 15: hang "Ghep doi tren may
-                    // nay" — duong ghep doi duy nhat (chi iOS 27).
-                    // Mo man NVDSelfPairView.
                     Divider()
-                    if #available(iOS 27.0, *) {
-                        SwiftUI.Button(action: { showingSelfPair = true }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "wifi")
-                                    .foregroundColor(Color.nvdDoomAccent)
-                                    .font(.title3)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(NSLocalizedString("Pair on This iPhone", comment: ""))
-                                        .font(.headline)
-                                    Text(selfPairStatusText)
-                                        .font(.footnote)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
+                    // Build 50: mot muc Ghep noi duy nhat — trang thai
+                    // ngay tren hang, bam vao mo bang chon ghep doi
+                    // tren may / nhap tep (dung chung Ky .p12 + Tai IPA).
+                    SwiftUI.Button(action: { showingPairingOptions = true }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "wifi")
+                                .foregroundColor(Color.nvdDoomAccent)
+                                .font(.title3)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Ghép nối")
+                                    .font(.headline)
+                                Text(selfPairStatusText)
+                                    .font(.footnote)
                                     .foregroundColor(.secondary)
                             }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
                         }
-                        .buttonStyle(.plain)
-                    } else {
-                        // iOS 18: khong tu ghep doi tren may duoc, nhap
-                        // tep ghep noi tao tu may tinh (Lockdown hoac
-                        // Remote Pairing deu duoc PairingFileManager
-                        // nhan).
-                        SwiftUI.Button(action: { showingPairingImporter = true }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "doc.badge.plus")
-                                    .foregroundColor(Color.nvdDoomAccent)
-                                    .font(.title3)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Nhập tệp ghép nối")
-                                        .font(.headline)
-                                    Text(PairingFileManager.shared.hasPairingFile()
-                                         ? "Đã ghép đôi — NVD"
-                                         : "Chưa ghép đôi. Nhập tệp ghép nối tạo từ máy tính, bật Chế độ nhà phát triển và gỡ lỗi Wi-Fi. Dùng chung cho Ký .p12 và Tải IPA.")
-                                        .font(.footnote)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
                     }
+                    .buttonStyle(.plain)
+                }
+
+                // Build 50: Gioi thieu xuong cuoi Quan ly.
+                dashboardGroup(title: "Giới thiệu", icon: "info.circle") {
+                    NVDAboutContent()
                 }
 
                 // NVD 1.2 build 10 (muc 6): bo han nhom "Gia han tu
@@ -622,6 +577,47 @@ struct ManagementView: View
         // NVD Sideload 1.0 build 15: man ghep doi tren may nay (iOS 27+).
         // Dong sheet goi refreshPairingStatus() de hang "Nhap tep ghep
         // noi" hien dung UDID tu tep ghep noi moi luu.
+        // Build 50: bang chon muc Ghep noi — trang thai + hai cach
+        // ghep (tren may / nhap tep) trong mot muc duy nhat.
+        .sheet(isPresented: $showingPairingOptions) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Ghép nối")
+                    .font(.title2.bold())
+                Text(selfPairStatusText)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Text(NSLocalizedString("Shared with Sign .p12 and Download IPA.", comment: ""))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    if #available(iOS 27.0, *) {
+                        SwiftUI.Button(action: {
+                            showingPairingOptions = false
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingSelfPair = true }
+                        }) {
+                            Label(NSLocalizedString("Pair on This iPhone", comment: ""), systemImage: "wifi")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    SwiftUI.Button(action: {
+                        showingPairingOptions = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingPairingImporter = true }
+                    }) {
+                        Label(NSLocalizedString("Import pairing file", comment: ""), systemImage: "doc.badge.plus")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
+                Spacer()
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.nvdDoomBackground)
+            .presentationDetents([.medium])
+        }
         .sheet(isPresented: $showingSelfPair) {
             NVDSelfPairView(onPaired: { refreshPairingStatus() })
         }

@@ -319,7 +319,7 @@ final class InstallServer {
         case "/udid/done":
             let q = head.components(separatedBy: "\r\n").first ?? ""
             let u = q.range(of: "[0-9A-Fa-f-]{20,50}", options: .regularExpression).map { String(q[$0]) } ?? ""
-            let html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font:17px -apple-system;text-align:center;padding:40px 20px;background:#111;color:#eee'><h2>UDID</h2><p style='word-break:break-all;font-family:monospace'>\(u)</p><p><a style='display:inline-block;padding:14px 28px;border-radius:14px;background:#e8506a;color:#fff;text-decoration:none' href='nvdappleiddownload://udid?value=\(u)'>Mở NVDAppleIDDownload</a></p><script>location.href='nvdappleiddownload://udid?value=\(u)'</script>"
+            let html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font:17px -apple-system;text-align:center;padding:40px 20px;background:#111;color:#eee'><h2>UDID</h2><p style='word-break:break-all;font-family:monospace'>\(u)</p><p><a style='display:inline-block;padding:14px 28px;border-radius:14px;background:#e8506a;color:#fff;text-decoration:none' href='nvdappleiddownload://udid?value=\(u)'>Mở NVD Sideload</a></p><script>location.href='nvdappleiddownload://udid?value=\(u)'</script>"
             respond(c, status: "200 OK", type: "text/html; charset=utf-8", body: Data(html.utf8))
         case "/ping":
             respond(c, status: "200 OK", type: "text/plain", body: Data("ok".utf8))
