@@ -18,6 +18,7 @@
 import CoreData
 import Minimuxer
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ManagementView: View
 {
@@ -43,6 +44,11 @@ struct ManagementView: View
     // NVD Sideload 1.0 build 15: hang "Ghep doi tren may nay"
     // — tu ghep doi qua Cai dat, khong can may tinh (chi iOS 27).
     @State private var showingSelfPair = false
+    // Ban iOS 18: nhap tep ghep noi tao tu may tinh (tu ghep doi
+    // tren may chi co tu iOS 27).
+    @State private var showingPairingImporter = false
+    @State private var pairingImportMessage: String?
+    @State private var showingPairingImportResult = false
     // NVD Sideload 1.2 build 10 (muc 5): dong phu cua hang "Ghep doi
     // tren may nay" — phai hien trang thai da ghep doi thay vi chi
     // hien huong dan chung. Cap nhat trong refreshPairingStatus()
@@ -56,6 +62,9 @@ struct ManagementView: View
     // NVDCertificatesView. Tom tat chi doc cert dang hoat dong trong
     // Keychain tai cho (khong goi portal) de tab khong cham khi mo.
     @State private var showingCertificates = false
+    // Build 49: hai man cai dat Ky .p12 / Tai IPA mo tu Quan ly.
+    @State private var showingSignSettings = false
+    @State private var showingDownloadSettings = false
     @State private var certificatesSummaryText: String = NSLocalizedString("Manage the signing certificates of your Apple ID.", comment: "")
     // NVD Sideload 1.0 build 9: hang dia chi VPN loopback (chi hien thi).
     @State private var loopbackAddressText: String = AppConstants.Connection.defaultRemoteServerIP
@@ -91,6 +100,8 @@ struct ManagementView: View
     @FocusState private var focusedShortcutField: ShortcutNameField?
     @State private var shareFileURL: URL?
     @State private var showingShareFile = false
+    // Build 49: may chu Anisette chung, hien thi cap nhat sau khi chon.
+    @State private var anisetteDisplayText: String = NVDAnisetteSettings.modeDisplayString
 
     private let vpnSchemeURL = URL(string: "localdevvpn://")!
     private let vpnConnectURL = URL(string: "localdevvpn://enable?scheme=nvdsideload")!
@@ -166,6 +177,113 @@ struct ManagementView: View
                         }
                     }
                     .buttonStyle(.plain)
+                }
+
+
+                // Build 49: chung chi .p12 vao chung nhom Chung chi,
+                // bam la sang tab Ky .p12 (chung chi Apple ID va .p12
+                // la hai loai khac nhau nen kho luu rieng, mot cho vao).
+                dashboardGroup(title: "Chứng chỉ .p12", icon: "signature") {
+                    SwiftUI.Button(action: { MainTabSelection.shared.tab = .sign }) {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Quản lý chứng chỉ .p12")
+                                    .font(.headline)
+                                Text("Nhập và chọn chứng chỉ ký ở tab Ký .p12.")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // Build 49: mot may chu Anisette duy nhat o Quan ly
+                // dung chung gia han / Ky .p12 / Tai IPA.
+                dashboardGroup(title: "Máy chủ Anisette", icon: "server.rack") {
+                    Menu {
+                        SwiftUI.Button(action: {
+                            Task {
+                                await NVDAnisetteSettings.apply(mode: .automatic, serverAddress: nil)
+                                anisetteDisplayText = NVDAnisetteSettings.modeDisplayString
+                            }
+                        }) {
+                            Label("Tự động (mặc định)", systemImage: "wand.and.stars")
+                        }
+                        ForEach(NVDAnisetteSettings.fallbackServers, id: \.address) { server in
+                            SwiftUI.Button(action: {
+                                Task {
+                                    await NVDAnisetteSettings.apply(mode: .custom, serverAddress: server.address)
+                                    anisetteDisplayText = NVDAnisetteSettings.modeDisplayString
+                                }
+                            }) {
+                                Text(server.name)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Máy chủ đang dùng")
+                                    .font(.headline)
+                                Text(anisetteDisplayText)
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.up.chevron.down")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    Text("Dùng chung cho gia hạn, Ký .p12 và Tải IPA.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+
+                // Build 49: cai dat Ky .p12 + Tai IPA gop vao Quan ly
+                // (anh chot 09:25 31/12) — hai tab do khong con muc
+                // Cai dat rieng nua.
+                dashboardGroup(title: "Cài đặt Ký .p12", icon: "signature") {
+                    SwiftUI.Button(action: { showingSignSettings = true }) {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Cài đặt ký và cài đặt ứng dụng")
+                                    .font(.headline)
+                                Text("Cách cài, nén IPA, dung lượng tạm và nhật ký cài đặt.")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                dashboardGroup(title: "Cài đặt Tải IPA", icon: "arrow.down.circle") {
+                    SwiftUI.Button(action: { showingDownloadSettings = true }) {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Cài đặt tải IPA")
+                                    .font(.headline)
+                                Text("Chia sẻ Wi-Fi, khoá app, vùng tìm kiếm và máy chủ.")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                dashboardGroup(title: "Giới thiệu", icon: "info.circle") {
+                    NVDAboutContent()
                 }
 
                 // (2) The trang thai tong — hero card.
@@ -409,25 +527,53 @@ struct ManagementView: View
                     // nay" — duong ghep doi duy nhat (chi iOS 27).
                     // Mo man NVDSelfPairView.
                     Divider()
-                    SwiftUI.Button(action: { showingSelfPair = true }) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "wifi")
-                                .foregroundColor(Color.nvdDoomAccent)
-                                .font(.title3)
-                                .frame(width: 28)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(NSLocalizedString("Pair on This iPhone", comment: ""))
-                                    .font(.headline)
-                                Text(selfPairStatusText)
-                                    .font(.footnote)
+                    if #available(iOS 27.0, *) {
+                        SwiftUI.Button(action: { showingSelfPair = true }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "wifi")
+                                    .foregroundColor(Color.nvdDoomAccent)
+                                    .font(.title3)
+                                    .frame(width: 28)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(NSLocalizedString("Pair on This iPhone", comment: ""))
+                                        .font(.headline)
+                                    Text(selfPairStatusText)
+                                        .font(.footnote)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
                                     .foregroundColor(.secondary)
                             }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.secondary)
                         }
+                        .buttonStyle(.plain)
+                    } else {
+                        // iOS 18: khong tu ghep doi tren may duoc, nhap
+                        // tep ghep noi tao tu may tinh (Lockdown hoac
+                        // Remote Pairing deu duoc PairingFileManager
+                        // nhan).
+                        SwiftUI.Button(action: { showingPairingImporter = true }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "doc.badge.plus")
+                                    .foregroundColor(Color.nvdDoomAccent)
+                                    .font(.title3)
+                                    .frame(width: 28)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Nhập tệp ghép nối")
+                                        .font(.headline)
+                                    Text(PairingFileManager.shared.hasPairingFile()
+                                         ? "Đã ghép đôi — NVD"
+                                         : "Chưa ghép đôi. Nhập tệp ghép nối tạo từ máy tính, bật Chế độ nhà phát triển và gỡ lỗi Wi-Fi. Dùng chung cho Ký .p12 và Tải IPA.")
+                                        .font(.footnote)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 // NVD 1.2 build 10 (muc 6): bo han nhom "Gia han tu
@@ -479,11 +625,27 @@ struct ManagementView: View
         .sheet(isPresented: $showingSelfPair) {
             NVDSelfPairView(onPaired: { refreshPairingStatus() })
         }
+        .fileImporter(isPresented: $showingPairingImporter, allowedContentTypes: [.data, .propertyList, .xml, .plainText]) { result in
+            importPairingFile(result)
+        }
+        .alert("Nhập tệp ghép nối", isPresented: $showingPairingImportResult) {
+            SwiftUI.Button(NSLocalizedString("OK", comment: ""), role: .cancel) { }
+        } message: {
+            Text(pairingImportMessage ?? "")
+        }
         // NVD Sideload 1.2 build 7: man quan ly chung chi. Dong sheet
         // thi tai lai tom tat (cert moi tao co the da lam mat dong
         // "Thieu chung chi ky").
         .sheet(isPresented: $showingCertificates, onDismiss: { refreshCertificatesSummary() }) {
             NVDCertificatesView()
+        }
+        // Build 49: cai dat Ky .p12 / Tai IPA (gop vao Quan ly).
+        .sheet(isPresented: $showingSignSettings) {
+            SignSettingsView()
+                .environmentObject(SignAppState.shared)
+        }
+        .sheet(isPresented: $showingDownloadSettings) {
+            SettingView()
         }
         // Build 29: chia se tep ho so VPN (Clash Mi / WireGuard).
         .sheet(isPresented: $showingShareFile) {
@@ -723,7 +885,7 @@ struct ManagementView: View
             if found.isRealDeviceUDID
             {
                 Keychain.shared.deviceUDID = found.udid
-                connectionCheckMessage = String(format: NSLocalizedString("Connection successful — UDID: %@ (%@).", comment: ""), found.udid, found.source.displayName)
+                connectionCheckMessage = String(format: NSLocalizedString("Connection successful — UDID: %@ (%@).", comment: ""), found.udid, found.source.displayName) + "\n\n" + nvdConnectionDiagnostics()
             }
             else
             {
@@ -787,6 +949,37 @@ struct ManagementView: View
     // mac dinh 10.7.0.1. Override Wi-Fi van la duong ket noi du phong
     // hop le ben duoi (minimuxer dung no lam endpoint khi can), chi
     // la khong phai dia chi loopback de hien o day.
+    // Ban iOS 18: doc tep ghep noi nguoi dung chon, luu qua
+    // PairingFileManager (tu nhan Lockdown/Remote Pairing), nap
+    // vao minimuxer ngay. Loi hien tieng Viet ro rang.
+    private func importPairingFile(_ result: Result<URL, Error>)
+    {
+        switch result {
+        case .failure(let error):
+            pairingImportMessage = "Không đọc được tệp đã chọn: \(error.localizedDescription)"
+            showingPairingImportResult = true
+        case .success(let url):
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let contents = try String(contentsOf: url, encoding: .utf8)
+                let parsed = try PairingFileManager.shared.savePairingFile(contents: contents)
+                PairingFileManager.shared.persistedActiveProtocol = parsed.mode
+                PairingFileManager.shared.preferredProtocol = parsed.mode
+                refreshPairingStatus()
+                pairingImportMessage = "Đã nhập tệp ghép nối. Đang kết nối kiểm tra qua hầm VPN đang chọn."
+                showingPairingImportResult = true
+                Task {
+                    try? await AppBootManager.shared.startMinimuxer(pairingFile: contents)
+                    await MainActor.run { refreshPairingStatus() }
+                }
+            } catch {
+                pairingImportMessage = "Không nhập được tệp ghép nối: \(error.localizedDescription)"
+                showingPairingImportResult = true
+            }
+        }
+    }
+
     private func refreshLoopbackAddress()
     {
         let peer = ConnectionConfig.shared.tunnelPeerIp?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -810,7 +1003,11 @@ struct ManagementView: View
         }
         else
         {
-            selfPairStatusText = NSLocalizedString("iOS 27+: pair in Settings without a computer.", comment: "")
+            if #available(iOS 27.0, *) {
+                selfPairStatusText = NSLocalizedString("iOS 27+: pair in Settings without a computer.", comment: "")
+            } else {
+                selfPairStatusText = "Chưa ghép đôi. Nhập tệp ghép nối tạo từ máy tính."
+            }
         }
     }
 }

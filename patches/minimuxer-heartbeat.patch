@@ -1,0 +1,74 @@
+diff --git a/Sources/MinimuxerImpl.swift b/Sources/MinimuxerImpl.swift
+index e97e976..b741383 100644
+--- a/Sources/MinimuxerImpl.swift
++++ b/Sources/MinimuxerImpl.swift
+@@ -369,6 +369,15 @@ final internal class MinimuxerImpl: MinimuxerAPI {
+         await state.with{
+             $0.status = .started
+         }
++        // NVD build 47: lockdown qua mang (iOS 18, tep ghep noi may
++        // tinh) can phien heartbeat Marco/Polo lien tuc, khong thi may
++        // cat ket noi dich vu sau ~0,1 giay: misagent nho kip xong
++        // (gia han ngon) nhung AFC mo file la UnexpectedEof.
++        // HeartbeatService co san ma chua ai start. RP khong can.
++        if self.gateway.pairingFileType != .rppairing {
++            await self.heartbeat.start()
++            _ = await self.heartbeat.waitUntilReady(timeout: 8.0)
++        }
+     }
+ 
+     func stop() async throws(MinimuxerError) {
+@@ -381,6 +390,7 @@ final internal class MinimuxerImpl: MinimuxerAPI {
+             return task
+         }
+         _ = await oldTask?.result       // await cancelled mount task completion
++        await self.heartbeat.stop()
+         if self.gateway.requiresUsbmuxd {
+             await self.proxyServer.stop()
+         }
+@@ -515,25 +525,37 @@ final internal class MinimuxerImpl: MinimuxerAPI {
+         }
+     }
+ 
++    // NVD build 47: dam bao heartbeat lockdown dang chay va da co
++    // it nhat mot Polo thanh cong truoc khi mo dich vu AFC/instproxy.
++    private func ensureHeartbeat() async {
++        guard self.gateway.pairingFileType != .rppairing else { return }
++        await self.heartbeat.start()
++        _ = await self.heartbeat.waitUntilReady(timeout: 8.0)
++    }
++
+     func sendIpaAfc(bundleId: String, ipaBytes: Data) async throws(MinimuxerError) {
++        await ensureHeartbeat()
+         try await runWithChecks("while sending IPA via AFC", catchAll: MinimuxerError.rwAfc) {
+             try await self.gateway.sendIpaAfc(bundleId: bundleId, ipaBytes: ipaBytes)
+         }
+     }
+ 
+     func sendAppBundleAfc(bundleId: String, appURL: URL) async throws(MinimuxerError) {
++        await ensureHeartbeat()
+         try await runWithChecks("while sending App Bundle via AFC", catchAll: MinimuxerError.rwAfc) {
+             try await self.gateway.sendAppBundleAfc(bundleId: bundleId, appURL: appURL)
+         }
+     }
+ 
+     func installIpa(bundleId: String) async throws(MinimuxerError) {
++        await ensureHeartbeat()
+         try await runWithChecks("while installing IPA", catchAll: MinimuxerError.installApp) {
+             try await self.gateway.installIpa(bundleId: bundleId)
+         }
+     }
+ 
+     func installAppBundle(bundleId: String, appName: String) async throws(MinimuxerError) {
++        await ensureHeartbeat()
+         try await runWithChecks("while installing App Bundle", catchAll: MinimuxerError.installApp) {
+             try await self.gateway.installAppBundle(bundleId: bundleId, appName: appName)
+         }
+@@ -566,6 +588,7 @@ final internal class MinimuxerImpl: MinimuxerAPI {
+     }
+ 
+     func installProvisioningProfile(profile: Data) async throws(MinimuxerError) {
++        await ensureHeartbeat()
+         try await runWithChecks("while installing profile", catchAll: MinimuxerError.profileInstall) {
+             try await self.gateway.installProvisioningProfile(profile: profile)
+         }

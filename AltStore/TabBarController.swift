@@ -38,11 +38,15 @@ extension Notification.Name
 
 extension TabBarController
 {
+    // Thu tu tab chot 21:11 30/12/2026 (build 48): Ung dung,
+    // Container, Ky .p12, Tai IPA, Quan ly.
     private enum Tab: Int, CaseIterable
     {
         case myApps
-        case manage
         case container
+        case sign
+        case download
+        case manage
     }
 }
 
@@ -60,6 +64,7 @@ final class TabBarController: UITabBarController
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.openErrorLog(_:)), name: ToastView.openErrorLogNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.showSettings(_:)), name: .nvdManageShowSettings, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.openContainerDeepLink(_:)), name: .nvdContainerDeepLink, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.openGopTab(_:)), name: .nvdGopSelectTab, object: nil)
     }
     
     override func viewDidLoad() 
@@ -101,8 +106,24 @@ final class TabBarController: UITabBarController
             tag: Tab.container.rawValue
         )
 
+        // Build 48: tab Ky .p12 + Tai IPA cay tu NVDAppleIDDownload.
+        let signViewController = UIHostingController(rootView: NVDSignTabRootView())
+        signViewController.tabBarItem = UITabBarItem(
+            title: "Ký .p12",
+            image: UIImage(systemName: "signature"),
+            tag: Tab.sign.rawValue
+        )
+
+        let downloadViewController = UIHostingController(rootView: NVDDownloadTabRootView())
+        downloadViewController.tabBarItem = UITabBarItem(
+            title: "Tải IPA",
+            image: UIImage(systemName: "arrow.down.circle"),
+            tag: Tab.download.rawValue
+        )
+
         // NVD Sideload 1.0 build 9: tab "Ung dung cua toi" lam trang chu.
-        self.viewControllers = [myAppsNavigationController, manageNavigationController, containerViewController]
+        // Thu tu build 48: Ung dung, Container, Ky .p12, Tai IPA, Quan ly.
+        self.viewControllers = [myAppsNavigationController, containerViewController, signViewController, downloadViewController, manageNavigationController]
         self.selectedIndex = Tab.myApps.rawValue
 
         // Deep link container den luc app chua dung xong tab (mo nguoi).
@@ -228,6 +249,20 @@ private extension TabBarController
     {
         self.selectedIndex = Tab.manage.rawValue
         _ = self.pushSettingsViewController()
+    }
+
+    /// Ma cay yeu cau chuyen tab (vd nut "Mo tab Ky IPA" trong
+    /// PackageView cua tab Tai IPA).
+    @objc func openGopTab(_ notification: Notification)
+    {
+        guard let tab = notification.object as? MainTab else { return }
+        switch tab
+        {
+        case .sign:
+            self.selectedIndex = Tab.sign.rawValue
+        case .search, .downloads, .accounts, .purchased, .watchlist, .settings:
+            self.selectedIndex = Tab.download.rawValue
+        }
     }
 
     @objc func openContainerDeepLink(_ notification: Notification)

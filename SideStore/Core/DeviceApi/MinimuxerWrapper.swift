@@ -372,6 +372,16 @@ public func ensureMinimuxerReady() async throws {
     // fallback sau loi kip chay.
     if RefreshVPNController.currentProvider == .clashMi {
         _ = await applyLocalDevVPNPeerFallbackIfNeeded()
+        // 29/12 XS Max iOS 18.7.9: Clash Mi bat nhung dich loopback
+        // 10.7.0.1 khong toi (chua them ho so vong lap tren may nay)
+        // thi minimuxer roi xuong IP Wi-Fi, may dong TLS giua chung
+        // (InvalidVPN UnexpectedEof khi mo AFC/cai profile) ma
+        // "Kiem tra ket noi" van bao thanh cong vi chi doc UDID tu
+        // tep ghep noi. Chan som, bao ro viec can lam.
+        if isLocalDevVPNTunnelUp(),
+           !NetworkUtils.testTCP(ip: "10.7.0.1", port: minimuxer.gateway.servicePort, timeoutMs: deviceProbeTimeoutCache) {
+            throw OperationError.noVPN(reason: "Clash Mi đã bật nhưng chưa tới được địa chỉ vòng lặp 10.7.0.1. Vào Quản lý bấm Thêm hồ sơ vòng lặp Clash Mi, cho phép cấu hình VPN, bật lại Clash Mi rồi thử lại.")
+        }
     }
     if CellularRefreshManager.shared.isEnabled && UserDefaults.standard.enableEMPforWireguard {
         throw OperationError.invalidVPN(
@@ -405,6 +415,31 @@ public func ensureMinimuxerReady() async throws {
         try await withRemotePairingRetry {
             if case .failure(let error) = await isMinimuxerReady() {
                 throw error.asOperationError
+            }
+        }
+        // 29/12 XS Max iOS 18.7.9 (sua §72): ho so vong lap da them,
+        // LocalDevVPN cung loi AFC UnexpectedEof, trong khi gia han
+        // cung build 34 luc 14:42 van ok. Ma duong ham giong het cay
+        // iOS 27 chay duoc; khac biet la giao thuc ghep noi Lockdown
+        // tu tep may tinh. isReady/fetchUDID cache khong chung minh
+        // bat tay TLS con song. Do that mot lan; dut thi nap lai tep
+        // ghep noi + lam moi endpoint + thu lai dung mot lan, van dut
+        // thi bao kem chan doan thay vi loi AFC kho hieu o buoc sau.
+        do {
+            _ = try await fetchUDID(forceLive: true)
+        } catch {
+            guard isDeviceUnreachableError(error),
+                  let pairingFile = PairingFileManager.shared.fetchPairingFile() else {
+                throw OperationError.invalidVPN(reason: "Không bắt tay được với máy qua đường hầm.\n\n" + nvdConnectionDiagnostics())
+            }
+            debugLog("[NVDSideload] Live tunnel probe failed (\(error)); reinitializing pairing data and retrying once")
+            try? await reinitializePairingData(pairingFile: pairingFile)
+            await bindConnectionConfig()
+            await minimuxer.network.refreshEndpoint()
+            do {
+                _ = try await fetchUDID(forceLive: true)
+            } catch {
+                throw OperationError.invalidVPN(reason: "Máy đóng kết nối đường hầm giữa chừng (ghép nối có thể đã hết tin cậy). Mở khoá máy, bật Chế độ nhà phát triển + gỡ lỗi Wi-Fi, nhập lại tệp ghép nối từ máy tính rồi thử lại.\n\n" + nvdConnectionDiagnostics())
             }
         }
     } catch {

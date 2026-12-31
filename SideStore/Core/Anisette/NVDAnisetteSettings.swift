@@ -119,6 +119,36 @@ enum NVDAnisetteSettings
         }
     }
 
+    /// Build 49: mot may chu Anisette duy nhat o Quan ly dung chung
+    /// gia han / Ky .p12 / Tai IPA. Dat dong bo (khong can danh sach
+    /// cuc bo) de moi cong cu doc cung currentServerURL.
+    static func setSharedServer(address: String)
+    {
+        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty || trimmed == defaultServerURL
+        {
+            mode = .automatic
+            UserDefaults.standard.menuAnisetteURL = defaultServerURL
+        }
+        else
+        {
+            mode = .custom
+            UserDefaults.standard.menuAnisetteURL = trimmed
+        }
+    }
+
+    /// Di tru may chu rieng cua tab Tai IPA (key AnisetteServerURL cu)
+    /// sang cho chung mot lan, roi xoa key cu.
+    static func migrateLegacyDownloadServer(_ legacy: String)
+    {
+        let trimmed = legacy.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if mode == .automatic && trimmed != defaultServerURL
+        {
+            setSharedServer(address: trimmed)
+        }
+    }
+
     /// Dam bao ca danh sach du phong luon co trong danh sach cuc bo:
     /// danh sach nay rong tren may moi cai (khong con nguon dong bo
     /// tu xa) thi fetchRemote se nem noServersConfigured khi can

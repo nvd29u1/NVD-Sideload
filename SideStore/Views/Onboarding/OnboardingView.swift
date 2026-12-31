@@ -8,6 +8,7 @@
 
 import Minimuxer
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct OnboardingView: View {
     var onFinish: (() -> Void)? = nil
@@ -194,6 +195,9 @@ private struct PairingFileStep: View {
     let onNext: () -> Void
     @State private var hasPairingFile = PairingFileManager.shared.hasPairingFile()
     @State private var isShowingSelfPair = false
+    // Ban iOS 18: nhap tep ghep noi thay tu ghep doi tren may.
+    @State private var isShowingPairingImporter = false
+    @State private var pairingImportError: String?
 
     var body: some View {
         VStack(spacing: 24) {
@@ -210,11 +214,19 @@ private struct PairingFileStep: View {
                 Text(NSLocalizedString("Pair This iPhone", comment: ""))
                     .font(.system(size: 28, weight: .bold))
 
-                Text(NSLocalizedString("NVD Sideload pairs with this iPhone right on the device — no computer, no pairing file.", comment: ""))
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                if #available(iOS 27.0, *) {
+                    Text(NSLocalizedString("NVD Sideload pairs with this iPhone right on the device — no computer, no pairing file.", comment: ""))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                } else {
+                    Text("Trên iOS 18, hãy nhập tệp ghép nối tạo từ máy tính, đồng thời bật Chế độ nhà phát triển và gỡ lỗi Wi-Fi.")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                }
             }
 
             if hasPairingFile {
@@ -230,21 +242,41 @@ private struct PairingFileStep: View {
 
             VStack(spacing: 12) {
                 #if !os(tvOS)
-                    SwiftUI.Button(action: { isShowingSelfPair = true }) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "person.badge.key.fill")
-                            Text(hasPairingFile
-                                ? NSLocalizedString("Pair Again", comment: "")
-                                : NSLocalizedString("Pair on This iPhone", comment: ""))
+                    if #available(iOS 27.0, *) {
+                        SwiftUI.Button(action: { isShowingSelfPair = true }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "person.badge.key.fill")
+                                Text(hasPairingFile
+                                    ? NSLocalizedString("Pair Again", comment: "")
+                                    : NSLocalizedString("Pair on This iPhone", comment: ""))
+                            }
+                            .font(.headline)
+                            .foregroundColor(.accentColor)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
                         }
-                        .font(.headline)
-                        .foregroundColor(.accentColor)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(12)
+                    } else {
+                        SwiftUI.Button(action: { isShowingPairingImporter = true }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "doc.badge.plus")
+                                Text(hasPairingFile ? "Nhập lại tệp ghép nối" : "Nhập tệp ghép nối")
+                            }
+                            .font(.headline)
+                            .foregroundColor(.accentColor)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
+                        }
+                        if let pairingImportError {
+                            Text(pairingImportError)
+                                .font(.footnote)
+                                .foregroundColor(.red)
+                                .multilineTextAlignment(.center)
+                        }
                     }
-
                 #endif
             }
             .frame(maxWidth: 420)
@@ -280,6 +312,26 @@ private struct PairingFileStep: View {
             NVDSelfPairView(onPaired: {
                 hasPairingFile = true
             })
+        }
+        .fileImporter(isPresented: $isShowingPairingImporter, allowedContentTypes: [.data, .propertyList, .xml, .plainText]) { result in
+            switch result {
+            case .failure(let error):
+                pairingImportError = "Không đọc được tệp đã chọn: \(error.localizedDescription)"
+            case .success(let url):
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    let contents = try String(contentsOf: url, encoding: .utf8)
+                    let parsed = try PairingFileManager.shared.savePairingFile(contents: contents)
+                    PairingFileManager.shared.persistedActiveProtocol = parsed.mode
+                    PairingFileManager.shared.preferredProtocol = parsed.mode
+                    pairingImportError = nil
+                    hasPairingFile = true
+                    Task { try? await AppBootManager.shared.startMinimuxer(pairingFile: contents) }
+                } catch {
+                    pairingImportError = "Không nhập được tệp ghép nối: \(error.localizedDescription)"
+                }
+            }
         }
     }
 }

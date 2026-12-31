@@ -216,7 +216,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         #endif
         
         self.prepareForBackgroundFetch()
-        
+
+        // Build 48: khoi tao phan cay Ky .p12 + Tai IPA (logging,
+        // Digger, may cai OTA, theo doi luot tai nen).
+        NVDGopBootstrap.start()
+
         return true
     }
     
@@ -242,8 +246,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
              
     }
 
+    func applicationWillResignActive(_ application: UIApplication)
+    {
+        NVDGopBootstrap.applicationWillResignActive()
+    }
+
     func applicationWillEnterForeground(_ application: UIApplication)
     {
+        NVDGopBootstrap.applicationWillEnterForeground()
         // NVD 1.2 build 24: ve foreground thi tha cua so keepalive nen.
         BackgroundServiceManager.endBackgroundGraceKeepalive()
         Task.detached {
@@ -265,6 +275,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any]) -> Bool
     {
         return self.open(url)
+    }
+
+    // Build 48: he thong danh thuc app khi task tai nen cua tab
+    // Tai IPA xong.
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void)
+    {
+        NVDGopBootstrap.handleEventsForBackgroundURLSession(identifier: identifier, completionHandler: completionHandler)
     }
     
     #if !os(tvOS)
@@ -346,7 +363,19 @@ private extension AppDelegate
     {
         if url.isFileURL
         {
-            guard url.pathExtension.lowercased() == "ipa" else { return false }
+            // Build 48: file cua tab Ky .p12 (.p12/.mobileprovision/
+            // .deb/.dylib/.tipa) vao thang thu vien ky + chuyen tab.
+            // .ipa giu nguyen duong nhap app cua Sideload nhu cu.
+            let ext = url.pathExtension.lowercased()
+            if ["p12", "pfx", "mobileprovision", "deb", "dylib", "tipa"].contains(ext)
+            {
+                Task { @MainActor in
+                    SignAppState.shared.handleOpen(url)
+                    MainTabSelection.shared.tab = .sign
+                }
+                return true
+            }
+            guard ext == "ipa" else { return false }
 
             // Copy the shared .ipa out of its security-scoped location into a
             // temporary directory we own, so it stays readable while signing.

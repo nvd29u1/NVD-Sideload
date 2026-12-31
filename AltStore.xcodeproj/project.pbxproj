@@ -34,6 +34,38 @@
 		C0FFEE350000000000000003 /* LiveContainerSwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17413FB52D9C0BAE00F3F928 /* LiveContainerSwiftUI.framework */; };
 		E1292AF32DCA3A660065E12D /* LiveProcess.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1292AE52DCA3A660065E12D /* LiveProcess.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1292C052DCA3EF00065E12D /* LiveContainerShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1292BD62DCA3B660065E12D /* LiveContainerShared.framework */; };
+		C0FFEE480000000000000015 /* ApplePackage in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE48000000000000000A /* ApplePackage */; };
+		C0FFEE480000000000000016 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE48000000000000000B /* Kingfisher */; };
+		C0FFEE480000000000000017 /* ButtonKit in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE48000000000000000C /* ButtonKit */; };
+		C0FFEE480000000000000018 /* Vapor in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE48000000000000000D /* Vapor */; };
+		C0FFEE480000000000000019 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE48000000000000000E /* Logging */; };
+		C0FFEE48000000000000001A /* NIO in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE48000000000000000F /* NIO */; };
+		C0FFEE48000000000000001B /* NIOHTTP1 in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE480000000000000010 /* NIOHTTP1 */; };
+		C0FFEE48000000000000001C /* NIOTLS in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE480000000000000011 /* NIOTLS */; };
+		C0FFEE48000000000000001D /* NIOSSL in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE480000000000000012 /* NIOSSL */; };
+		C0FFEE48000000000000001E /* AnyCodable in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE480000000000000013 /* AnyCodable */; };
+		C0FFEE48000000000000001F /* Digger in Frameworks */ = {isa = PBXBuildFile; productRef = C0FFEE480000000000000014 /* Digger */; };
+		C0FFEE480000000000000031 /* applecerts.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000020 /* applecerts.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000032 /* buf.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000021 /* buf.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000033 /* cms.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000022 /* cms.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000034 /* container.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000023 /* container.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000035 /* crypto.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000024 /* crypto.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000036 /* deb.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000025 /* deb.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000037 /* der.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000026 /* der.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000038 /* fs.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000027 /* fs.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000039 /* macho.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000028 /* macho.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE48000000000000003A /* p12.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000029 /* p12.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE48000000000000003B /* plist.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE48000000000000002A /* plist.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE48000000000000003C /* resources.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE48000000000000002B /* resources.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE48000000000000003D /* sha.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE48000000000000002C /* sha.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE48000000000000003E /* sign.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE48000000000000002D /* sign.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE48000000000000003F /* x509.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE48000000000000002E /* x509.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000040 /* zip.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE48000000000000002F /* zip.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000041 /* zstd.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000030 /* zstd.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000043 /* SayoHook.c in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000042 /* SayoHook.c */; settings = {COMPILER_FLAGS = "-std=gnu17"; }; };
+		C0FFEE480000000000000046 /* Certificates in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000045 /* Certificates */; };
+		C0FFEE480000000000000048 /* SAPRuntime in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000047 /* SAPRuntime */; };
+		C0FFEE48000000000000004A /* CydiaSubstrate.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C0FFEE480000000000000049 /* CydiaSubstrate.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +124,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = E1292AE42DCA3A660065E12D;
 			remoteInfo = LiveProcess;
+		};
+		C0FFEE480000000000000051 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BFD247622284B9A500981D42 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0FFEE48000000000000004B;
+			remoteInfo = CydiaSubstrate;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -167,6 +206,28 @@
 		174140D52D9C176700F3F928 /* libarchive.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libarchive.tbd; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/libarchive.tbd; sourceTree = DEVELOPER_DIR; };
 		E1946AD63041BFDD005CBEDD /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/IOKit.framework; sourceTree = DEVELOPER_DIR; };
 		E1292AE52DCA3A660065E12D /* LiveProcess.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LiveProcess.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0FFEE480000000000000020 /* applecerts.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/applecerts.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000021 /* buf.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/buf.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000022 /* cms.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/cms.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000023 /* container.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/container.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000024 /* crypto.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/crypto.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000025 /* deb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/deb.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000026 /* der.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/der.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000027 /* fs.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/fs.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000028 /* macho.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/macho.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000029 /* p12.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/p12.c; sourceTree = "<group>"; };
+		C0FFEE48000000000000002A /* plist.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/plist.c; sourceTree = "<group>"; };
+		C0FFEE48000000000000002B /* resources.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/resources.c; sourceTree = "<group>"; };
+		C0FFEE48000000000000002C /* sha.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/sha.c; sourceTree = "<group>"; };
+		C0FFEE48000000000000002D /* sign.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/sign.c; sourceTree = "<group>"; };
+		C0FFEE48000000000000002E /* x509.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/x509.c; sourceTree = "<group>"; };
+		C0FFEE48000000000000002F /* zip.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/zip.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000030 /* zstd.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = core/src/zstd.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000042 /* SayoHook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook/SayoHook.c; sourceTree = "<group>"; };
+		C0FFEE480000000000000044 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = hook/Info.plist; sourceTree = "<group>"; };
+		C0FFEE480000000000000045 /* Certificates */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Certificates; sourceTree = "<group>"; };
+		C0FFEE480000000000000047 /* SAPRuntime */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SAPRuntime; sourceTree = "<group>"; };
+		C0FFEE480000000000000049 /* CydiaSubstrate.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CydiaSubstrate.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -412,6 +473,17 @@
 				A8C37035302DA84D0010213A /* Starscream in Frameworks */,
 				A8C37039302DA8D90010213A /* SemanticVersion in Frameworks */,
 				A87939D3303A89CA004D9227 /* Minimuxer in Frameworks */,
+				C0FFEE480000000000000015 /* ApplePackage in Frameworks */,
+				C0FFEE480000000000000016 /* Kingfisher in Frameworks */,
+				C0FFEE480000000000000017 /* ButtonKit in Frameworks */,
+				C0FFEE480000000000000018 /* Vapor in Frameworks */,
+				C0FFEE480000000000000019 /* Logging in Frameworks */,
+				C0FFEE48000000000000001A /* NIO in Frameworks */,
+				C0FFEE48000000000000001B /* NIOHTTP1 in Frameworks */,
+				C0FFEE48000000000000001C /* NIOTLS in Frameworks */,
+				C0FFEE48000000000000001D /* NIOSSL in Frameworks */,
+				C0FFEE48000000000000001E /* AnyCodable in Frameworks */,
+				C0FFEE48000000000000001F /* Digger in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -461,6 +533,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0FFEE48000000000000004D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -500,6 +579,27 @@
 				A84596F32F7DC4C90000B8CD /* README.md */,
 				A84596F52F7DC4C90000B8CD /* NVDSideload.conf */,
 				A8E8DEA73059BC9800F69B47 /* Frameworks */,
+				C0FFEE480000000000000045 /* Certificates */,
+				C0FFEE480000000000000047 /* SAPRuntime */,
+				C0FFEE480000000000000020 /* applecerts.c */,
+				C0FFEE480000000000000021 /* buf.c */,
+				C0FFEE480000000000000022 /* cms.c */,
+				C0FFEE480000000000000023 /* container.c */,
+				C0FFEE480000000000000024 /* crypto.c */,
+				C0FFEE480000000000000025 /* deb.c */,
+				C0FFEE480000000000000026 /* der.c */,
+				C0FFEE480000000000000027 /* fs.c */,
+				C0FFEE480000000000000028 /* macho.c */,
+				C0FFEE480000000000000029 /* p12.c */,
+				C0FFEE48000000000000002A /* plist.c */,
+				C0FFEE48000000000000002B /* resources.c */,
+				C0FFEE48000000000000002C /* sha.c */,
+				C0FFEE48000000000000002D /* sign.c */,
+				C0FFEE48000000000000002E /* x509.c */,
+				C0FFEE48000000000000002F /* zip.c */,
+				C0FFEE480000000000000030 /* zstd.c */,
+				C0FFEE480000000000000042 /* SayoHook.c */,
+				C0FFEE480000000000000044 /* Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -607,6 +707,7 @@
 				C0FFEE350000000000000002 /* PBXTargetDependency */,
 				0ED4AEC92E6DDB2A0039E2C0 /* PBXTargetDependency */,
 				BF989176250AABF4002ACF50 /* PBXTargetDependency */,
+				C0FFEE480000000000000052 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A8EEC3482F4B0D8600F2436D /* Shared */,
@@ -622,6 +723,17 @@
 				A8C37038302DA8D90010213A /* SemanticVersion */,
 				A87939D2303A89CA004D9227 /* Minimuxer */,
 				A8F5E9AE30422E3600DBD7E1 /* SideSign */,
+				C0FFEE48000000000000000A /* ApplePackage */,
+				C0FFEE48000000000000000B /* Kingfisher */,
+				C0FFEE48000000000000000C /* ButtonKit */,
+				C0FFEE48000000000000000D /* Vapor */,
+				C0FFEE48000000000000000E /* Logging */,
+				C0FFEE48000000000000000F /* NIO */,
+				C0FFEE480000000000000010 /* NIOHTTP1 */,
+				C0FFEE480000000000000011 /* NIOTLS */,
+				C0FFEE480000000000000012 /* NIOSSL */,
+				C0FFEE480000000000000013 /* AnyCodable */,
+				C0FFEE480000000000000014 /* Digger */,
 			);
 			productName = AltStore;
 			productReference = BFD2476A2284B9A500981D42 /* NVDSideload.app */;
@@ -759,6 +871,22 @@
 			productReference = E1292AE52DCA3A660065E12D /* LiveProcess.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C0FFEE48000000000000004B /* CydiaSubstrate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE48000000000000004E /* Build configuration list for PBXNativeTarget "CydiaSubstrate" */;
+			buildPhases = (
+				C0FFEE48000000000000004C /* Sources */,
+				C0FFEE48000000000000004D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CydiaSubstrate;
+			productName = CydiaSubstrate;
+			productReference = C0FFEE480000000000000049 /* CydiaSubstrate.framework */;
+			productType = "com.apple.product-type.framework";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -846,6 +974,15 @@
 				A8C37033302DA84D0010213A /* XCRemoteSwiftPackageReference "Starscream" */,
 				A8C37037302DA8D90010213A /* XCRemoteSwiftPackageReference "SemanticVersion" */,
 				A87939D1303A89C9004D9227 /* XCLocalSwiftPackageReference "Dependencies/minimuxer" */,
+				C0FFEE480000000000000001 /* XCLocalSwiftPackageReference "Dependencies/ApplePackage" */,
+				C0FFEE480000000000000002 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				C0FFEE480000000000000003 /* XCRemoteSwiftPackageReference "ButtonKit" */,
+				C0FFEE480000000000000004 /* XCRemoteSwiftPackageReference "vapor" */,
+				C0FFEE480000000000000005 /* XCRemoteSwiftPackageReference "swift-log" */,
+				C0FFEE480000000000000006 /* XCRemoteSwiftPackageReference "swift-nio" */,
+				C0FFEE480000000000000007 /* XCRemoteSwiftPackageReference "swift-nio-ssl" */,
+				C0FFEE480000000000000008 /* XCRemoteSwiftPackageReference "AnyCodable" */,
+				C0FFEE480000000000000009 /* XCRemoteSwiftPackageReference "Digger" */,
 			);
 			productRefGroup = BFD2476B2284B9A500981D42 /* Products */;
 			projectDirPath = "";
@@ -860,6 +997,7 @@
 				BFD247692284B9A500981D42 /* SideStore */,
 				BF58047A246A28F7008AE704 /* SideBackup */,
 				BF989166250AABF3002ACF50 /* AltWidgetExtension */,
+				C0FFEE48000000000000004B /* CydiaSubstrate */,
 			);
 		};
 /* End PBXProject section */
@@ -884,6 +1022,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A84596F62F7DC4C90000B8CD /* NVDSideload.conf in Resources */,
+				C0FFEE480000000000000046 /* Certificates in Resources */,
+				C0FFEE480000000000000048 /* SAPRuntime in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -969,6 +1109,23 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0FFEE480000000000000031 /* applecerts.c in Sources */,
+				C0FFEE480000000000000032 /* buf.c in Sources */,
+				C0FFEE480000000000000033 /* cms.c in Sources */,
+				C0FFEE480000000000000034 /* container.c in Sources */,
+				C0FFEE480000000000000035 /* crypto.c in Sources */,
+				C0FFEE480000000000000036 /* deb.c in Sources */,
+				C0FFEE480000000000000037 /* der.c in Sources */,
+				C0FFEE480000000000000038 /* fs.c in Sources */,
+				C0FFEE480000000000000039 /* macho.c in Sources */,
+				C0FFEE48000000000000003A /* p12.c in Sources */,
+				C0FFEE48000000000000003B /* plist.c in Sources */,
+				C0FFEE48000000000000003C /* resources.c in Sources */,
+				C0FFEE48000000000000003D /* sha.c in Sources */,
+				C0FFEE48000000000000003E /* sign.c in Sources */,
+				C0FFEE48000000000000003F /* x509.c in Sources */,
+				C0FFEE480000000000000040 /* zip.c in Sources */,
+				C0FFEE480000000000000041 /* zstd.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1020,6 +1177,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0FFEE48000000000000004C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0FFEE480000000000000043 /* SayoHook.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1063,6 +1228,11 @@
 			isa = PBXTargetDependency;
 			target = E1292AE42DCA3A660065E12D /* LiveProcess */;
 			targetProxy = E1292AF12DCA3A660065E12D /* PBXContainerItemProxy */;
+		};
+		C0FFEE480000000000000052 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0FFEE48000000000000004B /* CydiaSubstrate */;
+			targetProxy = C0FFEE480000000000000051 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1143,7 +1313,7 @@
 				DEVELOPMENT_TEAM = "$(DEVELOPMENT_TEAM)";
 				ENABLE_DEBUG_DYLIB = NO;
 				INFOPLIST_FILE = SideBackup/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1175,7 +1345,7 @@
 				DEVELOPMENT_TEAM = "$(DEVELOPMENT_TEAM)";
 				ENABLE_DEBUG_DYLIB = NO;
 				INFOPLIST_FILE = SideBackup/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1211,7 +1381,7 @@
 				ENABLE_DEBUG_DYLIB = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = AltWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1246,7 +1416,7 @@
 				ENABLE_DEBUG_DYLIB = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = AltWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1320,7 +1490,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LLVM_LTO = YES_THIN;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -1390,7 +1560,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LLVM_LTO = YES_THIN;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -1429,7 +1599,7 @@
 				ENABLE_DEBUG_DYLIB = NO;
 				GCC_UNROLL_LOOPS = YES;
 				INFOPLIST_FILE = AltStore/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_EXPORT_SYMBOLS = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1437,13 +1607,33 @@
 				);
 				LD_WARN_DUPLICATE_LIBRARIES = YES;
 				LD_WARN_UNUSED_DYLIBS = YES;
-				LIBRARY_SEARCH_PATHS = "$(inherited)";
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/include",
+					"$(SRCROOT)/core/src",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/rust/sayoidev/target/aarch64-apple-ios/release",
+				);
+				SWIFT_OBJC_BRIDGING_HEADER = "SideStore/NVDGop/SignBridgingHeader.h";
 				LLVM_LTO = YES_THIN;
 				MARKETING_VERSION = "$(inherited)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-Xlinker",
 					"-w",
+					"-lz",
+					"-lcompression",
+					"-framework",
+					Security,
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-lsayoidev",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = NVDSideload;
@@ -1478,7 +1668,7 @@
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_UNROLL_LOOPS = YES;
 				INFOPLIST_FILE = AltStore/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_EXPORT_SYMBOLS = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1486,13 +1676,33 @@
 				);
 				LD_WARN_DUPLICATE_LIBRARIES = YES;
 				LD_WARN_UNUSED_DYLIBS = YES;
-				LIBRARY_SEARCH_PATHS = "$(inherited)";
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/include",
+					"$(SRCROOT)/core/src",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/rust/sayoidev/target/aarch64-apple-ios/release",
+				);
+				SWIFT_OBJC_BRIDGING_HEADER = "SideStore/NVDGop/SignBridgingHeader.h";
 				LLVM_LTO = YES_THIN;
 				MARKETING_VERSION = "$(inherited)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-Xlinker",
 					"-w",
+					"-lz",
+					"-lcompression",
+					"-framework",
+					Security,
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-lsayoidev",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = NVDSideload;
@@ -1524,7 +1734,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1567,7 +1777,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1603,7 +1813,7 @@
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				EXECUTABLE_PREFIX = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
 				OTHER_LDFLAGS = (
 					"-Wl,-U,_OBJC_CLASS_$_FBSSceneParameters",
@@ -1627,7 +1837,7 @@
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				EXECUTABLE_PREFIX = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
 				OTHER_LDFLAGS = (
 					"-Wl,-U,_OBJC_CLASS_$_FBSSceneParameters",
@@ -1656,7 +1866,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/OpenSSL/Frameworks/iphoneos",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				OTHER_LDFLAGS = "-framework OpenSSL";
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
@@ -1682,7 +1892,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/OpenSSL/Frameworks/iphoneos",
 				);
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				OTHER_LDFLAGS = "-framework OpenSSL";
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
@@ -1703,7 +1913,7 @@
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				EXECUTABLE_PREFIX = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1719,7 +1929,7 @@
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				EXECUTABLE_PREFIX = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1744,7 +1954,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1786,7 +1996,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1859,7 +2069,7 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The guest app is requesting for this permission.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "The guest app is requesting for this permission.";
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1926,7 +2136,7 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The guest app is requesting for this permission.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "The guest app is requesting for this permission.";
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1939,6 +2149,52 @@
 				SKIP_INSTALL = YES;
 				STRIP_STYLE = debugging;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C0FFEE48000000000000004F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GCC_SYMBOLS_PRIVATE_EXTERN = YES;
+				INFOPLIST_FILE = hook/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_DYLIB_INSTALL_NAME = "@rpath/CydiaSubstrate.framework/CydiaSubstrate";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lobjc",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.NVD.sideload.hook;
+				PRODUCT_NAME = CydiaSubstrate;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C0FFEE480000000000000050 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GCC_SYMBOLS_PRIVATE_EXTERN = YES;
+				INFOPLIST_FILE = hook/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_DYLIB_INSTALL_NAME = "@rpath/CydiaSubstrate.framework/CydiaSubstrate";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lobjc",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.NVD.sideload.hook;
+				PRODUCT_NAME = CydiaSubstrate;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -2036,6 +2292,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C0FFEE48000000000000004E /* Build configuration list for PBXNativeTarget "CydiaSubstrate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE48000000000000004F /* Debug */,
+				C0FFEE480000000000000050 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -2090,6 +2355,74 @@
 				minimumVersion = 0.4.0;
 			};
 		};
+		C0FFEE480000000000000001 /* XCLocalSwiftPackageReference "Dependencies/ApplePackage" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Dependencies/ApplePackage;
+		};
+		C0FFEE480000000000000002 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.12.0;
+			};
+		};
+		C0FFEE480000000000000003 /* XCRemoteSwiftPackageReference "ButtonKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Dean151/ButtonKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.7.1;
+			};
+		};
+		C0FFEE480000000000000004 /* XCRemoteSwiftPackageReference "vapor" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/vapor/vapor";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.102.1;
+			};
+		};
+		C0FFEE480000000000000005 /* XCRemoteSwiftPackageReference "swift-log" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-log";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.6.4;
+			};
+		};
+		C0FFEE480000000000000006 /* XCRemoteSwiftPackageReference "swift-nio" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-nio.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.68.0;
+			};
+		};
+		C0FFEE480000000000000007 /* XCRemoteSwiftPackageReference "swift-nio-ssl" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-nio-ssl.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.27.0;
+			};
+		};
+		C0FFEE480000000000000008 /* XCRemoteSwiftPackageReference "AnyCodable" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Flight-School/AnyCodable";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.6.7;
+			};
+		};
+		C0FFEE480000000000000009 /* XCRemoteSwiftPackageReference "Digger" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Lakr233/Digger";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.0.5;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2126,6 +2459,61 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "Dependencies/SideSign" */;
 			productName = SideSign;
+		};
+		C0FFEE48000000000000000A /* ApplePackage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000001 /* XCLocalSwiftPackageReference "Dependencies/ApplePackage" */;
+			productName = ApplePackage;
+		};
+		C0FFEE48000000000000000B /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000002 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		C0FFEE48000000000000000C /* ButtonKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000003 /* XCRemoteSwiftPackageReference "ButtonKit" */;
+			productName = ButtonKit;
+		};
+		C0FFEE48000000000000000D /* Vapor */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000004 /* XCRemoteSwiftPackageReference "vapor" */;
+			productName = Vapor;
+		};
+		C0FFEE48000000000000000E /* Logging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000005 /* XCRemoteSwiftPackageReference "swift-log" */;
+			productName = Logging;
+		};
+		C0FFEE48000000000000000F /* NIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000006 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIO;
+		};
+		C0FFEE480000000000000010 /* NIOHTTP1 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000006 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIOHTTP1;
+		};
+		C0FFEE480000000000000011 /* NIOTLS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000006 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIOTLS;
+		};
+		C0FFEE480000000000000012 /* NIOSSL */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000007 /* XCRemoteSwiftPackageReference "swift-nio-ssl" */;
+			productName = NIOSSL;
+		};
+		C0FFEE480000000000000013 /* AnyCodable */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000008 /* XCRemoteSwiftPackageReference "AnyCodable" */;
+			productName = AnyCodable;
+		};
+		C0FFEE480000000000000014 /* Digger */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0FFEE480000000000000009 /* XCRemoteSwiftPackageReference "Digger" */;
+			productName = Digger;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
