@@ -99,7 +99,7 @@ public final class AppBootManager {
             alert.addAction(UIAlertAction(title: NSLocalizedString("Pair on This iPhone", comment: ""), style: .default) { _ in
                 self.pendingSelfPairRequest = true
                 if let tabBar = vc.children.first(where: { $0 is UITabBarController }) as? UITabBarController {
-                    tabBar.selectedIndex = 1
+                    tabBar.selectedIndex = 4 // Build 48: tab Quan ly o cuoi (Ung dung, Container, Ky .p12, Tai IPA, Quan ly)
                 }
                 debugLog("[AppBootManager] presentSelfPairOffer: user chose self-pairing, opening Manage tab")
                 continuation.resume()

@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
       - name: Checkout source (kèm submodule)
         uses: actions/checkout@v4
@@ -47,6 +47,15 @@ jobs:
           grep -q '"capp"' Sources/DeveloperPortal/Authentication.swift
           grep -q 'X-Apple-Client-App-Name' Sources/DeveloperPortal/Authentication.swift
 
+      - name: Va minimuxer heartbeat lockdown (build 47)
+        run: |
+          set -euo pipefail
+          # Lockdown qua mang can heartbeat Marco/Polo, khong thi may cat
+          # dich vu AFC sau ~0,1 giay (UnexpectedEof khi tu cai iOS 18).
+          cd Dependencies/minimuxer
+          git apply ../../patches/minimuxer-heartbeat.patch
+          grep -q 'heartbeat.start()' Sources/MinimuxerImpl.swift
+          grep -q 'ensureHeartbeat' Sources/MinimuxerImpl.swift
 
       - name: Tai OpenSSL cong khai cho ZSign (build 35)
         run: |
@@ -84,10 +93,35 @@ jobs:
           xcodebuild -version
 
       - name: Ensure iOS platform is installed
-        run: xcodebuild -downloadPlatform iOS || true
+        run: |
+          xcodebuild -downloadPlatform iOS || true
+          xcodebuild -downloadComponent MetalToolchain || true
 
       - name: Install ldid
-        run: brew install ldid
+        run: echo "ldid khong can nua, SideBackup ky ad-hoc bang codesign"
+
+      - name: Build Rust sayoidev + ghep SAPRuntime (build 48 tab Ky .p12 + Tai IPA)
+        run: |
+          set -euo pipefail
+          # libsayoidev.a (cau Rust cua SayoSign) link chi cho iphoneos.
+          if ! command -v cargo >/dev/null 2>&1; then
+            echo "::error::cargo not found: can Rust toolchain de build rust/sayoidev"
+            exit 1
+          fi
+          if command -v rustup >/dev/null 2>&1; then
+            rustup target add aarch64-apple-ios
+          fi
+          IPHONEOS_DEPLOYMENT_TARGET=16.0 cargo build --release --target aarch64-apple-ios --manifest-path rust/sayoidev/Cargo.toml
+          test -f rust/sayoidev/target/aarch64-apple-ios/release/libsayoidev.a
+          # sap.wasm ~50 MB luu chia phan trong repo; ghep lai, kiem
+          # SHA-256, roi doi cac phan ra ngoai de khong vao bundle.
+          if [ ! -f SAPRuntime/sap.wasm ]; then
+            cat SAPRuntime/sap.wasm.part* > SAPRuntime/sap.wasm
+          fi
+          test "$(shasum -a 256 SAPRuntime/sap.wasm | awk '{print $1}')" = "b7150bb4d31a03c1a813d310c0b5d7211be2510f7ee970b273f4fce7ea134015"
+          mkdir -p /tmp/sap-parts-gop
+          mv SAPRuntime/sap.wasm.part* /tmp/sap-parts-gop/
+          ls -l SAPRuntime/
 
       - name: Build unsigned archive
         run: |
@@ -115,7 +149,7 @@ jobs:
           echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")"
           echo "MinOS: $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "1.2"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "46"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "50"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$APP/Info.plist")" = "NVDSideload"
@@ -126,7 +160,13 @@ jobs:
           # LiveProcess phai export UIApplicationMain, thieu la da nhiem vang (build 41)
           nm -gU "$APP/PlugIns/LiveProcess.appex/LiveProcess" | grep -q " _UIApplicationMain$"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "com.NVD.sideload.LiveProcess"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "46"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/PlugIns/LiveProcess.appex/Info.plist")" = "50"
+          # Build 48: tab Tai IPA can SAPRuntime trong bundle, tab Ky
+          # .p12 can CydiaSubstrate (hook tweak) + Certificates (TLS).
+          test -f "$APP/SAPRuntime/sap.wasm"
+          test -f "$APP/SAPRuntime/index.html"
+          test -d "$APP/Frameworks/CydiaSubstrate.framework"
+          test -f "$APP/Certificates/localhost.qaq.wiki/rootCA.pem"
 
       - name: Fake-sign nested SideloadBackup (giữ App Group)
         run: |
@@ -156,7 +196,7 @@ jobs:
           cat /tmp/sidebackup-entitlements.plist
           mkdir -p /tmp/sb && ditto -x -k "$APP/SideloadBackup.ipa" /tmp/sb
           ls /tmp/sb/Payload/
-          ldid -S/tmp/sidebackup-entitlements.plist /tmp/sb/Payload/SideBackup.app/SideBackup
+          codesign -f -s - --entitlements /tmp/sidebackup-entitlements.plist /tmp/sb/Payload/SideBackup.app
           rm -f "$APP/SideloadBackup.ipa"
           (cd /tmp/sb && ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/$APP/SideloadBackup.ipa")
           ls -l "$APP/SideloadBackup.ipa"
@@ -195,7 +235,7 @@ jobs:
           test -d verify/Payload/NVDSideload.app
           test -d verify/Payload/NVDSideload.app/_CodeSignature
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" verify/Payload/NVDSideload.app/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "46"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' verify/Payload/NVDSideload.app/Info.plist)" = "50"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' verify/Payload/NVDSideload.app/Info.plist)" = "com.NVD.sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' verify/Payload/NVDSideload.app/Info.plist)" = "NVD Sideload"
           test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' verify/Payload/NVDSideload.app/Info.plist)" = "27.0"
@@ -208,8 +248,11 @@ jobs:
           # (ke ca trong SideloadBackup.ipa long ben trong).
           rm -rf brandcheck && mkdir brandcheck && unzip -q NVDSideload-v1.ipa -d brandcheck
           find brandcheck -name '*.ipa' | while read -r inner; do unzip -q "$inner" -d "$inner.x"; done
-          if grep -raliE 'side ?store|nvd ?store' brandcheck; then
-            echo "IPA con chuoi ten du an goc:"; LC_ALL=C grep -raohiE '.{0,40}(side ?store|nvd ?store).{0,40}' brandcheck | LC_ALL=C tr -c '[:print:]\n' '.' | LC_ALL=C sort -u | head -50
+          # Build 48: ma cay chua domain anisette ani.sidestore.io
+          # (may chu that, khong phai thuong hieu) — loai tru khi quet.
+          brand_hits="$(LC_ALL=C grep -raohiE '.{0,40}(side ?store|nvd ?store).{0,40}' brandcheck | LC_ALL=C tr -c '[:print:]\n' '.' | grep -viE 'sidestore\.io' | sort -u || true)"
+          if [ -n "$brand_hits" ]; then
+            echo "IPA con chuoi ten du an goc:"; printf '%s\n' "$brand_hits" | head -50
             exit 1
           fi
           find brandcheck -iname '*sidestore*' -o -iname '*nvdstore*' | grep . && exit 1 || true
