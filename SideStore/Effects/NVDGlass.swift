@@ -29,13 +29,15 @@ extension View {
         #endif
     }
 
-    /// Fallback: blur + tint + viền sáng + bóng (công thức LiquidGlassKit).
+    /// Fallback iOS 18 (build 51): tint + viền sáng, BỎ ultraThinMaterial
+    /// blur + shadow. Blur lấy mẫu nền + bóng là hai lượt vẽ ngoài màn
+    /// hình cho mỗi nút, vuốt ScrollView phải vẽ lại liên tục nên lag
+    /// trên XS Max. Nền Doctor Doom là màu đặc nên bỏ blur nhìn gần
+    /// như cũ, vẫn đúng tông xanh đen.
     private func nvdGlassFallback<S: Shape>(tint: Color, shape: S) -> some View {
         self
             .background(shape.fill(tint))
-            .background(.ultraThinMaterial, in: shape)
             .overlay(shape.stroke(.white.opacity(0.3), lineWidth: 0.5))
-            .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
     }
 }
 

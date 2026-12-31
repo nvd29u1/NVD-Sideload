@@ -88,6 +88,11 @@ struct BeamLayer: View {
     @Environment(\.beamSpeed) private var speed
     @State private var running = true
     @State private var clock = BeamClock()
+    // Build 51 (iOS 18): tam dung timeline khi beam ra khoi vung
+    // nhin cua ScrollView — beam ngoai man hinh khong ve lai tung
+    // khung hinh nua. Ngoai ScrollView ham nay khong goi, mac dinh
+    // true nen beam van chay nhu cu.
+    @State private var isOnScreen = true
 
     var body: some View {
         let flat = flatten(colors)
@@ -95,7 +100,7 @@ struct BeamLayer: View {
         let duration = isLine ? timing.lineDuration : timing.rotateDuration
 
         GeometryReader { geo in
-            TimelineView(.animation(minimumInterval: nil, paused: !running || reduceMotion)) { tl in
+            TimelineView(.animation(minimumInterval: nil, paused: !running || reduceMotion || !isOnScreen)) { tl in
                 Rectangle()
                     .fill(Color.white)
                     .colorEffect(
@@ -116,6 +121,10 @@ struct BeamLayer: View {
         }
         .opacity(active ? 1 : 0)
         .animation(.easeInOut(duration: timing.fade), value: active)
+        .onScrollVisibilityChange(threshold: 0.01) { visible in
+            isOnScreen = visible
+            if visible { clock.resync() }
+        }
         .task(id: active) {
             if active {
                 clock.resync()

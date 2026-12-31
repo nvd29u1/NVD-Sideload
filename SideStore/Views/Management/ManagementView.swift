@@ -115,7 +115,13 @@ struct ManagementView: View
     var body: some View
     {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            // Build 51 (iOS 18): LazyVStack thay VStack — nhom ngoai
+            // man hinh khong dung view, vien beam Metal cua chung
+            // khong chay TimelineView tung khung hinh khi vuot.
+            // Truoc day VStack dung het 8 nhom + Gioi thieu mot luc,
+            // moi the mot beam dong chay lien tuc ke ca ngoai man
+            // hinh nen vuot Quan ly tren XS Max rat lag.
+            LazyVStack(alignment: .leading, spacing: 16) {
                 // (1) NVD Sideload 1.0 build 10: dong Tai khoan len dau tab Quan ly
                 // (anh chot 20:54 7/12) — truoc the trang thai VPN; chi doi
                 // thu tu hien thi, khong doi noi dung/chuc nang. Goc build 9:
