@@ -10,11 +10,11 @@
 
 **Hỗ trợ cả iOS 18 và iOS 27 — tải đúng bản IPA cho phiên bản iOS của máy.**
 
-Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt.
+Ứng dụng ký và cài file IPA bằng Apple ID cá nhân, gia hạn thủ công qua Wi-Fi hoặc 4G, giao diện tiếng Việt. Có thêm tab Ký .p12 để ký bằng chứng chỉ doanh nghiệp và tab Tải IPA để tải file IPA từ App Store bằng nhiều tài khoản.
 
 ## Cài đặt
 
-- Tải file IPA ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases): máy iOS 27 dùng bản build 46, máy iOS 18 dùng bản build 47 có hậu tố `ios18`; cài lên máy bằng Apple ID của bạn.
+- Tải file IPA ở mục [Releases](https://github.com/nvd29u1/NVD-Sideload/releases): máy iOS 27 dùng bản build 50, máy iOS 18 dùng bản build 51 có hậu tố `ios18`; cài lên máy bằng Apple ID của bạn.
 - Chọn một ứng dụng VPN vòng lặp ở tab Quản lý: Clash Mi, LocalDevVPN hoặc WireGuard. LocalDevVPN đã bị gỡ khỏi App Store, máy đã cài sẵn thì vẫn dùng được, máy mới nên dùng Clash Mi.
 - Mở NVD Sideload, đăng nhập Apple ID, ghép đôi máy một lần (iOS 18 nhập tệp ghép nối từ máy tính), rồi nhập file IPA để ký và cài.
 
@@ -38,8 +38,8 @@
 - Đặt giờ tự động hoá trong ứng dụng Phím tắt theo ý bạn. Trong app không có hẹn giờ sẵn.
 - Phím tắt mẫu:
   - [gia hạn NVDsideload](https://www.icloud.com/shortcuts/62f07e7b64224ca397f58e03f709064f)
-  - [TurnOffData](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
-  - [TurnOnData](https://www.icloud.com/shortcuts/3ac9fe09712f468fb97cee4ed1cf132e)
+  - [Tắt 5G](https://www.icloud.com/shortcuts/91248e51a12d458384c424f5e010ab9e)
+  - [Bật 5G](https://www.icloud.com/shortcuts/3ac9fe09712f468fb97cee4ed1cf132e)
 
 ## Container đa nhiệm
 
@@ -53,3 +53,9 @@
 ## Đăng nhập Apple ID
 
 - Đã sửa lỗi đăng nhập GrandSlam -20970 do Apple siết xác thực từ cuối tháng 12/2026: ứng dụng khai danh tính ngay từ yêu cầu xác thực đầu tiên.
+
+## Ký .p12 và Tải IPA
+
+- Tab Ký .p12: nhập chứng chỉ .p12 kèm hồ sơ cấp phép, ký và cài file IPA trực tiếp trên máy.
+- Tab Tải IPA: đăng nhập tài khoản App Store (nhiều tài khoản) để tải file IPA mã hoá, tải xong ký ở tab Ký .p12 hoặc cài qua gia hạn.
+- Tệp ghép nối và máy chủ Anisette dùng chung một chỗ ở tab Quản lý cho mọi công cụ.
