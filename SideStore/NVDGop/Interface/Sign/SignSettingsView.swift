@@ -108,6 +108,7 @@ struct InstallSetupView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.scenePhase) var phase
     @State private var trusted = false
+    @State private var checking = false
     @State private var error: String?
     @State private var share: URL?
 
