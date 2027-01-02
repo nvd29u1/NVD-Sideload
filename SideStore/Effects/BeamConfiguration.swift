@@ -151,16 +151,40 @@ public extension View {
     /// small control only shows its bright head on one edge at a time.
     @ViewBuilder
     func nvdBorderBeam(shape: BeamShape = .rounded(20), style: BeamStyle = .large) -> some View {
-        #if os(iOS)
-        self.borderBeam(shape: shape, style: style, colors: BeamPalette.doom)
-        #elseif os(macOS)
-        if #available(macOS 14, *) {
-            self.borderBeam(shape: shape, style: style, colors: BeamPalette.doom)
-        } else {
-            self
+        // Build 52 (iOS 18): TAT HAN beam dong. Build 51 da tam dung
+        // beam ngoai man hinh + bo blur/bong ma Quan ly tren XS Max
+        // van lag khi vuot: beam the dang nhin van la TimelineView
+        // 60fps chay shader Metal colorEffect tren Rectangle phu
+        // KIN ca the (khong chi vien), 3-4 the + nut cung luc lam
+        // moi khung hinh phai ve lai toan bo vung do, scroll khong
+        // cache duoc layer. Thay bang vien tinh gradient Doctor
+        // Doom (ngoc luc bao -> bac), khong TimelineView, khong
+        // Metal, khong ve lai khi vuot. Ban iOS 27 giu beam dong.
+        self.overlay {
+            nvdStaticBeamShape(shape)
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 76 / 255, green: 195 / 255, blue: 138 / 255),
+                            Color(red: 20 / 255, green: 102 / 255, blue: 63 / 255),
+                            Color(red: 185 / 255, green: 196 / 255, blue: 190 / 255)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         }
-        #else
-        self
-        #endif
+    }
+
+    private func nvdStaticBeamShape(_ shape: BeamShape) -> AnyShape {
+        switch shape {
+        case .rounded(let radius):
+            return AnyShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        case .capsule:
+            return AnyShape(Capsule(style: .continuous))
+        case .circle:
+            return AnyShape(Circle())
+        }
     }
 }

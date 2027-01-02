@@ -17,9 +17,21 @@ public actor SideSignConfigManager {
         return libraryDirectory.appendingPathComponent("sidesign-config.json")
     }
     
+    // GrandSlam phai khai dung danh tinh cua app nay. Cau hinh luu tu
+    // ban cu co the ghi san ten Xcode (chi khop client info Mac, lech
+    // client info iPhone OS cua Anisette tren may -> -20970), nen
+    // chuan hoa lai moi lan nap thay vi tin gia tri da luu.
+    private nonisolated func normalized(_ config: SideSignHeaders) -> SideSignHeaders {
+        var config = config
+        config.grandSlam.clientAppName = "NVD Sideload"
+        config.grandSlam.clientBundleID = "com.NVD.sideload"
+        return config
+    }
+
     public func loadConfig() -> SideSignHeaders {
         if let data = try? Data(contentsOf: configFileURL),
-           let config = try? Foundation.JSONDecoder().decode(SideSignHeaders.self, from: data) {
+           let decoded = try? Foundation.JSONDecoder().decode(SideSignHeaders.self, from: data) {
+            let config = normalized(decoded)
             DeveloperPortal.shared.customHeaders = config
             return config
         }
@@ -30,14 +42,15 @@ public actor SideSignConfigManager {
     
     public nonisolated func applyConfigToDeveloperPortal() {
         if let data = try? Data(contentsOf: configFileURL),
-           let config = try? Foundation.JSONDecoder().decode(SideSignHeaders.self, from: data) {
-            DeveloperPortal.shared.customHeaders = config
+           let decoded = try? Foundation.JSONDecoder().decode(SideSignHeaders.self, from: data) {
+            DeveloperPortal.shared.customHeaders = normalized(decoded)
         } else {
             DeveloperPortal.shared.customHeaders = SideSignHeaders()
         }
     }
     
-    public func saveConfig(_ config: SideSignHeaders) {
+    public func saveConfig(_ rawConfig: SideSignHeaders) {
+        let config = normalized(rawConfig)
         let encoder = Foundation.JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         if let data = try? encoder.encode(config) {

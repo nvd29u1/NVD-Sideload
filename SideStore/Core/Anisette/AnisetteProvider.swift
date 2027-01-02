@@ -75,16 +75,13 @@ enum AnisetteProvider {
     static func fetchRemote(handler: AnisetteServerHandler? = nil, odaAlreadyAttempted: Bool = false) async throws -> ALTAnisetteData {
         try Task.checkCancellation()
 
-        var serverUrlStrings = await AnisetteServersManager.shared.getActiveServerURLs()
-        // NVD Sideload 1.0 build 5: danh sach cuc bo rong (may moi cai,
-        // nguon dong bo mac dinh da chet) thi nap danh sach du phong da
-        // kiem chung roi moi ket luan khong co server — tranh loi
-        // noServersConfigured o lan dang nhap dau tien.
-        if serverUrlStrings.isEmpty
-        {
-            await NVDAnisetteSettings.ensureFallbackServersPresent()
-            serverUrlStrings = await AnisetteServersManager.shared.getActiveServerURLs()
-        }
+        // Hoc BariStore/Freeside: luon tron danh sach du phong da
+        // kiem chung vao danh sach quet (khong chi khi danh sach
+        // trong), de mot may chu chet thi tu chuyen may chu khac
+        // cung danh tinh. ensureFallbackServersPresent giu nguyen
+        // may chu nguoi dung dang chon lam diem bat dau failover.
+        await NVDAnisetteSettings.ensureFallbackServersPresent()
+        let serverUrlStrings = await AnisetteServersManager.shared.getActiveServerURLs()
         let servers = serverUrlStrings.compactMap { URL(string: $0) }
         guard !servers.isEmpty else {
             throw AnisetteError.noServersConfigured

@@ -50,6 +50,7 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
     case anisetteServerUnavailable(attempted: Int, lastStatusCode: Int?)
     case anisetteIdentityRejected
     case anisetteIdentityMismatch
+    case grandSlamIdentityRejected(code: Int)
     case signInRateLimited
     case signInEndpointUnavailable(statusCode: Int?)
 
@@ -138,6 +139,8 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
             return "Apple từ chối danh tính máy dùng để đăng nhập (mã -80046).\n\nMáy chủ Anisette đã tạo dữ liệu danh tính mà Apple không còn chấp nhận, thường gặp ở máy chủ Anisette chạy trên Android.\n\nChuyển sang máy chủ Anisette chạy trên macOS hoặc bật On-Device Anisette trong Cài đặt → Máy chủ Anisette, rồi đăng nhập lại."
         case .anisetteIdentityMismatch:
             return "Apple từ chối đăng nhập vì dữ liệu Anisette không khớp với máy mà nó khai báo (mã -80045).\n\nLỗi này xảy ra khi dữ liệu danh tính và thông tin máy đến từ hai nguồn khác nhau.\n\nDùng một máy chủ Anisette cố định, đặt lại danh tính Anisette trong Cài đặt → Máy chủ Anisette, rồi đăng nhập lại."
+        case .grandSlamIdentityRejected(let code):
+            return "Apple chưa nhận danh tính máy dùng để đăng nhập (mã \(code)).\n\nLỗi ở bước đầu đăng nhập, trước khi kiểm tra mật khẩu, nên không phải sai mật khẩu hay tài khoản. Ứng dụng đã tự đổi danh tính và thử lại; vẫn lỗi thì chờ một lúc, đổi mạng rồi đăng nhập lại một lần, không thử lặp liên tục tránh bị Apple giới hạn."
         case .signInRateLimited:
             return "Apple đang giới hạn đăng nhập đối với tài khoản hoặc thiết bị này (mã -22411).\n\nĐã đăng nhập hoặc nhập mã xác minh quá nhiều lần trong thời gian ngắn. Thử lại liên tục sẽ kéo dài thời gian bị chặn.\n\nChờ khoảng 1 giờ rồi đăng nhập lại."
         case .signInEndpointUnavailable(let statusCode):
@@ -168,6 +171,8 @@ public enum OperationError: LocalizedError, CustomNSError, Sendable, Equatable {
             return NSLocalizedString("Chọn máy chủ Anisette khác, hoặc thử lại sau.", comment: "")
         case .anisetteIdentityRejected, .anisetteIdentityMismatch:
             return NSLocalizedString("Dùng máy chủ Anisette chạy trên macOS hoặc On-Device Anisette, và không đổi máy chủ liên tục.", comment: "")
+        case .grandSlamIdentityRejected:
+            return NSLocalizedString("Chờ một lúc, đổi mạng rồi đăng nhập lại một lần.", comment: "")
         case .signInRateLimited:
             return NSLocalizedString("Chờ khoảng 1 giờ rồi đăng nhập lại.", comment: "")
         case .signInEndpointUnavailable:
@@ -190,6 +195,11 @@ public enum AppleSignInErrorCodes {
     public static let anisetteRejected = -80046
     public static let machineIdentityMismatch = -80045
     public static let rateLimited = -22411
+    // GrandSlam buoc init, truoc kiem tra mat khau (hoc Freeside:
+    // phan loai ro tung ma thay vi gop chung loi dang nhap).
+    public static let grandSlamIdentityRejected = -20970
+    public static let deviceIDMismatch = -22410
+    public static let environmentMismatch = -29004
 }
 
 public enum SignInFailure {
@@ -198,6 +208,7 @@ public enum SignInFailure {
         case endpointUnavailable(statusCode: Int?)
         case identityRejected
         case identityMismatch
+        case grandSlamIdentityRejected(code: Int)
         case rateLimited
 
         public var statusCode: Int? {
@@ -232,6 +243,10 @@ public enum SignInFailure {
                     return .identityMismatch
                 case AppleSignInErrorCodes.rateLimited:
                     return .rateLimited
+                case AppleSignInErrorCodes.grandSlamIdentityRejected,
+                     AppleSignInErrorCodes.deviceIDMismatch,
+                     AppleSignInErrorCodes.environmentMismatch:
+                    return .grandSlamIdentityRejected(code: code)
                 default:
                     return nil
                 }
@@ -243,6 +258,13 @@ public enum SignInFailure {
             case .missingKey:
                 return nil
             }
+        }
+
+        let nsCode = (error as NSError).code
+        if nsCode == AppleSignInErrorCodes.grandSlamIdentityRejected
+            || nsCode == AppleSignInErrorCodes.deviceIDMismatch
+            || nsCode == AppleSignInErrorCodes.environmentMismatch {
+            return .grandSlamIdentityRejected(code: nsCode)
         }
 
         if let anisetteError = error as? SideSign.AnisetteError {
@@ -282,7 +304,7 @@ public enum SignInFailure {
         switch classification {
         case .serverUnavailable, .endpointUnavailable:
             return true
-        case .identityRejected, .identityMismatch, .rateLimited:
+        case .identityRejected, .identityMismatch, .grandSlamIdentityRejected, .rateLimited:
             return false
         }
     }
@@ -300,6 +322,8 @@ public enum SignInFailure {
             return OperationError.anisetteIdentityRejected
         case .identityMismatch:
             return OperationError.anisetteIdentityMismatch
+        case .grandSlamIdentityRejected(let code):
+            return OperationError.grandSlamIdentityRejected(code: code)
         case .rateLimited:
             return OperationError.signInRateLimited
         }

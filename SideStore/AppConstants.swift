@@ -60,14 +60,14 @@ public enum AppConstants {
         public static let hiddenBaseDirectoryName     = ".anisette"
         public static let appSupportSubdirectory      = "NVDSideload"
         public static var previousAppSupportSubdirectory: String { Database.previousName }
-        public static let defaultDeviceSerialNumber   = "0"
+        public static let defaultDeviceSerialNumber   = "C02000010000"
         public static let defaultODAMetadataURL       = URL(string: "https://zzz.haus/oda.json")!
         public static var defaultODAMetadataURLString: String { defaultODAMetadataURL.absoluteString }
 
         // NVD 1.1 build 7: literal thay vi Constants.Anisette.defaultClientInfo —
         // Apple tra 503 voi header X-Mme-Client-Info chua "macOS;" tu 20/11/2026,
         // phai la "Mac OS X;". Chi doi chuoi nay, giu nguyen UA.
-        public static let defaultClientInfo           = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+        public static let defaultClientInfo           = "<MacBookPro17,1> <Mac OS X;26.2.2;25C56> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
         public static let defaultUserAgent            = Constants.Anisette.defaultUserAgent
 
         public enum URLs {

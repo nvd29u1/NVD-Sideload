@@ -100,8 +100,6 @@ struct ManagementView: View
     // khi mo man hinh, cham ngoai / nut Xong thi an ban phim.
     private enum ShortcutNameField { case turnOff, turnOn }
     @FocusState private var focusedShortcutField: ShortcutNameField?
-    @State private var shareFileURL: URL?
-    @State private var showingShareFile = false
     // Build 49: may chu Anisette chung, hien thi cap nhat sau khi chon.
     @State private var anisetteDisplayText: String = NVDAnisetteSettings.modeDisplayString
 
@@ -115,13 +113,14 @@ struct ManagementView: View
     var body: some View
     {
         ScrollView {
-            // Build 51 (iOS 18): LazyVStack thay VStack — nhom ngoai
-            // man hinh khong dung view, vien beam Metal cua chung
-            // khong chay TimelineView tung khung hinh khi vuot.
-            // Truoc day VStack dung het 8 nhom + Gioi thieu mot luc,
-            // moi the mot beam dong chay lien tuc ke ca ngoai man
-            // hinh nen vuot Quan ly tren XS Max rat lag.
-            LazyVStack(alignment: .leading, spacing: 16) {
+            // Build 52 (iOS 18): quay lai VStack thuong. Build 51
+            // dung LazyVStack de bot beam ngoai man hinh nhung van
+            // lag, mot phan vi Lazy dung/huy view nang (Menu, o
+            // nhap, Toggle) ngay trong luc vuot gay giat. Build 52
+            // da tat han beam dong (vien tinh, xem
+            // BeamConfiguration) nen dung san 8 nhom mot luc khong
+            // con ton khung hinh, vuot chi con dich chuyen layer.
+            VStack(alignment: .leading, spacing: 16) {
                 // (1) NVD Sideload 1.0 build 10: dong Tai khoan len dau tab Quan ly
                 // (anh chot 20:54 7/12) — truoc the trang thai VPN; chi doi
                 // thu tu hien thi, khong doi noi dung/chuc nang. Goc build 9:
@@ -649,13 +648,6 @@ struct ManagementView: View
         .sheet(isPresented: $showingDownloadSettings) {
             SettingView()
         }
-        // Build 29: chia se tep ho so VPN (Clash Mi / WireGuard).
-        .sheet(isPresented: $showingShareFile) {
-            if let shareFileURL
-            {
-                ActivityViewController(items: [shareFileURL])
-            }
-        }
         .scrollDismissesKeyboard(.immediately)
         .background {
             // Cham vung trong ngoai o nhap thi an ban phim; cham vao
@@ -788,8 +780,36 @@ struct ManagementView: View
         """
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("NVD-Loopback.yaml")
         try? yaml.write(to: url, atomically: true, encoding: .utf8)
-        shareFileURL = url
-        showingShareFile = true
+        presentShareFile(url)
+    }
+
+    // Build 56/57: trinh bay bang chia se truc tiep bang UIKit.
+    // Ban cu gan shareFileURL + showingShareFile trong cung mot
+    // lan cap nhat roi .sheet(isPresented:) doc shareFileURL:
+    // sheet mo voi noi dung trong (man trang toan man hinh tren
+    // iPhone 11 iOS 27.0.1, anh bao 02/01/2027). Trinh bay thang
+    // UIActivityViewController tu view controller tren cung thi
+    // khong con dua trang thai SwiftUI.
+    private func presentShareFile(_ url: URL)
+    {
+        let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        guard let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive }),
+              let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first,
+              var top = window.rootViewController
+        else { return }
+        while let presented = top.presentedViewController
+        {
+            top = presented
+        }
+        if let popover = activity.popoverPresentationController
+        {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(activity, animated: true)
     }
 
     private func shareWireGuardProfile()
@@ -798,8 +818,7 @@ struct ManagementView: View
         // (NVDSideload.conf). Khong ghi noi dung tep ra log.
         if let bundled = Bundle.main.url(forResource: "NVDSideload", withExtension: "conf")
         {
-            shareFileURL = bundled
-            showingShareFile = true
+            presentShareFile(bundled)
         }
     }
 

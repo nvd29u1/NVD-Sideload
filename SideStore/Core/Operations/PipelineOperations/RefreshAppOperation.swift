@@ -10,6 +10,47 @@ import Foundation
 import CoreData
 import SideSign
 
+// Hoc BariStore: gia han chi thay profile moi (khong ky/gui lai
+// IPA — pipeline refresh da dung vay), cai xong thi don profile
+// cu cung App ID de may khong dong profile het han. Nho UUID
+// profile da cai lan truoc theo bundle ID; don la viec phu,
+// loi don khong lam hong gia han.
+enum NVDProfileTidy {
+    private static let lastInstalledKey = "nvdLastInstalledProfileUUID"
+
+    static func installAndTidy(_ profiles: [ALTProvisioningProfile]) async throws {
+        for profile in profiles {
+            try await installProvisioningProfiles(profile.data)
+        }
+        await tidy(profiles)
+    }
+
+    static func installDataAndTidy(_ profileDatas: [Data]) async throws {
+        for data in profileDatas {
+            try await installProvisioningProfiles(data)
+        }
+        await tidy(profileDatas.compactMap { try? ALTProvisioningProfile(data: $0) })
+    }
+
+    private static func tidy(_ profiles: [ALTProvisioningProfile]) async {
+        var lastInstalled = UserDefaults.standard.dictionary(forKey: lastInstalledKey) as? [String: String] ?? [:]
+        for profile in profiles {
+            let key = profile.bundleIdentifier
+            let newUUID = profile.uuid.uuidString
+            if let oldUUID = lastInstalled[key], oldUUID != newUUID {
+                do {
+                    try await removeProvisioningProfile(oldUUID)
+                    debugLog("[NVDProfileTidy] Removed superseded profile \(oldUUID) for \(key)")
+                } catch {
+                    debugLog("[NVDProfileTidy] Could not remove old profile \(oldUUID) for \(key): \(error.localizedDescription)")
+                }
+            }
+            lastInstalled[key] = newUUID
+        }
+        UserDefaults.standard.set(lastInstalled, forKey: lastInstalledKey)
+    }
+}
+
 final class RefreshAppOperation: BasePipelineOperation<InstallAppOperationContext, InstalledApp>, @unchecked Sendable {
     
     override func execute(parentProgress: Progress?) async throws -> InstalledApp {
@@ -47,9 +88,7 @@ final class RefreshAppOperation: BasePipelineOperation<InstallAppOperationContex
         
         do {
             await CellularRefreshManager.shared.turnOffDataIfNeeded()
-            for p in profiles {
-                try await installProvisioningProfiles(p.value.data)
-            }
+            try await NVDProfileTidy.installAndTidy(Array(profiles.values))
             await CellularRefreshManager.shared.turnOnDataIfNeeded()
         } catch {
             await CellularRefreshManager.shared.turnOnDataIfNeeded()

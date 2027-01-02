@@ -28,6 +28,15 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
     // team/tai khoan tra ve (true = chua co tai khoan active nao, hoac
     // tai khoan nay von da la active).
     private var signedInAsDefault = false
+    // Bat khi lan dang nhap truoc bi GrandSlam tu choi -20970 voi
+    // Anisette tren may: lan thu lai lay Anisette Mac tu xa dung 1 lan.
+    private var forceRemoteAnisetteOnce = false
+    // -29004: Apple sang loc danh tinh Anisette, ti le duoc nhan
+    // khoang 1/12 (iloader #1648). Thu lai toi da 12 danh tinh moi
+    // bang Anisette Mac tu xa, dung lai mat khau da nhap (loi o buoc
+    // init, truoc khi mat khau duoc kiem tra).
+    private var lastCredentials: (String, String)?
+    private var reuseCredentialsOnce = false
     
     let signInHandler: SignInHandler
     let anisetteServerHandler: AnisetteServerHandler
@@ -266,6 +275,11 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
     }
 
     private func getAnisetteData() async throws -> ALTAnisetteData {
+        if forceRemoteAnisetteOnce {
+            forceRemoteAnisetteOnce = false
+            debugLog("[SignInOperation] -20970 retry: fetching remote Mac Anisette once...")
+            return try await AnisetteProvider.fetchRemote(handler: self.anisetteServerHandler, odaAlreadyAttempted: true)
+        }
         do {
             return try await AnisetteProvider.fetch(handler: self.anisetteServerHandler)
         } catch {
@@ -358,29 +372,52 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         try await super.executePreconditionCheck(parentProgress: parentProgress)
 
         do {
-            let authResult: SignInResult
-            do {
-                authResult = try await self.startAuthentication { [weak self] progress in
-                    self?.setProgress(progress)
-                }
-            } catch where Self.isEnvironmentMismatch(error) {
-                // NVD 1.2 build 25: Apple -29004 "possible environment
-                // mismatch" = danh tinh Anisette (adi.pb) lech. Xoa
-                // adi.pb + cache roi thu lai DUNG 1 lan (truoc 2FA nen
-                // khong hoi ma them).
-                self.debugLog("[SignInOperation] -29004 environment mismatch. Clearing adi.pb and retrying once...")
-                AnisetteConfigManager.shared.anisetteAdiBlob = nil
-                SideSign.AnisetteDataManager.shared.clearCache()
-                authResult = try await self.startAuthentication { [weak self] progress in
-                    self?.setProgress(progress)
+            var authResult: SignInResult?
+            var identityAttempt = 0
+            // -20970 chu yeu do serial/khai bao app, doi danh tinh nhieu
+            // lan khong giup ma de bi Apple gioi han: chi thu lai 1 lan.
+            var rejectedAttempt = 0
+            while true {
+                do {
+                    authResult = try await self.startAuthentication { [weak self] progress in
+                        self?.setProgress(progress)
+                    }
+                    break
+                } catch where (Self.isGrandSlamIdentityRejected(error)
+                    || Self.isDeviceIDMismatch(error)
+                    || Self.isEnvironmentMismatch(error))
+                    && identityAttempt < 11
+                    && (!Self.isGrandSlamIdentityRejected(error) || rejectedAttempt < 1)
+                    && !self.isCancelled {
+                    // -20970/-22410/-29004 deu o buoc init, truoc khi
+                    // mat khau duoc kiem tra: danh tinh Anisette bi
+                    // Apple tu choi/sang loc (ti le nhan khoang 1/12,
+                    // iloader #1648). Xoa ca adi.pb lan identifier
+                    // (chi xoa adi.pb thi danh tinh cu van bi tu choi),
+                    // bo qua deviceID tuy chinh cu, cap danh tinh moi
+                    // bang Anisette Mac tu xa, dung lai mat khau da
+                    // nhap. Khong doi mac dinh Anisette tren may.
+                    identityAttempt += 1
+                    if Self.isGrandSlamIdentityRejected(error) { rejectedAttempt += 1 }
+                    self.debugLog("[SignInOperation] GrandSlam identity rejected. Fresh identity retry \(identityAttempt)/11 with remote Mac Anisette...")
+                    await self.signInHandler.signInStatus("Apple chưa nhận danh tính máy. Đang thử danh tính mới (lần \(identityAttempt + 1)/12)…")
+                    AnisetteConfigManager.shared.anisetteAdiBlob = nil
+                    AnisetteConfigManager.shared.anisetteIdentifier = nil
+                    SideSign.AnisetteDataManager.shared.clearCache()
+                    await AnisetteConfigManager.shared.setIgnoreStaleCustomIdentity(true)
+                    self.forceRemoteAnisetteOnce = true
+                    self.reuseCredentialsOnce = self.lastCredentials != nil
                 }
             }
+            await AnisetteConfigManager.shared.setIgnoreStaleCustomIdentity(false)
+            guard let authResult else { throw OperationError.unknownResult }
             
             try await self.finalizeAuthentication(result: .success(authResult))
             self.setProgress(100)
             return authResult
         } catch {
             self.debugLog("[SignInOperation] execute caught error during authentication: \(error). Cleaning up...")
+            await AnisetteConfigManager.shared.setIgnoreStaleCustomIdentity(false)
             if !AuthManager.shared.hasStoredPassword &&
                !AuthManager.shared.hasStoredXcodeToken
             {
@@ -391,16 +428,67 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         }
     }
     
-    /// NVD 1.2 build 25: nhan dien loi Apple -29004 (ke ca loi boc ben trong).
-    static func isEnvironmentMismatch(_ error: Error) -> Bool {
-        var current: NSError? = error as NSError
+    /// Nhan dien loi GrandSlam -20970 (ke ca loi boc ben trong):
+    /// Apple tu choi yeu cau xac thuc dau tien, truoc khi kiem tra
+    /// mat khau, nen khong phai loi tai khoan/mat khau.
+    static func isGrandSlamIdentityRejected(_ error: Error) -> Bool {
+        var current: Error? = error
         var depth = 0
         while let e = current, depth < 5 {
-            if e.code == -29004 { return true }
-            current = e.userInfo[NSUnderlyingErrorKey] as? NSError
+            if let serverError = e as? SideSign.ServerError,
+               case .underlyingError(let code, _) = serverError, code == -20970 {
+                return true
+            }
+            if (e as NSError).code == -20970 { return true }
+            if let wrapped = e as? ALTWrappedError {
+                current = wrapped.wrappedError
+            } else {
+                current = (e as NSError).userInfo[NSUnderlyingErrorKey] as? Error
+            }
             depth += 1
         }
-        return false
+        return error.localizedDescription.contains("(-20970)")
+    }
+
+    /// NVD 1.2 build 25: nhan dien loi Apple -29004 (ke ca loi boc ben trong).
+    static func isEnvironmentMismatch(_ error: Error) -> Bool {
+        var current: Error? = error
+        var depth = 0
+        while let e = current, depth < 5 {
+            if let serverError = e as? SideSign.ServerError,
+               case .underlyingError(let code, _) = serverError, code == -29004 {
+                return true
+            }
+            if (e as NSError).code == -29004 { return true }
+            if let wrapped = e as? ALTWrappedError {
+                current = wrapped.wrappedError
+            } else {
+                current = (e as NSError).userInfo[NSUnderlyingErrorKey] as? Error
+            }
+            depth += 1
+        }
+        return error.localizedDescription.contains("(-29004)")
+    }
+
+    /// Nhan dien loi GrandSlam -22410 (ke ca loi boc ben trong):
+    /// X-Mme-Device-Id lech danh tinh Anisette da cap.
+    static func isDeviceIDMismatch(_ error: Error) -> Bool {
+        var current: Error? = error
+        var depth = 0
+        while let e = current, depth < 5 {
+            if let serverError = e as? SideSign.ServerError,
+               case .underlyingError(let code, _) = serverError, code == -22410 {
+                return true
+            }
+            if (e as NSError).code == -22410 { return true }
+            if let wrapped = e as? ALTWrappedError {
+                current = wrapped.wrappedError
+            } else {
+                current = (e as NSError).userInfo[NSUnderlyingErrorKey] as? Error
+            }
+            depth += 1
+        }
+        return error.localizedDescription.contains("(-22410)")
     }
 
     private func startAuthentication(reportProgress: @escaping @Sendable (Int64) -> Void) async throws -> SignInResult {
@@ -443,7 +531,14 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         let handler = self.signInHandler
         
         while true {
-            let (appleID, password) = try await handler.credentials()
+            let (appleID, password): (String, String)
+            if self.reuseCredentialsOnce, let cached = self.lastCredentials {
+                self.reuseCredentialsOnce = false
+                (appleID, password) = cached
+            } else {
+                (appleID, password) = try await handler.credentials()
+                self.lastCredentials = (appleID, password)
+            }
             if self.isCancelled { throw OperationError.cancelled }
             
             do {
@@ -531,6 +626,12 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
                 if let lastServer = URL(string: UserDefaults.standard.menuAnisetteURL) {
                     if let freshData = try? await AnisetteProvider.fetchFromServer(lastServer, handler: self.anisetteServerHandler) {
                         anisetteData = freshData
+                    } else if let freshData = try? await AnisetteProvider.fetchRemote(handler: self.anisetteServerHandler, odaAlreadyAttempted: true) {
+                        // Hoc BariStore: may chu cu chet thi lay cung
+                        // danh tinh qua may chu du phong khac, khong
+                        // dung lai du lieu Anisette cu da het han.
+                        debugLog("[SignInOperation] Last Anisette server failed; fetched same identity via fallback servers.")
+                        anisetteData = freshData
                     } else {
                         debugLog("[SignInOperation] Re-fetching Anisette from last successful server failed. Reusing previous Anisette data for retry...")
                     }
@@ -553,6 +654,14 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
             // minh cho NVD.
             if !SideSignConfigManager.shared.hasConfigFile() && !anisetteData.userAgent.isEmpty {
                 DeveloperPortal.shared.customHeaders.grandSlam.userAgent = anisetteData.userAgent
+            }
+
+            // -22410: Apple so X-Mme-Device-Id nguyen van voi danh
+            // tinh da cap, lech hoa/thuong cung bi tu choi. Danh tinh
+            // cap bang UUID Swift (chu hoa) va header yeu cau cung chu
+            // hoa, nen chuan hoa deviceID ve chu hoa truoc khi gui.
+            if !anisetteData.deviceID.isEmpty {
+                anisetteData.deviceID = anisetteData.deviceID.uppercased()
             }
 
             do {
