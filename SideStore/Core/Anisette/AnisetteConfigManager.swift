@@ -62,6 +62,14 @@ public struct AnisetteConfig: Codable, Equatable {
 
 public actor AnisetteConfigManager {
     public static let shared = AnisetteConfigManager()
+
+    // Khi xoay danh tinh moi sau -29004, deviceID/localUserID tuy
+    // chinh cu phai bi bo qua, khong thi danh tinh moi van mang
+    // deviceID cu da bi Apple tu choi.
+    private var ignoreStaleCustomIdentity = false
+    public func setIgnoreStaleCustomIdentity(_ value: Bool) {
+        ignoreStaleCustomIdentity = value
+    }
     
     public nonisolated var anisetteIdentifier: String? {
         get { Keychain.shared.identifier }
@@ -73,6 +81,44 @@ public actor AnisetteConfigManager {
         set { Keychain.shared.adiPb = newValue }
     }
     
+    // Hoc BariStore 1.7.7 (02/01/2027): moi danh tinh Anisette co
+    // serial Mac rieng, sinh ngau nhien dang serial Mac tu 2021 va
+    // giu nguyen theo danh tinh. Serial dung chung (C02000000000 da
+    // bi Apple chan tu 01/01/2027, C02000010000 dung chung nhieu
+    // nguoi) de bi chan tiep; serial rieng thi khong. Xoay danh
+    // tinh (identifier doi) thi serial doi theo.
+    private static let identitySerialKey = "nvdIdentitySerialNumber"
+    private static let identitySerialOwnerKey = "nvdIdentitySerialOwner"
+
+    public static func makeIdentitySerialNumber() -> String {
+        let alphabet = Array("0123456789CDFGHJKLMNPQRTVWXY")
+        return String((0..<10).map { _ in alphabet.randomElement()! })
+    }
+
+    /// Serial rieng cua danh tinh hien tai: chua co, thuoc danh
+    /// tinh cu, hay van la serial dung chung thi sinh moi va luu.
+    public nonisolated func identitySerialNumber() -> String {
+        let owner: String = {
+            if let stored = anisetteIdentifier, let parsed = UUID(uuidString: stored) {
+                return parsed.uuidString.uppercased()
+            }
+            let generated = UUID()
+            anisetteIdentifier = generated.uuidString
+            return generated.uuidString.uppercased()
+        }()
+        let ud = UserDefaults.standard
+        if ud.string(forKey: Self.identitySerialOwnerKey) == owner,
+           let stored = ud.string(forKey: Self.identitySerialKey),
+           !stored.isEmpty, stored != "0",
+           stored != "C02000000000", stored != "C02000010000" {
+            return stored
+        }
+        let generated = Self.makeIdentitySerialNumber()
+        ud.set(generated, forKey: Self.identitySerialKey)
+        ud.set(owner, forKey: Self.identitySerialOwnerKey)
+        return generated
+    }
+
     public func resolveDeviceIdentifier() -> UUID {
         if let storedId = anisetteIdentifier, !storedId.isEmpty {
             if let parsed = UUID(uuidString: storedId) {
@@ -257,8 +303,8 @@ public actor AnisetteConfigManager {
             resolvedUserAgent = AppConstants.Anisette.defaultUserAgent
         }
 
-        let rawDeviceID     = (udDeviceID?.isEmpty == false ? udDeviceID : fileConfig?.customDeviceID)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let rawLocalUserID  = (udLocalUserID?.isEmpty == false ? udLocalUserID : fileConfig?.customLocalUserID)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawDeviceID     = ignoreStaleCustomIdentity ? nil : (udDeviceID?.isEmpty == false ? udDeviceID : fileConfig?.customDeviceID)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawLocalUserID  = ignoreStaleCustomIdentity ? nil : (udLocalUserID?.isEmpty == false ? udLocalUserID : fileConfig?.customLocalUserID)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let rawLocale       = (udLocale?.isEmpty == false ? udLocale : fileConfig?.customLocale)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let rawTimeZone     = (udTimeZone?.isEmpty == false ? udTimeZone : fileConfig?.customTimeZone)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolvedXcode   = (udXcodeVersion?.isEmpty == false ? udXcodeVersion : fileConfig?.customXcodeVersion)?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -268,7 +314,19 @@ public actor AnisetteConfigManager {
         let resolvedLocalUserID  = (rawLocalUserID?.isEmpty == false) ? rawLocalUserID : (isODA ? detected.localUserID : nil)
         let resolvedLocale       = (rawLocale?.isEmpty == false) ? rawLocale : (isODA ? detected.locale : nil)
         let resolvedTimeZone     = (rawTimeZone?.isEmpty == false) ? rawTimeZone : (isODA ? detected.timeZone : nil)
-        let resolvedSerialNumber = (rawSerialNumber?.isEmpty == false) ? rawSerialNumber : (isODA ? detected.serialNumber : nil)
+        let resolvedSerialNumberRaw = (rawSerialNumber?.isEmpty == false) ? rawSerialNumber : (isODA ? detected.serialNumber : nil)
+        // Tu 01/01/2027 Apple tra -20970 cho moi dang nhap gui serial
+        // C02000000000 (SideInstaller 2.7.5). Hoc BariStore: serial
+        // dung chung (ke ca C02000010000 cua build 54-56) deu doi
+        // sang serial rieng cua danh tinh; chi giu serial nguoi dung
+        // tu dat khac hai gia tri dung chung do.
+        let resolvedSerialNumber: String? = {
+            guard let raw = resolvedSerialNumberRaw, !raw.isEmpty,
+                  raw != "0", raw != "C02000000000", raw != "C02000010000" else {
+                return identitySerialNumber()
+            }
+            return raw
+        }()
 
         let rawRoutingInfo = (udRoutingInfo?.isEmpty == false ? udRoutingInfo : fileConfig?.customRoutingInfo)?.trimmingCharacters(in: .whitespacesAndNewlines)
         // NVD 1.2 build 6: duong ODA de routingInfo trong (nil) nhu
@@ -348,7 +406,12 @@ public actor AnisetteConfigManager {
             $0.routingInfo = resolvedRinfo
             if let loc = config.customLocale, !loc.isEmpty { $0.locale = loc }
             if let tz = config.customTimeZone, !tz.isEmpty { $0.timeZone = tz }
-            if let serial = config.customSerialNumber, !serial.isEmpty { $0.serialNumber = serial }
+            // Danh tinh cap khong co so serial bi Apple tu choi
+            // gan het (-29004); luon gui serial khi cap danh tinh
+            // moi (SideInstaller 2.7.3), va la serial rieng cua
+            // danh tinh thay vi serial dung chung (BariStore).
+            let serial = config.customSerialNumber?.trimmingCharacters(in: .whitespacesAndNewlines)
+            $0.serialNumber = (serial?.isEmpty == false && serial != "0" && serial != "C02000000000" && serial != "C02000010000") ? serial! : identitySerialNumber()
         }
     }
 
@@ -456,7 +519,7 @@ public actor AnisetteConfigManager {
                 customLocalUserID: detected.localUserID.isEmpty ? nil : detected.localUserID,
                 customLocale: detected.locale,
                 customTimeZone: detected.timeZone,
-                customSerialNumber: detected.serialNumber
+                customSerialNumber: identitySerialNumber()
             )
         }
 

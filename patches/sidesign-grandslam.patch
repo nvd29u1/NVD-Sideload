@@ -1,25 +1,49 @@
+diff --git a/Sources/Constants.swift b/Sources/Constants.swift
+index ef3b562..199a872 100644
 --- a/Sources/Constants.swift
 +++ b/Sources/Constants.swift
-@@ -14,6 +14,11 @@
+@@ -14,6 +14,12 @@ public enum Constants {
          public static let service        = "iCloud"
          public static let headerVersion  = "1.0.1"
          public static let authApp        = "com.apple.gs.xcode.auth"
 +        // GrandSlam requires the client app identity on the first auth
-+        // request since 25/12/2026 (-20970 otherwise); identity matches
-+        // the Xcode/AuthKit client info already sent.
-+        public static let clientAppName  = "Xcode"
-+        public static let clientBundleID = "com.apple.dt.Xcode"
++        // request since 25/12/2026 (-20970 otherwise). Name this app
++        // itself: claiming Xcode only matches a Mac client info, while
++        // on-device Anisette sends an iPhone OS client info.
++        public static let clientAppName  = "NVD Sideload"
++        public static let clientBundleID = "com.NVD.sideload"
          public static let userAgent      = "akd/1.0 CFNetwork/3896.200.31 Darwin/27.0.0"
      }
  
+diff --git a/Sources/DeveloperPortal/Authentication.swift b/Sources/DeveloperPortal/Authentication.swift
+index a320688..f245a77 100644
 --- a/Sources/DeveloperPortal/Authentication.swift
 +++ b/Sources/DeveloperPortal/Authentication.swift
-@@ -496,12 +496,15 @@
+@@ -490,18 +490,34 @@ public extension DeveloperPortal {
+         )
+     }
+ 
++    // Apple rejects the all-zero serial since 01/01/2027; every GrandSlam
++    // request (init, complete, 2FA) must go through this. Shared serials
++    // are replaced with one generated for this process (BariStore:
++    // each identity carries its own serial, never a shared one).
++    private static let fallbackSerialNumber: String = {
++        let alphabet = Array("0123456789CDFGHJKLMNPQRTVWXY")
++        return String((0..<10).map { _ in alphabet.randomElement()! })
++    }()
++
++    private func safeSerialNumber(_ serial: String) -> String {
++        let trimmed = serial.trimmingCharacters(in: .whitespacesAndNewlines)
++        return (trimmed.isEmpty || trimmed == "0" || trimmed == "C02000000000" || trimmed == "C02000010000") ? Self.fallbackSerialNumber : trimmed
++    }
++
+     private func buildClientDictionary(anisetteData: AnisetteData) -> [String: any Sendable] {
+         // Apple GrandSlam GsService2 expects X-Apple-I-MD-RINFO inside cpd as an integer (<integer>),
+         // matching native AuthKit / ReProvision _grandSlamClientData behavior.
          let trimmedRinfo = anisetteData.routingInfo.trimmingCharacters(in: .whitespacesAndNewlines)
          let rinfoValue: any Sendable = Int64(trimmedRinfo) ?? anisetteData.routingInfo
          let safeClientInfo = sanitizeHTTPHeaderValue(anisetteData.clientInfo)
-+        let trimmedSerial = anisetteData.serialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-+        let safeSerial = (trimmedSerial.isEmpty || trimmedSerial == "0") ? "C02XL0ABJ1H0" : trimmedSerial
++        let safeSerial = safeSerialNumber(anisetteData.serialNumber)
          return [
              "bootstrap": true,
              "icscrec": true,
@@ -30,7 +54,7 @@
              "loc": anisetteData.locale,
              "X-Apple-Locale": anisetteData.locale,
              "X-Apple-I-Locale": anisetteData.locale,
-@@ -510,7 +513,7 @@
+@@ -510,7 +519,7 @@ public extension DeveloperPortal {
              "X-Mme-Device-Id": anisetteData.deviceID,
              "X-Apple-I-MD-LU": anisetteData.localUserID,
              "X-Apple-I-MD-RINFO": rinfoValue,
@@ -39,7 +63,7 @@
              "X-Apple-I-Client-Time": anisetteData.clientTime,
              "X-Apple-I-TimeZone": anisetteData.timeZone,
              "X-MMe-Client-Info": safeClientInfo
-@@ -536,7 +539,6 @@
+@@ -536,7 +545,6 @@ public extension DeveloperPortal {
          request.httpMethod = "POST"
          request.httpBody = plistData
  
@@ -47,7 +71,7 @@
          let ua = sanitizeHTTPHeaderValue(anisetteData.userAgent)
          let gsUserAgent = !ua.isEmpty ? ua : AnisetteConstants.defaultUserAgent
  
-@@ -547,12 +549,14 @@
+@@ -547,12 +555,14 @@ public extension DeveloperPortal {
              "X-Apple-I-MD-M": anisetteData.machineID,
              "X-Mme-Device-Id": anisetteData.deviceID,
              "User-Agent": gsUserAgent,
@@ -67,7 +91,7 @@
          headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
  
          if let allHeaders = request.allHTTPHeaderFields {
-@@ -1223,6 +1227,8 @@
+@@ -1223,6 +1233,8 @@ public extension DeveloperPortal {
              "Content-Type": "application/x-plist",
              "User-Agent": gsUA,
              "X-Apple-App-Info": h.grandSlam.authApp,
@@ -76,9 +100,20 @@
              "X-Xcode-Version": context.xcodeVersion,
              "X-Apple-Identity-Token": encodedIdentityToken,
              "X-Apple-I-DSID": context.dsid,
+@@ -1232,7 +1244,7 @@ public extension DeveloperPortal {
+             "X-MMe-Client-Info": sanitizeHTTPHeaderValue(a.clientInfo),
+             "X-Apple-I-MD-LU": a.localUserID,
+             "X-Apple-I-MD-RINFO": a.routingInfo,
+-            "X-Apple-I-SRL-NO": a.serialNumber,
++            "X-Apple-I-SRL-NO": safeSerialNumber(a.serialNumber),
+             "X-Apple-I-Client-Time": a.clientTime,
+             "X-Apple-Locale": a.locale,
+             "X-Apple-I-TimeZone": a.timeZone,
+diff --git a/Sources/SideSignHeaders.swift b/Sources/SideSignHeaders.swift
+index e4ae152..c343b56 100644
 --- a/Sources/SideSignHeaders.swift
 +++ b/Sources/SideSignHeaders.swift
-@@ -27,19 +27,37 @@
+@@ -27,19 +27,37 @@ public struct SideSignHeaders: Codable, Sendable, Equatable {
          public var service: String
          public var headerVersion: String
          public var authApp: String

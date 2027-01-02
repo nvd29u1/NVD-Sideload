@@ -34,7 +34,23 @@ class FetchProvisioningProfilesOperation: BasePipelineOperation<InstallAppOperat
 
         let appExtensions = targetAppBundle.appExtensions
 
-        if let overrideProfile = self.context.overrideProvisioningProfile {
+        // Hoc Freeside/BariStore: tai dung profile cu chi khi con
+        // han va khop chung chi ky hien co; profile het han/lech
+        // chung chi (vd vua tao chung chi moi) thi bo qua, lay
+        // profile moi tren cung App ID cu, khong ton App ID moi.
+        let reusableOverrideProfile = self.context.overrideProvisioningProfile.flatMap { profile -> ALTProvisioningProfile? in
+            guard profile.expirationDate > Date() else {
+                self.debugLog("[FetchProvisioningProfiles] Override profile '\(profile.name)' expired, fetching a fresh profile on the existing App ID")
+                return nil
+            }
+            guard ProfileManager.shared.getMatchingCertificate(for: profile) != nil else {
+                self.debugLog("[FetchProvisioningProfiles] Override profile '\(profile.name)' does not match any local signing certificate, fetching a fresh profile on the existing App ID")
+                return nil
+            }
+            return profile
+        }
+
+        if let overrideProfile = reusableOverrideProfile {
             self.debugLog("[FetchProvisioningProfiles] Using override provisioning profile '\(overrideProfile.name)' (\(overrideProfile.uuid)) for \(effectiveBundleId)")
             var profiles = [effectiveBundleId: overrideProfile]
             if !self.context.useMainProfile, !appExtensions.isEmpty {
@@ -105,10 +121,14 @@ class FetchProvisioningProfilesOperation: BasePipelineOperation<InstallAppOperat
         await DatabaseManager.shared.persistentContainer.performBackgroundTask { [weak self] (context) -> String? in
             guard let self else { return nil }
             let target = self.context.targetBundleIdentifier
+            // Hoc Freeside: nhan dien ca theo bundle ID goc de tai
+            // dung App ID/profile cu, khong ton han 10 App ID/7 ngay
+            // khi cai lai/gia han cung mot app.
             let predicate = NSPredicate(
-                format: "(%K == %@) OR (%K == %@)",
+                format: "(%K == %@) OR (%K == %@) OR (%K == %@)",
                 #keyPath(InstalledApp.customBundleIdentifier), target,
-                #keyPath(InstalledApp.resignedBundleIdentifier), target
+                #keyPath(InstalledApp.resignedBundleIdentifier), target,
+                #keyPath(InstalledApp.bundleIdentifier), targetAppBundle.bundleIdentifier
             )
             guard let installedApp = InstalledApp.first(satisfying: predicate, in: context) else {
                 self.verboseLog("[FetchProvisioningProfiles] No existing InstalledApp found for target: \(target)")

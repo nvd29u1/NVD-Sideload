@@ -311,9 +311,13 @@ class MyAppsViewController: UICollectionViewController
             // chấm lệch phải).
             // NVD 1.2 build 3 (muc 5b): cham cach chu cuoi tieu de 8pt
             // (truoc day "- 2" lam cham dinh vao chu "i" cua "App da cai").
-            let font = UIFont.systemFont(ofSize: 34, weight: .bold)
+            // Đo theo đúng nhãn tiêu đề đang hiển thị: phông thật của
+            // nhãn (máy đặt cỡ chữ lớn hơn thì tiêu đề rộng hơn, đo cứng
+            // 34pt làm chấm đè lên chữ cuối như iPhone 11) và mép trái
+            // thật của nhãn thay vì lề cứng 20pt.
+            let titleLabel = self.findView(in: largeTitleView, where: { ($0 as? UILabel)?.text == titleText }) as? UILabel
+            let font = titleLabel?.font ?? UIFont.systemFont(ofSize: 34, weight: .bold)
             let textWidth = titleText.size(withAttributes: [.font: font]).width
-            let leftMargin: CGFloat = 20
             
             let dot = UIView()
             dot.translatesAutoresizingMaskIntoConstraints = false
@@ -323,8 +327,14 @@ class MyAppsViewController: UICollectionViewController
             largeTitleView.addSubview(dot)
             self.statusDotView = dot
             
+            let dotLeading: NSLayoutConstraint
+            if let titleLabel = titleLabel {
+                dotLeading = dot.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor, constant: textWidth + 8)
+            } else {
+                dotLeading = dot.leadingAnchor.constraint(equalTo: largeTitleView.leadingAnchor, constant: 20 + textWidth + 8)
+            }
             NSLayoutConstraint.activate([
-                dot.leadingAnchor.constraint(equalTo: largeTitleView.leadingAnchor, constant: leftMargin + textWidth + 8),
+                dotLeading,
                 dot.bottomAnchor.constraint(equalTo: largeTitleView.bottomAnchor, constant: -32),
                 dot.widthAnchor.constraint(equalToConstant: 7),
                 dot.heightAnchor.constraint(equalToConstant: 7)

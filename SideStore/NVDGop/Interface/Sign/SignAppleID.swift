@@ -94,6 +94,14 @@ final class Anisette {
     private var fetchedAt = Date.distantPast
     private var identifier: Data
     private var adiPB: Data?
+    // Hoc BariStore: serial Mac rieng tung danh tinh, luu cung
+    // trang thai danh tinh, doi khi reset danh tinh.
+    private var serialNumber: String = Anisette.makeSerialNumber()
+
+    static func makeSerialNumber() -> String {
+        let alphabet = Array("0123456789CDFGHJKLMNPQRTVWXY")
+        return String((0..<10).map { _ in alphabet.randomElement()! })
+    }
 
     init(server raw: String) {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -123,10 +131,14 @@ final class Anisette {
               let id = o["identifier"].flatMap({ Data(base64Encoded: $0) }), id.count == 16 else { return }
         identifier = id
         adiPB = o["adi_pb"].flatMap { Data(base64Encoded: $0) }
+        if let stored = o["serial"], !stored.isEmpty,
+           stored != "0", stored != "C02000000000", stored != "C02000010000" {
+            serialNumber = stored
+        }
     }
 
     private func saveState() {
-        var o = ["identifier": identifier.base64EncodedString()]
+        var o = ["identifier": identifier.base64EncodedString(), "serial": serialNumber]
         if let p = adiPB { o["adi_pb"] = p.base64EncodedString() }
         if let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) {
             SignKeychain.set(s, for: stateKey)
@@ -136,6 +148,7 @@ final class Anisette {
     func reset() {
         identifier = Crypto.random(16)
         adiPB = nil
+        serialNumber = Anisette.makeSerialNumber()
         fetchedAt = .distantPast
         saveState()
     }
@@ -194,6 +207,10 @@ final class Anisette {
         r.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         r.setValue(Anisette.xcodeVersion, forHTTPHeaderField: "X-Xcode-Version")
         r.setValue("com.apple.gs.xcode.auth", forHTTPHeaderField: "X-Apple-App-Info")
+        // GrandSlam tu 25/12/2026: yeu cau dau tien phai khai danh
+        // tinh app, thieu la -20970 truoc khi kiem tra mat khau.
+        r.setValue("NVD Sideload", forHTTPHeaderField: "X-Apple-Client-App-Name")
+        r.setValue("com.NVD.sideload", forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id")
     }
 
     func loadBag() async throws {
@@ -314,7 +331,7 @@ final class Anisette {
         guard h["X-Apple-I-MD"] != nil, h["X-Apple-I-MD-M"] != nil else {
             throw SayoError(L("The anisette server response is missing machine data"))
         }
-        h["X-Apple-I-SRL-NO"] = "0"
+        h["X-Apple-I-SRL-NO"] = serialNumber
         h["X-Apple-I-Client-Time"] = Anisette.clientTime()
         h["X-Apple-I-TimeZone"] = "UTC"
         h["X-Apple-Locale"] = "en_US"
@@ -331,7 +348,7 @@ final class Anisette {
                                        "X-Apple-I-MD-RINFO", "X-Apple-I-SRL-NO", "X-Apple-I-TimeZone", "X-Apple-Locale", "X-Mme-Device-Id"]
 
     var cpd: [String: Any] {
-        var d: [String: Any] = ["bootstrap": true, "icscrec": true, "pbe": false, "prkgen": true, "svct": "iCloud", "loc": "en_US"]
+        var d: [String: Any] = ["bootstrap": true, "icscrec": true, "pbe": false, "prkgen": true, "svct": "iCloud", "capp": "NVD Sideload", "loc": "en_US"]
         for k in Anisette.anisetteKeys { if let v = headers[k] { d[k] = v } }
         return d
     }
